@@ -2,10 +2,14 @@
 export interface Teacher {
   id: number;
   name: string;
-  email?: string;
-  phone?: string;
-  createdAt: Date;
+  email: string;
+  subjects: { subject: { id: number; name: string } }[];
+  availability: any[];
 }
+//
+export type GetTeachersResult =
+  | { success: true; data: Teacher[] }
+  | { success: false; error: string };
 
 export interface TeacherFormData {
   name: string;

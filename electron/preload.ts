@@ -23,7 +23,10 @@ contextBridge.exposeInMainWorld("ipcRenderer", {
 
   // You can expose other APTs you need here.
   // ...
-  getTeachers: () => ipcRenderer.invoke("get-teachers"),
-  // createUser: (data: { name: string; email: string }) =>
-  //   ipcRenderer.invoke("create-user", data),
+  
 });
+
+const api = {
+  getTeachers: () => ipcRenderer.invoke("get-teachers"),
+};
+contextBridge.exposeInMainWorld("electronAPI", api);

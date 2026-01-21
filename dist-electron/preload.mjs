@@ -19,10 +19,11 @@ electron.contextBridge.exposeInMainWorld("ipcRenderer", {
   invoke(...args) {
     const [channel, ...omit] = args;
     return electron.ipcRenderer.invoke(channel, ...omit);
-  },
+  }
   // You can expose other APTs you need here.
   // ...
-  getTeachers: () => electron.ipcRenderer.invoke("get-teachers")
-  // createUser: (data: { name: string; email: string }) =>
-  //   ipcRenderer.invoke("create-user", data),
 });
+const api = {
+  getTeachers: () => electron.ipcRenderer.invoke("get-teachers")
+};
+electron.contextBridge.exposeInMainWorld("electronAPI", api);
