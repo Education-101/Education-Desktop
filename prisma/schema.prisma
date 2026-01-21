@@ -12,3 +12,110 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+
+model Teacher {
+  id            Int                  @id @default(autoincrement())
+  name          String
+  email         String?
+  phone         String?
+  createdAt     DateTime             @default(now())
+
+  subjects      TeacherSubject[]
+  availability  TeacherAvailability[]
+  timetables    Timetable[]
+}
+
+model Subject {
+  id            Int             @id @default(autoincrement())
+  name          String          @unique
+  code          String?         @unique
+  hoursPerWeek  Int             @default(2)
+
+  teachers      TeacherSubject[]
+  classes       ClassSubject[]
+  timetables    Timetable[]
+}
+
+model TeacherSubject {
+  id               Int      @id @default(autoincrement())
+  teacherId        Int
+  subjectId        Int
+  maxHoursPerWeek  Int      @default(20)
+
+  teacher          Teacher  @relation(fields: [teacherId], references: [id])
+  subject          Subject  @relation(fields: [subjectId], references: [id])
+
+  @@unique([teacherId, subjectId])
+}
+
+model TeacherAvailability {
+  id         Int     @id @default(autoincrement())
+  teacherId  Int
+  dayOfWeek  Int?    // 0 = Monday
+  startTime  String  // HH:MM
+  endTime    String
+
+  teacher    Teacher @relation(fields: [teacherId], references: [id])
+}
+
+model Level {
+  id          Int      @id @default(autoincrement())
+  levelNumber Int
+  branch      String?
+
+  classes     Class[]
+
+  @@unique([levelNumber, branch])
+}
+
+model Class {
+  id            Int            @id @default(autoincrement())
+  name          String
+  levelId       Int
+  studentCount  Int?
+
+  level         Level          @relation(fields: [levelId], references: [id])
+  subjects      ClassSubject[]
+  timetables    Timetable[]
+
+  @@unique([name, levelId])
+}
+
+model ClassSubject {
+  id            Int     @id @default(autoincrement())
+  classId       Int
+  subjectId     Int
+  hoursPerWeek  Int     @default(2)
+
+  class         Class   @relation(fields: [classId], references: [id])
+  subject       Subject @relation(fields: [subjectId], references: [id])
+
+  @@unique([classId, subjectId])
+}
+
+model TimeSlot {
+  id               Int      @id @default(autoincrement())
+  startTime        String
+  endTime          String
+  dayOfWeek        Int?
+  durationMinutes Int?
+
+  timetables       Timetable[]
+}
+
+model Timetable {
+  id          Int       @id @default(autoincrement())
+  classId     Int
+  subjectId   Int
+  teacherId   Int
+  dayOfWeek   Int?
+  timeSlotId  Int
+  roomNumber  String?
+  generatedAt DateTime  @default(now())
+
+  class       Class     @relation(fields: [classId], references: [id])
+  subject     Subject   @relation(fields: [subjectId], references: [id])
+  teacher     Teacher   @relation(fields: [teacherId], references: [id])
+  timeSlot    TimeSlot  @relation(fields: [timeSlotId], references: [id])
+}
