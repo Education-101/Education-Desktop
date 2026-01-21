@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Dashboard from "../components/Dashboard";
 import AddTeacherForm from "../form/AddTeacherForm";
 import AddSubjectForm from "../form/AddSubjectForm";
@@ -45,6 +45,9 @@ const Test: React.FC = () => {
         return <Dashboard setCurrentView={setCurrentView} />;
     }
   };
+  // useEffect(() => {
+  //   window.ipcRenderer.
+  // }, []);
 
   return (
     <div className="flex h-screen bg-gray-50 overflow-hidden">

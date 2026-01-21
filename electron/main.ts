@@ -2,7 +2,7 @@ import { app, BrowserWindow, Menu } from "electron";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-
+import "./ipc/ipc-teacher";
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -34,6 +34,8 @@ function createWindow() {
       preload: path.join(__dirname, "preload.mjs"),
     },
     title: "Education-101",
+    width: 1200,
+    height: 800,
   });
   // menu
   const menu = Menu.buildFromTemplate(menuTemplate);
@@ -86,10 +88,7 @@ const menuTemplate: Electron.MenuItemConstructorOptions[] = [
   },
   {
     label: "View",
-    submenu: [
-      { role: "togglefullscreen" },
-      { role: "toggleDevTools" },
-    ],
+    submenu: [{ role: "togglefullscreen" }, { role: "toggleDevTools" }],
   },
   {
     label: "Help",
