@@ -62,3 +62,8 @@ export type TimeSlot = Prisma.TimeSlotModel
  * 
  */
 export type Timetable = Prisma.TimetableModel
+/**
+ * Model TeacherClass
+ * 
+ */
+export type TeacherClass = Prisma.TeacherClassModel

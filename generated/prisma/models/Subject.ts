@@ -215,6 +215,7 @@ export type SubjectWhereInput = {
   teachers?: Prisma.TeacherSubjectListRelationFilter
   classes?: Prisma.ClassSubjectListRelationFilter
   timetables?: Prisma.TimetableListRelationFilter
+  teacherClasses?: Prisma.TeacherClassListRelationFilter
 }
 
 export type SubjectOrderByWithRelationInput = {
@@ -225,6 +226,7 @@ export type SubjectOrderByWithRelationInput = {
   teachers?: Prisma.TeacherSubjectOrderByRelationAggregateInput
   classes?: Prisma.ClassSubjectOrderByRelationAggregateInput
   timetables?: Prisma.TimetableOrderByRelationAggregateInput
+  teacherClasses?: Prisma.TeacherClassOrderByRelationAggregateInput
 }
 
 export type SubjectWhereUniqueInput = Prisma.AtLeast<{
@@ -238,6 +240,7 @@ export type SubjectWhereUniqueInput = Prisma.AtLeast<{
   teachers?: Prisma.TeacherSubjectListRelationFilter
   classes?: Prisma.ClassSubjectListRelationFilter
   timetables?: Prisma.TimetableListRelationFilter
+  teacherClasses?: Prisma.TeacherClassListRelationFilter
 }, "id" | "name" | "code">
 
 export type SubjectOrderByWithAggregationInput = {
@@ -269,6 +272,7 @@ export type SubjectCreateInput = {
   teachers?: Prisma.TeacherSubjectCreateNestedManyWithoutSubjectInput
   classes?: Prisma.ClassSubjectCreateNestedManyWithoutSubjectInput
   timetables?: Prisma.TimetableCreateNestedManyWithoutSubjectInput
+  teacherClasses?: Prisma.TeacherClassCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectUncheckedCreateInput = {
@@ -279,6 +283,7 @@ export type SubjectUncheckedCreateInput = {
   teachers?: Prisma.TeacherSubjectUncheckedCreateNestedManyWithoutSubjectInput
   classes?: Prisma.ClassSubjectUncheckedCreateNestedManyWithoutSubjectInput
   timetables?: Prisma.TimetableUncheckedCreateNestedManyWithoutSubjectInput
+  teacherClasses?: Prisma.TeacherClassUncheckedCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectUpdateInput = {
@@ -288,6 +293,7 @@ export type SubjectUpdateInput = {
   teachers?: Prisma.TeacherSubjectUpdateManyWithoutSubjectNestedInput
   classes?: Prisma.ClassSubjectUpdateManyWithoutSubjectNestedInput
   timetables?: Prisma.TimetableUpdateManyWithoutSubjectNestedInput
+  teacherClasses?: Prisma.TeacherClassUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectUncheckedUpdateInput = {
@@ -298,6 +304,7 @@ export type SubjectUncheckedUpdateInput = {
   teachers?: Prisma.TeacherSubjectUncheckedUpdateManyWithoutSubjectNestedInput
   classes?: Prisma.ClassSubjectUncheckedUpdateManyWithoutSubjectNestedInput
   timetables?: Prisma.TimetableUncheckedUpdateManyWithoutSubjectNestedInput
+  teacherClasses?: Prisma.TeacherClassUncheckedUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectCreateManyInput = {
@@ -398,12 +405,27 @@ export type SubjectUpdateOneRequiredWithoutTimetablesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SubjectUpdateToOneWithWhereWithoutTimetablesInput, Prisma.SubjectUpdateWithoutTimetablesInput>, Prisma.SubjectUncheckedUpdateWithoutTimetablesInput>
 }
 
+export type SubjectCreateNestedOneWithoutTeacherClassesInput = {
+  create?: Prisma.XOR<Prisma.SubjectCreateWithoutTeacherClassesInput, Prisma.SubjectUncheckedCreateWithoutTeacherClassesInput>
+  connectOrCreate?: Prisma.SubjectCreateOrConnectWithoutTeacherClassesInput
+  connect?: Prisma.SubjectWhereUniqueInput
+}
+
+export type SubjectUpdateOneRequiredWithoutTeacherClassesNestedInput = {
+  create?: Prisma.XOR<Prisma.SubjectCreateWithoutTeacherClassesInput, Prisma.SubjectUncheckedCreateWithoutTeacherClassesInput>
+  connectOrCreate?: Prisma.SubjectCreateOrConnectWithoutTeacherClassesInput
+  upsert?: Prisma.SubjectUpsertWithoutTeacherClassesInput
+  connect?: Prisma.SubjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SubjectUpdateToOneWithWhereWithoutTeacherClassesInput, Prisma.SubjectUpdateWithoutTeacherClassesInput>, Prisma.SubjectUncheckedUpdateWithoutTeacherClassesInput>
+}
+
 export type SubjectCreateWithoutTeachersInput = {
   name: string
   code?: string | null
   hoursPerWeek?: number
   classes?: Prisma.ClassSubjectCreateNestedManyWithoutSubjectInput
   timetables?: Prisma.TimetableCreateNestedManyWithoutSubjectInput
+  teacherClasses?: Prisma.TeacherClassCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectUncheckedCreateWithoutTeachersInput = {
@@ -413,6 +435,7 @@ export type SubjectUncheckedCreateWithoutTeachersInput = {
   hoursPerWeek?: number
   classes?: Prisma.ClassSubjectUncheckedCreateNestedManyWithoutSubjectInput
   timetables?: Prisma.TimetableUncheckedCreateNestedManyWithoutSubjectInput
+  teacherClasses?: Prisma.TeacherClassUncheckedCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectCreateOrConnectWithoutTeachersInput = {
@@ -437,6 +460,7 @@ export type SubjectUpdateWithoutTeachersInput = {
   hoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
   classes?: Prisma.ClassSubjectUpdateManyWithoutSubjectNestedInput
   timetables?: Prisma.TimetableUpdateManyWithoutSubjectNestedInput
+  teacherClasses?: Prisma.TeacherClassUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectUncheckedUpdateWithoutTeachersInput = {
@@ -446,6 +470,7 @@ export type SubjectUncheckedUpdateWithoutTeachersInput = {
   hoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
   classes?: Prisma.ClassSubjectUncheckedUpdateManyWithoutSubjectNestedInput
   timetables?: Prisma.TimetableUncheckedUpdateManyWithoutSubjectNestedInput
+  teacherClasses?: Prisma.TeacherClassUncheckedUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectCreateWithoutClassesInput = {
@@ -454,6 +479,7 @@ export type SubjectCreateWithoutClassesInput = {
   hoursPerWeek?: number
   teachers?: Prisma.TeacherSubjectCreateNestedManyWithoutSubjectInput
   timetables?: Prisma.TimetableCreateNestedManyWithoutSubjectInput
+  teacherClasses?: Prisma.TeacherClassCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectUncheckedCreateWithoutClassesInput = {
@@ -463,6 +489,7 @@ export type SubjectUncheckedCreateWithoutClassesInput = {
   hoursPerWeek?: number
   teachers?: Prisma.TeacherSubjectUncheckedCreateNestedManyWithoutSubjectInput
   timetables?: Prisma.TimetableUncheckedCreateNestedManyWithoutSubjectInput
+  teacherClasses?: Prisma.TeacherClassUncheckedCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectCreateOrConnectWithoutClassesInput = {
@@ -487,6 +514,7 @@ export type SubjectUpdateWithoutClassesInput = {
   hoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
   teachers?: Prisma.TeacherSubjectUpdateManyWithoutSubjectNestedInput
   timetables?: Prisma.TimetableUpdateManyWithoutSubjectNestedInput
+  teacherClasses?: Prisma.TeacherClassUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectUncheckedUpdateWithoutClassesInput = {
@@ -496,6 +524,7 @@ export type SubjectUncheckedUpdateWithoutClassesInput = {
   hoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
   teachers?: Prisma.TeacherSubjectUncheckedUpdateManyWithoutSubjectNestedInput
   timetables?: Prisma.TimetableUncheckedUpdateManyWithoutSubjectNestedInput
+  teacherClasses?: Prisma.TeacherClassUncheckedUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectCreateWithoutTimetablesInput = {
@@ -504,6 +533,7 @@ export type SubjectCreateWithoutTimetablesInput = {
   hoursPerWeek?: number
   teachers?: Prisma.TeacherSubjectCreateNestedManyWithoutSubjectInput
   classes?: Prisma.ClassSubjectCreateNestedManyWithoutSubjectInput
+  teacherClasses?: Prisma.TeacherClassCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectUncheckedCreateWithoutTimetablesInput = {
@@ -513,6 +543,7 @@ export type SubjectUncheckedCreateWithoutTimetablesInput = {
   hoursPerWeek?: number
   teachers?: Prisma.TeacherSubjectUncheckedCreateNestedManyWithoutSubjectInput
   classes?: Prisma.ClassSubjectUncheckedCreateNestedManyWithoutSubjectInput
+  teacherClasses?: Prisma.TeacherClassUncheckedCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectCreateOrConnectWithoutTimetablesInput = {
@@ -537,6 +568,7 @@ export type SubjectUpdateWithoutTimetablesInput = {
   hoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
   teachers?: Prisma.TeacherSubjectUpdateManyWithoutSubjectNestedInput
   classes?: Prisma.ClassSubjectUpdateManyWithoutSubjectNestedInput
+  teacherClasses?: Prisma.TeacherClassUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectUncheckedUpdateWithoutTimetablesInput = {
@@ -546,6 +578,61 @@ export type SubjectUncheckedUpdateWithoutTimetablesInput = {
   hoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
   teachers?: Prisma.TeacherSubjectUncheckedUpdateManyWithoutSubjectNestedInput
   classes?: Prisma.ClassSubjectUncheckedUpdateManyWithoutSubjectNestedInput
+  teacherClasses?: Prisma.TeacherClassUncheckedUpdateManyWithoutSubjectNestedInput
+}
+
+export type SubjectCreateWithoutTeacherClassesInput = {
+  name: string
+  code?: string | null
+  hoursPerWeek?: number
+  teachers?: Prisma.TeacherSubjectCreateNestedManyWithoutSubjectInput
+  classes?: Prisma.ClassSubjectCreateNestedManyWithoutSubjectInput
+  timetables?: Prisma.TimetableCreateNestedManyWithoutSubjectInput
+}
+
+export type SubjectUncheckedCreateWithoutTeacherClassesInput = {
+  id?: number
+  name: string
+  code?: string | null
+  hoursPerWeek?: number
+  teachers?: Prisma.TeacherSubjectUncheckedCreateNestedManyWithoutSubjectInput
+  classes?: Prisma.ClassSubjectUncheckedCreateNestedManyWithoutSubjectInput
+  timetables?: Prisma.TimetableUncheckedCreateNestedManyWithoutSubjectInput
+}
+
+export type SubjectCreateOrConnectWithoutTeacherClassesInput = {
+  where: Prisma.SubjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.SubjectCreateWithoutTeacherClassesInput, Prisma.SubjectUncheckedCreateWithoutTeacherClassesInput>
+}
+
+export type SubjectUpsertWithoutTeacherClassesInput = {
+  update: Prisma.XOR<Prisma.SubjectUpdateWithoutTeacherClassesInput, Prisma.SubjectUncheckedUpdateWithoutTeacherClassesInput>
+  create: Prisma.XOR<Prisma.SubjectCreateWithoutTeacherClassesInput, Prisma.SubjectUncheckedCreateWithoutTeacherClassesInput>
+  where?: Prisma.SubjectWhereInput
+}
+
+export type SubjectUpdateToOneWithWhereWithoutTeacherClassesInput = {
+  where?: Prisma.SubjectWhereInput
+  data: Prisma.XOR<Prisma.SubjectUpdateWithoutTeacherClassesInput, Prisma.SubjectUncheckedUpdateWithoutTeacherClassesInput>
+}
+
+export type SubjectUpdateWithoutTeacherClassesInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  teachers?: Prisma.TeacherSubjectUpdateManyWithoutSubjectNestedInput
+  classes?: Prisma.ClassSubjectUpdateManyWithoutSubjectNestedInput
+  timetables?: Prisma.TimetableUpdateManyWithoutSubjectNestedInput
+}
+
+export type SubjectUncheckedUpdateWithoutTeacherClassesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  teachers?: Prisma.TeacherSubjectUncheckedUpdateManyWithoutSubjectNestedInput
+  classes?: Prisma.ClassSubjectUncheckedUpdateManyWithoutSubjectNestedInput
+  timetables?: Prisma.TimetableUncheckedUpdateManyWithoutSubjectNestedInput
 }
 
 
@@ -557,12 +644,14 @@ export type SubjectCountOutputType = {
   teachers: number
   classes: number
   timetables: number
+  teacherClasses: number
 }
 
 export type SubjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   teachers?: boolean | SubjectCountOutputTypeCountTeachersArgs
   classes?: boolean | SubjectCountOutputTypeCountClassesArgs
   timetables?: boolean | SubjectCountOutputTypeCountTimetablesArgs
+  teacherClasses?: boolean | SubjectCountOutputTypeCountTeacherClassesArgs
 }
 
 /**
@@ -596,6 +685,13 @@ export type SubjectCountOutputTypeCountTimetablesArgs<ExtArgs extends runtime.Ty
   where?: Prisma.TimetableWhereInput
 }
 
+/**
+ * SubjectCountOutputType without action
+ */
+export type SubjectCountOutputTypeCountTeacherClassesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TeacherClassWhereInput
+}
+
 
 export type SubjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -605,6 +701,7 @@ export type SubjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   teachers?: boolean | Prisma.Subject$teachersArgs<ExtArgs>
   classes?: boolean | Prisma.Subject$classesArgs<ExtArgs>
   timetables?: boolean | Prisma.Subject$timetablesArgs<ExtArgs>
+  teacherClasses?: boolean | Prisma.Subject$teacherClassesArgs<ExtArgs>
   _count?: boolean | Prisma.SubjectCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["subject"]>
 
@@ -634,6 +731,7 @@ export type SubjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   teachers?: boolean | Prisma.Subject$teachersArgs<ExtArgs>
   classes?: boolean | Prisma.Subject$classesArgs<ExtArgs>
   timetables?: boolean | Prisma.Subject$timetablesArgs<ExtArgs>
+  teacherClasses?: boolean | Prisma.Subject$teacherClassesArgs<ExtArgs>
   _count?: boolean | Prisma.SubjectCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SubjectIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -645,6 +743,7 @@ export type $SubjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     teachers: Prisma.$TeacherSubjectPayload<ExtArgs>[]
     classes: Prisma.$ClassSubjectPayload<ExtArgs>[]
     timetables: Prisma.$TimetablePayload<ExtArgs>[]
+    teacherClasses: Prisma.$TeacherClassPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1048,6 +1147,7 @@ export interface Prisma__SubjectClient<T, Null = never, ExtArgs extends runtime.
   teachers<T extends Prisma.Subject$teachersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subject$teachersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeacherSubjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   classes<T extends Prisma.Subject$classesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subject$classesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClassSubjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   timetables<T extends Prisma.Subject$timetablesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subject$timetablesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TimetablePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  teacherClasses<T extends Prisma.Subject$teacherClassesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subject$teacherClassesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeacherClassPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1538,6 +1638,30 @@ export type Subject$timetablesArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.TimetableScalarFieldEnum | Prisma.TimetableScalarFieldEnum[]
+}
+
+/**
+ * Subject.teacherClasses
+ */
+export type Subject$teacherClassesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TeacherClass
+   */
+  select?: Prisma.TeacherClassSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TeacherClass
+   */
+  omit?: Prisma.TeacherClassOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TeacherClassInclude<ExtArgs> | null
+  where?: Prisma.TeacherClassWhereInput
+  orderBy?: Prisma.TeacherClassOrderByWithRelationInput | Prisma.TeacherClassOrderByWithRelationInput[]
+  cursor?: Prisma.TeacherClassWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TeacherClassScalarFieldEnum | Prisma.TeacherClassScalarFieldEnum[]
 }
 
 /**
