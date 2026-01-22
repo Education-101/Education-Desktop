@@ -1,0 +1,343 @@
+import { ipcMain } from "electron";
+import { prisma } from "../prisma";
+
+export const setupIpcLevelSubjectsHandlers = () => {
+  /**
+   * Assign subject to a Level (curriculum)
+   * All classes with same levelNumber and branch will inherit these subjects
+   */
+  ipcMain.handle("levelSubject:assign", async (event, data) => {
+    try {
+      const { levelId, subjectId, hoursPerWeek = 2 } = data;
+
+      if (!levelId || !subjectId) {
+        return {
+          success: false,
+          error: "Level ID and Subject ID are required",
+        };
+      }
+
+      // Verify level exists
+      const level = await prisma.level.findUnique({
+        where: { id: levelId },
+      });
+
+      if (!level) {
+        return {
+          success: false,
+          error: `Level with ID ${levelId} not found`,
+        };
+      }
+
+      // Verify subject exists
+      const subject = await prisma.subject.findUnique({
+        where: { id: subjectId },
+      });
+
+      if (!subject) {
+        return {
+          success: false,
+          error: `Subject with ID ${subjectId} not found`,
+        };
+      }
+
+      // Create or update the level subject assignment
+      const levelSubject = await prisma.levelSubject.upsert({
+        where: {
+          levelId_subjectId: {
+            levelId,
+            subjectId,
+          },
+        },
+        update: {
+          hoursPerWeek,
+        },
+        create: {
+          levelId,
+          subjectId,
+          hoursPerWeek,
+        },
+        include: {
+          subject: true,
+          level: true,
+        },
+      });
+
+      return { success: true, data: levelSubject };
+    } catch (error) {
+      console.error("Error assigning subject to level:", error);
+      return { success: false, error: (error as Error).message };
+    }
+  });
+
+  /**
+   * Unassign subject from a Level (curriculum)
+   * All classes with same levelNumber and branch will lose access to this subject
+   */
+  ipcMain.handle("levelSubject:unassign", async (event, data) => {
+    try {
+      const { levelId, subjectId } = data;
+
+      if (!levelId || !subjectId) {
+        return {
+          success: false,
+          error: "Level ID and Subject ID are required",
+        };
+      }
+
+      await prisma.levelSubject.delete({
+        where: {
+          levelId_subjectId: {
+            levelId,
+            subjectId,
+          },
+        },
+      });
+
+      return { success: true };
+    } catch (error) {
+      console.error("Error unassigning subject from level:", error);
+      return { success: false, error: (error as Error).message };
+    }
+  });
+
+  /**
+   * Get all subjects for a level (curriculum)
+   * These subjects apply to ALL classes with the same levelNumber and branch
+   */
+  ipcMain.handle("levelSubject:getByLevel", async (event, levelId: number) => {
+    try {
+      if (!levelId || typeof levelId !== "number") {
+        return {
+          success: false,
+          error: "Invalid level ID provided",
+        };
+      }
+
+      // Get level info
+      const level = await prisma.level.findUnique({
+        where: { id: levelId },
+      });
+
+      if (!level) {
+        return {
+          success: false,
+          error: `Level with ID ${levelId} not found`,
+        };
+      }
+
+      // Get all subjects assigned to this level
+      const levelSubjects = await prisma.levelSubject.findMany({
+        where: { levelId },
+        include: {
+          subject: {
+            select: {
+              id: true,
+              name: true,
+              code: true,
+              hoursPerWeek: true,
+            },
+          },
+        },
+        orderBy: {
+          subject: { name: "asc" },
+        },
+      });
+
+      // Get count of classes with this level
+      const classesCount = await prisma.class.count({
+        where: { levelId },
+      });
+
+      const formattedSubjects = levelSubjects.map((ls) => ({
+        id: ls.id,
+        levelId: ls.levelId,
+        subjectId: ls.subjectId,
+        hoursPerWeek: ls.hoursPerWeek,
+        subject: {
+          id: ls.subject.id,
+          name: ls.subject.name,
+          code: ls.subject.code,
+          hoursPerWeek: ls.subject.hoursPerWeek,
+        },
+      }));
+
+      return {
+        success: true,
+        data: formattedSubjects,
+        count: formattedSubjects.length,
+        levelInfo: {
+          id: level.id,
+          levelNumber: level.levelNumber,
+          branch: level.branch,
+          classesCount, // How many classes will inherit these subjects
+        },
+      };
+    } catch (error) {
+      console.error("Error getting level subjects:", error);
+      return {
+        success: false,
+        error: (error as Error).message,
+      };
+    }
+  });
+
+  /**
+   * Get subjects for a specific class
+   * Returns the level subjects (curriculum) for this class
+   */
+  ipcMain.handle("classSubject:getByClass", async (event, classId: number) => {
+    try {
+      if (!classId || typeof classId !== "number") {
+        return {
+          success: false,
+          error: "Invalid class ID provided",
+        };
+      }
+
+      // Get class and its level
+      const class_ = await prisma.class.findUnique({
+        where: { id: classId },
+        include: { level: true },
+      });
+
+      if (!class_) {
+        return {
+          success: false,
+          error: `Class with ID ${classId} not found`,
+        };
+      }
+
+      // Get subjects for the level (all classes with same level inherit these)
+      const levelSubjects = await prisma.levelSubject.findMany({
+        where: { levelId: class_.levelId },
+        include: {
+          subject: {
+            select: {
+              id: true,
+              name: true,
+              code: true,
+              hoursPerWeek: true,
+            },
+          },
+        },
+        orderBy: {
+          subject: { name: "asc" },
+        },
+      });
+
+      // Get all classes with the same level (they all have same subjects)
+      const allClassesInLevel = await prisma.class.findMany({
+        where: { levelId: class_.levelId },
+        select: { id: true, name: true },
+        orderBy: { name: "asc" },
+      });
+
+      const formattedSubjects = levelSubjects.map((ls) => ({
+        id: ls.id,
+        levelId: ls.levelId,
+        subjectId: ls.subjectId,
+        hoursPerWeek: ls.hoursPerWeek,
+        subject: {
+          id: ls.subject.id,
+          name: ls.subject.name,
+          code: ls.subject.code,
+          hoursPerWeek: ls.subject.hoursPerWeek,
+        },
+      }));
+
+      return {
+        success: true,
+        data: formattedSubjects,
+        count: formattedSubjects.length,
+        classInfo: {
+          id: class_.id,
+          name: class_.name,
+          levelId: class_.levelId,
+          levelNumber: class_.level.levelNumber,
+          branch: class_.level.branch,
+        },
+        sharedClassesInfo: {
+          totalClassesWithSameLevel: allClassesInLevel.length,
+          classes: allClassesInLevel,
+          message: `These subjects are shared by all ${allClassesInLevel.length} class(es) in Level ${class_.level.levelNumber}${class_.level.branch ? ` - ${class_.level.branch}` : ""}`,
+        },
+      };
+    } catch (error) {
+      console.error("Error getting class subjects:", error);
+      return {
+        success: false,
+        error: (error as Error).message,
+      };
+    }
+  });
+
+  /**
+   * Get curriculum (subjects) by levelNumber and branch
+   * Useful for UI when you have the level number and branch instead of level ID
+   */
+  ipcMain.handle("levelSubject:getByLevelNumber", async (event, data) => {
+    try {
+      const { levelNumber, branch } = data;
+
+      if (!levelNumber) {
+        return {
+          success: false,
+          error: "Level number is required",
+        };
+      }
+
+      // Find the level
+      const level = await prisma.level.findUnique({
+        where: {
+          levelNumber_branch: {
+            levelNumber,
+            branch: branch || null,
+          },
+        },
+      });
+
+      if (!level) {
+        return {
+          success: false,
+          error: `Level ${levelNumber}${branch ? ` - ${branch}` : ""} not found`,
+        };
+      }
+
+      // Get subjects for this level
+      const levelSubjects = await prisma.levelSubject.findMany({
+        where: { levelId: level.id },
+        include: {
+          subject: {
+            select: {
+              id: true,
+              name: true,
+              code: true,
+              hoursPerWeek: true,
+            },
+          },
+        },
+        orderBy: {
+          subject: { name: "asc" },
+        },
+      });
+
+      return {
+        success: true,
+        data: levelSubjects,
+        count: levelSubjects.length,
+        levelInfo: {
+          id: level.id,
+          levelNumber: level.levelNumber,
+          branch: level.branch,
+        },
+      };
+    } catch (error) {
+      console.error("Error getting level subjects by number:", error);
+      return {
+        success: false,
+        error: (error as Error).message,
+      };
+    }
+  });
+};

@@ -43,15 +43,15 @@ export type TeacherAvailability = Prisma.TeacherAvailabilityModel
  */
 export type Level = Prisma.LevelModel
 /**
+ * Model LevelSubject
+ * 
+ */
+export type LevelSubject = Prisma.LevelSubjectModel
+/**
  * Model Class
  * 
  */
 export type Class = Prisma.ClassModel
-/**
- * Model ClassSubject
- * 
- */
-export type ClassSubject = Prisma.ClassSubjectModel
 /**
  * Model TimeSlot
  * 

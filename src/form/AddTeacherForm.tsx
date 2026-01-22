@@ -15,7 +15,7 @@ import SuccessMessage from "../components/SuccessMessage";
 import FormInput from "../components/FormInput";
 import InfoBox from "../components/InfoBox";
 import Button from "../components/Button";
-
+import AssignSubjectToTeacher from "../components/AssignSubjectToTeacher";
 interface FormData {
   name: string;
   email: string;
@@ -38,6 +38,7 @@ const AddTeacherForm: React.FC = () => {
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [showAssignModal, setShowAssignModal] = useState(false);
 
   const validateForm = async (): Promise<boolean> => {
     try {
@@ -61,7 +62,8 @@ const AddTeacherForm: React.FC = () => {
     if (!isValid) return;
 
     setIsSubmitting(true);
-
+    setShowAssignModal(true);
+    /*
     // Simulate API call
     setTimeout(() => {
       console.log("Teacher data submitted:", formData);
@@ -74,6 +76,7 @@ const AddTeacherForm: React.FC = () => {
         navigate("/");
       }, 2000);
     }, 1000);
+    */
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -194,6 +197,14 @@ const AddTeacherForm: React.FC = () => {
           </div>
         </div>
       </div>
+      {showAssignModal && (
+        <AssignSubjectToTeacher
+          teacherId={1}
+          teacherName={"teacherName"}
+          onSuccess={() => console.log("Subjects assigned!")}
+          onClose={() => setShowAssignModal(false)}
+        />
+      )}
     </div>
   );
 };

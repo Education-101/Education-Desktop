@@ -24,6 +24,30 @@ electron.contextBridge.exposeInMainWorld("ipcRenderer", {
   // ...
 });
 const api = {
-  getTeachers: () => electron.ipcRenderer.invoke("get-teachers")
+  getTeachers: () => electron.ipcRenderer.invoke("get-teachers"),
+  // Teacher Subjects
+  assignSubjectToTeacher: (data) => electron.ipcRenderer.invoke("teacherSubject:assign", data),
+  unassignSubjectFromTeacher: (teacherId, subjectId) => electron.ipcRenderer.invoke("teacherSubject:unassign", teacherId, subjectId),
+  getTeacherSubjects: (teacherId) => electron.ipcRenderer.invoke("teacherSubject:getByTeacher", teacherId),
+  // Class Subjects
+  assignSubjectToClass: (data) => electron.ipcRenderer.invoke("classSubject:assign", data),
+  unassignSubjectFromClass: (classId, subjectId) => electron.ipcRenderer.invoke("classSubject:unassign", classId, subjectId),
+  getClassSubjects: (classId) => electron.ipcRenderer.invoke("classSubject:getByClass", classId),
+  // Availability
+  addAvailability: (data) => electron.ipcRenderer.invoke("availability:add", data),
+  getAvailability: (teacherId) => electron.ipcRenderer.invoke("availability:getByTeacher", teacherId),
+  deleteAvailability: (id) => electron.ipcRenderer.invoke("availability:delete", id),
+  // TeacherClass
+  assignClassToTeacher: (data) => electron.ipcRenderer.invoke("teacherClass:assign", data),
+  unassignClassFromTeacher: (data) => electron.ipcRenderer.invoke("teacherClass:unassign", data),
+  getTeacherClasses: (teacherId) => electron.ipcRenderer.invoke("teacherClass:getByTeacher", teacherId),
+  getClassTeachers: (classId) => electron.ipcRenderer.invoke("teacherClass:getByClass", classId),
+  getTeachersForSubjectInClass: (data) => electron.ipcRenderer.invoke("teacherClass:getBySubjectAndClass", data),
+  getTeacherClassAssignment: (data) => electron.ipcRenderer.invoke("teacherClass:getOne", data),
+  countTeacherClasses: (teacherId) => electron.ipcRenderer.invoke("teacherClass:countByTeacher", teacherId),
+  countClassTeachers: (classId) => electron.ipcRenderer.invoke("teacherClass:countByClass", classId),
+  getAllTeacherClassAssignments: (data) => electron.ipcRenderer.invoke("teacherClass:getAll", data),
+  updateTeacherClassMaxHours: (data) => electron.ipcRenderer.invoke("teacherClass:updateMaxHours", data),
+  canAssignTeacherToClass: (data) => electron.ipcRenderer.invoke("teacherClass:canAssign", data)
 };
 electron.contextBridge.exposeInMainWorld("electronAPI", api);

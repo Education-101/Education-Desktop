@@ -3,6 +3,10 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import "./ipc/ipc-teacher";
+import { setupIpcTeacherSubjectsHandlers } from "./ipc/ipc-teacherSubject";
+import { setupIpcLevelSubjectsHandlers } from "./ipc/ipc-levelSubject";
+import { setupIpcTeacherAvailabilityHandlers } from "./ipc/ipc-teacherAvailability";
+import { setupTeacherClassHandlers } from "./ipc/ipc-teacherClass";
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -43,6 +47,10 @@ function createWindow() {
   const menu = Menu.buildFromTemplate(menuTemplate);
   Menu.setApplicationMenu(menu);
   //apis
+  setupIpcTeacherSubjectsHandlers();
+  setupIpcLevelSubjectsHandlers();
+  setupIpcTeacherAvailabilityHandlers();
+  setupTeacherClassHandlers();
   // Test active push message to Renderer-process.
   win.webContents.on("did-finish-load", () => {
     win?.webContents.send("main-process-message", new Date().toLocaleString());

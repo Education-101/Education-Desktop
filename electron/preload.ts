@@ -1,11 +1,11 @@
-import { ipcRenderer, contextBridge } from 'electron'
+import { ipcRenderer, contextBridge } from "electron";
 
 // --------- Expose some API to the Renderer process ---------
 contextBridge.exposeInMainWorld("ipcRenderer", {
   on(...args: Parameters<typeof ipcRenderer.on>) {
     const [channel, listener] = args;
     return ipcRenderer.on(channel, (event, ...args) =>
-      listener(event, ...args)
+      listener(event, ...args),
     );
   },
   off(...args: Parameters<typeof ipcRenderer.off>) {
@@ -23,10 +23,102 @@ contextBridge.exposeInMainWorld("ipcRenderer", {
 
   // You can expose other APTs you need here.
   // ...
-  
 });
 
 const api = {
   getTeachers: () => ipcRenderer.invoke("get-teachers"),
+  // Teacher Subjects
+  assignSubjectToTeacher: (data: any) =>
+    ipcRenderer.invoke("teacherSubject:assign", data),
+  unassignSubjectFromTeacher: (teacherId: number, subjectId: number) =>
+    ipcRenderer.invoke("teacherSubject:unassign", teacherId, subjectId),
+  getTeacherSubjects: (teacherId: number) =>
+    ipcRenderer.invoke("teacherSubject:getByTeacher", teacherId),
+
+  // Level Subjects (Curriculum)
+  assignSubjectToLevel: (data: {
+    levelId: number;
+    subjectId: number;
+    hoursPerWeek?: number;
+  }) => ipcRenderer.invoke("levelSubject:assign", data),
+
+  unassignSubjectFromLevel: (data: { levelId: number; subjectId: number }) =>
+    ipcRenderer.invoke("levelSubject:unassign", data),
+
+  getLevelSubjects: (levelId: number) =>
+    ipcRenderer.invoke("levelSubject:getByLevel", levelId),
+
+  getLevelSubjectsByNumber: (data: { levelNumber: number; branch?: string }) =>
+    ipcRenderer.invoke("levelSubject:getByLevelNumber", data),
+
+  // Class Subjects (will get from level)
+  getClassSubjects: (classId: number) =>
+    ipcRenderer.invoke("classSubject:getByClass", classId),
+
+  // Availability
+  addAvailability: (data: any) => ipcRenderer.invoke("availability:add", data),
+  getAvailability: (teacherId: number) =>
+    ipcRenderer.invoke("availability:getByTeacher", teacherId),
+  deleteAvailability: (id: number) =>
+    ipcRenderer.invoke("availability:delete", id),
+
+  // TeacherClass
+  assignClassToTeacher: (data: {
+    teacherId: number;
+    classId: number;
+    subjectId: number;
+    maxHoursPerWeek?: number;
+  }) => ipcRenderer.invoke("teacherClass:assign", data),
+
+  unassignClassFromTeacher: (data: {
+    teacherId: number;
+    classId: number;
+    subjectId: number;
+  }) => ipcRenderer.invoke("teacherClass:unassign", data),
+
+  getTeacherClasses: (teacherId: number) =>
+    ipcRenderer.invoke("teacherClass:getByTeacher", teacherId),
+
+  getClassTeachers: (classId: number) =>
+    ipcRenderer.invoke("teacherClass:getByClass", classId),
+
+  getTeachersForSubjectInClass: (data: {
+    subjectId: number;
+    classId: number;
+  }) => ipcRenderer.invoke("teacherClass:getBySubjectAndClass", data),
+
+  getTeacherClassAssignment: (data: {
+    teacherId: number;
+    classId: number;
+    subjectId: number;
+  }) => ipcRenderer.invoke("teacherClass:getOne", data),
+
+  countTeacherClasses: (teacherId: number) =>
+    ipcRenderer.invoke("teacherClass:countByTeacher", teacherId),
+
+  countClassTeachers: (classId: number) =>
+    ipcRenderer.invoke("teacherClass:countByClass", classId),
+
+  getAllTeacherClassAssignments: (data?: { page: number; limit: number }) =>
+    ipcRenderer.invoke("teacherClass:getAll", data),
+
+  updateTeacherClassMaxHours: (data: {
+    teacherId: number;
+    classId: number;
+    subjectId: number;
+    maxHoursPerWeek: number;
+  }) => ipcRenderer.invoke("teacherClass:updateMaxHours", data),
+
+  canAssignTeacherToClass: (data: {
+    teacherId: number;
+    classId: number;
+    subjectId: number;
+  }) => ipcRenderer.invoke("teacherClass:canAssign", data),
 };
 contextBridge.exposeInMainWorld("electronAPI", api);
+
+declare global {
+  interface Window {
+    api: typeof api;
+  }
+}
