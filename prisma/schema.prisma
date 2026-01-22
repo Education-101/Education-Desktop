@@ -24,6 +24,7 @@ model Teacher {
   subjects      TeacherSubject[]
   availability  TeacherAvailability[]
   timetables    Timetable[]
+  classes       TeacherClass[] 
 }
 
 model Subject {
@@ -35,6 +36,7 @@ model Subject {
   teachers      TeacherSubject[]
   classes       ClassSubject[]
   timetables    Timetable[]
+  teacherClasses TeacherClass[]
 }
 
 model TeacherSubject {
@@ -78,6 +80,7 @@ model Class {
   level         Level          @relation(fields: [levelId], references: [id])
   subjects      ClassSubject[]
   timetables    Timetable[]
+  teachers      TeacherClass[]
 
   @@unique([name, levelId])
 }
@@ -118,4 +121,18 @@ model Timetable {
   subject     Subject   @relation(fields: [subjectId], references: [id])
   teacher     Teacher   @relation(fields: [teacherId], references: [id])
   timeSlot    TimeSlot  @relation(fields: [timeSlotId], references: [id])
+}
+
+model TeacherClass {
+  id              Int     @id @default(autoincrement())
+  teacherId       Int
+  classId         Int
+  subjectId       Int
+  maxHoursPerWeek Int?
+
+  teacher         Teacher @relation(fields: [teacherId], references: [id])
+  class           Class   @relation(fields: [classId], references: [id])
+  subject         Subject @relation(fields: [subjectId], references: [id])
+
+  @@unique([teacherId, classId, subjectId])
 }

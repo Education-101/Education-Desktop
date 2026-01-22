@@ -392,7 +392,8 @@ export const ModelName = {
   Class: 'Class',
   ClassSubject: 'ClassSubject',
   TimeSlot: 'TimeSlot',
-  Timetable: 'Timetable'
+  Timetable: 'Timetable',
+  TeacherClass: 'TeacherClass'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -408,7 +409,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "teacher" | "subject" | "teacherSubject" | "teacherAvailability" | "level" | "class" | "classSubject" | "timeSlot" | "timetable"
+    modelProps: "teacher" | "subject" | "teacherSubject" | "teacherAvailability" | "level" | "class" | "classSubject" | "timeSlot" | "timetable" | "teacherClass"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1078,6 +1079,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TeacherClass: {
+      payload: Prisma.$TeacherClassPayload<ExtArgs>
+      fields: Prisma.TeacherClassFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TeacherClassFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherClassPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TeacherClassFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherClassPayload>
+        }
+        findFirst: {
+          args: Prisma.TeacherClassFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherClassPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TeacherClassFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherClassPayload>
+        }
+        findMany: {
+          args: Prisma.TeacherClassFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherClassPayload>[]
+        }
+        create: {
+          args: Prisma.TeacherClassCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherClassPayload>
+        }
+        createMany: {
+          args: Prisma.TeacherClassCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TeacherClassCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherClassPayload>[]
+        }
+        delete: {
+          args: Prisma.TeacherClassDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherClassPayload>
+        }
+        update: {
+          args: Prisma.TeacherClassUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherClassPayload>
+        }
+        deleteMany: {
+          args: Prisma.TeacherClassDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TeacherClassUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TeacherClassUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherClassPayload>[]
+        }
+        upsert: {
+          args: Prisma.TeacherClassUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherClassPayload>
+        }
+        aggregate: {
+          args: Prisma.TeacherClassAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTeacherClass>
+        }
+        groupBy: {
+          args: Prisma.TeacherClassGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TeacherClassGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TeacherClassCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TeacherClassCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1211,6 +1286,17 @@ export const TimetableScalarFieldEnum = {
 } as const
 
 export type TimetableScalarFieldEnum = (typeof TimetableScalarFieldEnum)[keyof typeof TimetableScalarFieldEnum]
+
+
+export const TeacherClassScalarFieldEnum = {
+  id: 'id',
+  teacherId: 'teacherId',
+  classId: 'classId',
+  subjectId: 'subjectId',
+  maxHoursPerWeek: 'maxHoursPerWeek'
+} as const
+
+export type TeacherClassScalarFieldEnum = (typeof TeacherClassScalarFieldEnum)[keyof typeof TeacherClassScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1402,6 +1488,7 @@ export type GlobalOmitConfig = {
   classSubject?: Prisma.ClassSubjectOmit
   timeSlot?: Prisma.TimeSlotOmit
   timetable?: Prisma.TimetableOmit
+  teacherClass?: Prisma.TeacherClassOmit
 }
 
 /* Types for Logging */

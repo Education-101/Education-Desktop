@@ -59,7 +59,8 @@ export const ModelName = {
   Class: 'Class',
   ClassSubject: 'ClassSubject',
   TimeSlot: 'TimeSlot',
-  Timetable: 'Timetable'
+  Timetable: 'Timetable',
+  TeacherClass: 'TeacherClass'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -172,6 +173,17 @@ export const TimetableScalarFieldEnum = {
 } as const
 
 export type TimetableScalarFieldEnum = (typeof TimetableScalarFieldEnum)[keyof typeof TimetableScalarFieldEnum]
+
+
+export const TeacherClassScalarFieldEnum = {
+  id: 'id',
+  teacherId: 'teacherId',
+  classId: 'classId',
+  subjectId: 'subjectId',
+  maxHoursPerWeek: 'maxHoursPerWeek'
+} as const
+
+export type TeacherClassScalarFieldEnum = (typeof TeacherClassScalarFieldEnum)[keyof typeof TeacherClassScalarFieldEnum]
 
 
 export const SortOrder = {
