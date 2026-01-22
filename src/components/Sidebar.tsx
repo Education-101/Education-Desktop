@@ -1,4 +1,5 @@
 import React from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
@@ -13,28 +14,28 @@ import {
 
 interface MenuItem {
   id: string;
+  path: string;
   icon: LucideIcon;
   label: string;
 }
 
-interface SidebarProps {
-  currentView: string;
-  setCurrentView: (view: string) => void;
-}
+const Sidebar: React.FC = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
 
-const Sidebar: React.FC<SidebarProps> = ({ currentView, setCurrentView }) => {
   const menuItems: MenuItem[] = [
-    { id: "dashboard", icon: LayoutDashboard, label: "Dashboard" },
-    { id: "teachers", icon: Users, label: "Teachers" },
-    { id: "subjects", icon: BookMarked, label: "Subjects" },
-    { id: "levels", icon: School, label: "Levels" },
-    { id: "classes", icon: GraduationCap, label: "Classes" },
-    { id: "timetable", icon: Calendar, label: "Timetable" },
-    { id: "settings", icon: Settings, label: "Settings" },
+    { id: "dashboard", path: "/", icon: LayoutDashboard, label: "Dashboard" },
+    { id: "teachers", path: "/teachers", icon: Users, label: "Teachers" },
+    { id: "subjects", path: "/subjects", icon: BookMarked, label: "Subjects" },
+    { id: "levels", path: "/levels", icon: School, label: "Levels" },
+    { id: "classes", path: "/classes", icon: GraduationCap, label: "Classes" },
+    { id: "timetable", path: "/timetable", icon: Calendar, label: "Timetable" },
+    { id: "settings", path: "/settings", icon: Settings, label: "Settings" },
+    { id: "Test", path: "/Test", icon: Settings, label: "Test" },
   ];
 
   return (
-    <aside className="w-64 bg-gradient-to-b from-gray-900 to-gray-800 text-white flex flex-col shadow-2xl">
+    <aside className="w-64 bg-gradient-to-b from-gray-900 to-gray-800 text-white flex flex-col shadow-2xl h-screen">
       {/* Logo Section */}
       <div className="p-6 border-b border-gray-700">
         <div className="flex items-center gap-3">
@@ -49,14 +50,14 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, setCurrentView }) => {
       </div>
 
       {/* Navigation Menu */}
-      <nav className="flex-1 p-4 space-y-1">
+      <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
         {menuItems.map((item) => {
           const Icon = item.icon;
-          const isActive = currentView === item.id;
+          const isActive = location.pathname === item.path;
           return (
             <button
               key={item.id}
-              onClick={() => setCurrentView(item.id)}
+              onClick={() => navigate(item.path)}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                 isActive
                   ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg"

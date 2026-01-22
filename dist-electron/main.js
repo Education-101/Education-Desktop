@@ -9250,7 +9250,11 @@ function createWindow() {
     },
     title: "Education-101",
     width: 1200,
-    height: 800
+    height: 800,
+    minWidth: 1e3,
+    // minimum width
+    minHeight: 600
+    // minimum height
   });
   const menu = Menu.buildFromTemplate(menuTemplate);
   Menu.setApplicationMenu(menu);

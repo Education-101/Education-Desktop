@@ -1,4 +1,5 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Users,
   GraduationCap,
@@ -11,11 +12,7 @@ import {
   Settings,
   LucideIcon,
 } from "lucide-react";
-import StatCard from "./StatCard";
-
-interface DashboardProps {
-  setCurrentView: (view: string) => void;
-}
+import StatCard from "../components/StatCard";
 
 interface Activity {
   type: string;
@@ -31,6 +28,7 @@ interface Subject {
   classes: number;
   hours: number;
 }
+
 interface StatData {
   label: string;
   value: string;
@@ -38,7 +36,10 @@ interface StatData {
   color: "blue" | "green" | "purple" | "orange";
   icon: LucideIcon;
 }
-const Dashboard: React.FC<DashboardProps> = ({ setCurrentView }) => {
+
+const Dashboard: React.FC = () => {
+  const navigate = useNavigate();
+
   const stats: StatData[] = [
     {
       label: "Total Teachers",
@@ -120,14 +121,14 @@ const Dashboard: React.FC<DashboardProps> = ({ setCurrentView }) => {
         </div>
         <div className="flex gap-3">
           <button
-            onClick={() => setCurrentView("subjects")}
+            onClick={() => navigate("/subjects")}
             className="px-5 py-2.5 bg-white border-2 border-blue-600 text-blue-600 rounded-lg font-semibold hover:bg-blue-50 transition-all flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
             Add Subject
           </button>
           <button
-            onClick={() => setCurrentView("teachers")}
+            onClick={() => navigate("/teachers")}
             className="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:from-blue-700 hover:to-indigo-700 shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
           >
             <UserPlus className="w-5 h-5" />
@@ -231,7 +232,7 @@ const Dashboard: React.FC<DashboardProps> = ({ setCurrentView }) => {
       {/* Quick Actions */}
       <div className="grid grid-cols-4 gap-4">
         <button
-          onClick={() => setCurrentView("classes")}
+          onClick={() => navigate("/classes")}
           className="p-6 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl text-white hover:from-blue-600 hover:to-blue-700 transition-all shadow-lg hover:shadow-xl"
         >
           <GraduationCap className="w-8 h-8 mb-3" />
@@ -239,7 +240,7 @@ const Dashboard: React.FC<DashboardProps> = ({ setCurrentView }) => {
           <p className="text-sm text-blue-100 mt-1">18 Active Classes</p>
         </button>
         <button
-          onClick={() => setCurrentView("levels")}
+          onClick={() => navigate("/levels")}
           className="p-6 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl text-white hover:from-purple-600 hover:to-purple-700 transition-all shadow-lg hover:shadow-xl"
         >
           <School className="w-8 h-8 mb-3" />
@@ -247,7 +248,7 @@ const Dashboard: React.FC<DashboardProps> = ({ setCurrentView }) => {
           <p className="text-sm text-purple-100 mt-1">6 Levels Available</p>
         </button>
         <button
-          onClick={() => setCurrentView("timetable")}
+          onClick={() => navigate("/timetable")}
           className="p-6 bg-gradient-to-br from-green-500 to-green-600 rounded-xl text-white hover:from-green-600 hover:to-green-700 transition-all shadow-lg hover:shadow-xl"
         >
           <Calendar className="w-8 h-8 mb-3" />
@@ -255,7 +256,7 @@ const Dashboard: React.FC<DashboardProps> = ({ setCurrentView }) => {
           <p className="text-sm text-green-100 mt-1">Generate Schedule</p>
         </button>
         <button
-          onClick={() => setCurrentView("settings")}
+          onClick={() => navigate("/settings")}
           className="p-6 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl text-white hover:from-orange-600 hover:to-orange-700 transition-all shadow-lg hover:shadow-xl"
         >
           <Settings className="w-8 h-8 mb-3" />

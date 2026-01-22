@@ -36,6 +36,8 @@ function createWindow() {
     title: "Education-101",
     width: 1200,
     height: 800,
+    minWidth: 1000, // minimum width
+    minHeight: 600, // minimum height
   });
   // menu
   const menu = Menu.buildFromTemplate(menuTemplate);
