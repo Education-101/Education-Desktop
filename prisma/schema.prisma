@@ -34,9 +34,9 @@ model Subject {
   hoursPerWeek  Int             @default(2)
 
   teachers      TeacherSubject[]
-  classes       ClassSubject[]
   timetables    Timetable[]
   teacherClasses TeacherClass[]
+  levelSubjects LevelSubject[]
 }
 
 model TeacherSubject {
@@ -67,9 +67,24 @@ model Level {
   branch      String?
 
   classes     Class[]
+  levelSubjects      LevelSubject[]
 
   @@unique([levelNumber, branch])
 }
+
+model LevelSubject {
+  id            Int      @id @default(autoincrement())
+  levelId       Int
+  subjectId     Int
+  hoursPerWeek  Int      @default(2)
+  createdAt     DateTime @default(now())
+
+  level         Level    @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  subject       Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([levelId, subjectId]) // One subject per level
+}
+
 
 model Class {
   id            Int            @id @default(autoincrement())
@@ -78,24 +93,12 @@ model Class {
   studentCount  Int?
 
   level         Level          @relation(fields: [levelId], references: [id])
-  subjects      ClassSubject[]
   timetables    Timetable[]
   teachers      TeacherClass[]
 
   @@unique([name, levelId])
 }
 
-model ClassSubject {
-  id            Int     @id @default(autoincrement())
-  classId       Int
-  subjectId     Int
-  hoursPerWeek  Int     @default(2)
-
-  class         Class   @relation(fields: [classId], references: [id])
-  subject       Subject @relation(fields: [subjectId], references: [id])
-
-  @@unique([classId, subjectId])
-}
 
 model TimeSlot {
   id               Int      @id @default(autoincrement())

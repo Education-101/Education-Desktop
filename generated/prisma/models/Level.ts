@@ -205,6 +205,7 @@ export type LevelWhereInput = {
   levelNumber?: Prisma.IntFilter<"Level"> | number
   branch?: Prisma.StringNullableFilter<"Level"> | string | null
   classes?: Prisma.ClassListRelationFilter
+  levelSubjects?: Prisma.LevelSubjectListRelationFilter
 }
 
 export type LevelOrderByWithRelationInput = {
@@ -212,6 +213,7 @@ export type LevelOrderByWithRelationInput = {
   levelNumber?: Prisma.SortOrder
   branch?: Prisma.SortOrderInput | Prisma.SortOrder
   classes?: Prisma.ClassOrderByRelationAggregateInput
+  levelSubjects?: Prisma.LevelSubjectOrderByRelationAggregateInput
 }
 
 export type LevelWhereUniqueInput = Prisma.AtLeast<{
@@ -223,6 +225,7 @@ export type LevelWhereUniqueInput = Prisma.AtLeast<{
   levelNumber?: Prisma.IntFilter<"Level"> | number
   branch?: Prisma.StringNullableFilter<"Level"> | string | null
   classes?: Prisma.ClassListRelationFilter
+  levelSubjects?: Prisma.LevelSubjectListRelationFilter
 }, "id" | "levelNumber_branch">
 
 export type LevelOrderByWithAggregationInput = {
@@ -249,6 +252,7 @@ export type LevelCreateInput = {
   levelNumber: number
   branch?: string | null
   classes?: Prisma.ClassCreateNestedManyWithoutLevelInput
+  levelSubjects?: Prisma.LevelSubjectCreateNestedManyWithoutLevelInput
 }
 
 export type LevelUncheckedCreateInput = {
@@ -256,12 +260,14 @@ export type LevelUncheckedCreateInput = {
   levelNumber: number
   branch?: string | null
   classes?: Prisma.ClassUncheckedCreateNestedManyWithoutLevelInput
+  levelSubjects?: Prisma.LevelSubjectUncheckedCreateNestedManyWithoutLevelInput
 }
 
 export type LevelUpdateInput = {
   levelNumber?: Prisma.IntFieldUpdateOperationsInput | number
   branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   classes?: Prisma.ClassUpdateManyWithoutLevelNestedInput
+  levelSubjects?: Prisma.LevelSubjectUpdateManyWithoutLevelNestedInput
 }
 
 export type LevelUncheckedUpdateInput = {
@@ -269,6 +275,7 @@ export type LevelUncheckedUpdateInput = {
   levelNumber?: Prisma.IntFieldUpdateOperationsInput | number
   branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   classes?: Prisma.ClassUncheckedUpdateManyWithoutLevelNestedInput
+  levelSubjects?: Prisma.LevelSubjectUncheckedUpdateManyWithoutLevelNestedInput
 }
 
 export type LevelCreateManyInput = {
@@ -326,6 +333,20 @@ export type LevelScalarRelationFilter = {
   isNot?: Prisma.LevelWhereInput
 }
 
+export type LevelCreateNestedOneWithoutLevelSubjectsInput = {
+  create?: Prisma.XOR<Prisma.LevelCreateWithoutLevelSubjectsInput, Prisma.LevelUncheckedCreateWithoutLevelSubjectsInput>
+  connectOrCreate?: Prisma.LevelCreateOrConnectWithoutLevelSubjectsInput
+  connect?: Prisma.LevelWhereUniqueInput
+}
+
+export type LevelUpdateOneRequiredWithoutLevelSubjectsNestedInput = {
+  create?: Prisma.XOR<Prisma.LevelCreateWithoutLevelSubjectsInput, Prisma.LevelUncheckedCreateWithoutLevelSubjectsInput>
+  connectOrCreate?: Prisma.LevelCreateOrConnectWithoutLevelSubjectsInput
+  upsert?: Prisma.LevelUpsertWithoutLevelSubjectsInput
+  connect?: Prisma.LevelWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LevelUpdateToOneWithWhereWithoutLevelSubjectsInput, Prisma.LevelUpdateWithoutLevelSubjectsInput>, Prisma.LevelUncheckedUpdateWithoutLevelSubjectsInput>
+}
+
 export type LevelCreateNestedOneWithoutClassesInput = {
   create?: Prisma.XOR<Prisma.LevelCreateWithoutClassesInput, Prisma.LevelUncheckedCreateWithoutClassesInput>
   connectOrCreate?: Prisma.LevelCreateOrConnectWithoutClassesInput
@@ -340,15 +361,59 @@ export type LevelUpdateOneRequiredWithoutClassesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LevelUpdateToOneWithWhereWithoutClassesInput, Prisma.LevelUpdateWithoutClassesInput>, Prisma.LevelUncheckedUpdateWithoutClassesInput>
 }
 
+export type LevelCreateWithoutLevelSubjectsInput = {
+  levelNumber: number
+  branch?: string | null
+  classes?: Prisma.ClassCreateNestedManyWithoutLevelInput
+}
+
+export type LevelUncheckedCreateWithoutLevelSubjectsInput = {
+  id?: number
+  levelNumber: number
+  branch?: string | null
+  classes?: Prisma.ClassUncheckedCreateNestedManyWithoutLevelInput
+}
+
+export type LevelCreateOrConnectWithoutLevelSubjectsInput = {
+  where: Prisma.LevelWhereUniqueInput
+  create: Prisma.XOR<Prisma.LevelCreateWithoutLevelSubjectsInput, Prisma.LevelUncheckedCreateWithoutLevelSubjectsInput>
+}
+
+export type LevelUpsertWithoutLevelSubjectsInput = {
+  update: Prisma.XOR<Prisma.LevelUpdateWithoutLevelSubjectsInput, Prisma.LevelUncheckedUpdateWithoutLevelSubjectsInput>
+  create: Prisma.XOR<Prisma.LevelCreateWithoutLevelSubjectsInput, Prisma.LevelUncheckedCreateWithoutLevelSubjectsInput>
+  where?: Prisma.LevelWhereInput
+}
+
+export type LevelUpdateToOneWithWhereWithoutLevelSubjectsInput = {
+  where?: Prisma.LevelWhereInput
+  data: Prisma.XOR<Prisma.LevelUpdateWithoutLevelSubjectsInput, Prisma.LevelUncheckedUpdateWithoutLevelSubjectsInput>
+}
+
+export type LevelUpdateWithoutLevelSubjectsInput = {
+  levelNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  classes?: Prisma.ClassUpdateManyWithoutLevelNestedInput
+}
+
+export type LevelUncheckedUpdateWithoutLevelSubjectsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  levelNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  classes?: Prisma.ClassUncheckedUpdateManyWithoutLevelNestedInput
+}
+
 export type LevelCreateWithoutClassesInput = {
   levelNumber: number
   branch?: string | null
+  levelSubjects?: Prisma.LevelSubjectCreateNestedManyWithoutLevelInput
 }
 
 export type LevelUncheckedCreateWithoutClassesInput = {
   id?: number
   levelNumber: number
   branch?: string | null
+  levelSubjects?: Prisma.LevelSubjectUncheckedCreateNestedManyWithoutLevelInput
 }
 
 export type LevelCreateOrConnectWithoutClassesInput = {
@@ -370,12 +435,14 @@ export type LevelUpdateToOneWithWhereWithoutClassesInput = {
 export type LevelUpdateWithoutClassesInput = {
   levelNumber?: Prisma.IntFieldUpdateOperationsInput | number
   branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelSubjects?: Prisma.LevelSubjectUpdateManyWithoutLevelNestedInput
 }
 
 export type LevelUncheckedUpdateWithoutClassesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   levelNumber?: Prisma.IntFieldUpdateOperationsInput | number
   branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelSubjects?: Prisma.LevelSubjectUncheckedUpdateManyWithoutLevelNestedInput
 }
 
 
@@ -385,10 +452,12 @@ export type LevelUncheckedUpdateWithoutClassesInput = {
 
 export type LevelCountOutputType = {
   classes: number
+  levelSubjects: number
 }
 
 export type LevelCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   classes?: boolean | LevelCountOutputTypeCountClassesArgs
+  levelSubjects?: boolean | LevelCountOutputTypeCountLevelSubjectsArgs
 }
 
 /**
@@ -408,12 +477,20 @@ export type LevelCountOutputTypeCountClassesArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.ClassWhereInput
 }
 
+/**
+ * LevelCountOutputType without action
+ */
+export type LevelCountOutputTypeCountLevelSubjectsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LevelSubjectWhereInput
+}
+
 
 export type LevelSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   levelNumber?: boolean
   branch?: boolean
   classes?: boolean | Prisma.Level$classesArgs<ExtArgs>
+  levelSubjects?: boolean | Prisma.Level$levelSubjectsArgs<ExtArgs>
   _count?: boolean | Prisma.LevelCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["level"]>
 
@@ -438,6 +515,7 @@ export type LevelSelectScalar = {
 export type LevelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "levelNumber" | "branch", ExtArgs["result"]["level"]>
 export type LevelInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   classes?: boolean | Prisma.Level$classesArgs<ExtArgs>
+  levelSubjects?: boolean | Prisma.Level$levelSubjectsArgs<ExtArgs>
   _count?: boolean | Prisma.LevelCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LevelIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -447,6 +525,7 @@ export type $LevelPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name: "Level"
   objects: {
     classes: Prisma.$ClassPayload<ExtArgs>[]
+    levelSubjects: Prisma.$LevelSubjectPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -847,6 +926,7 @@ readonly fields: LevelFieldRefs;
 export interface Prisma__LevelClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   classes<T extends Prisma.Level$classesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Level$classesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClassPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  levelSubjects<T extends Prisma.Level$levelSubjectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Level$levelSubjectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LevelSubjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1288,6 +1368,30 @@ export type Level$classesArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.ClassScalarFieldEnum | Prisma.ClassScalarFieldEnum[]
+}
+
+/**
+ * Level.levelSubjects
+ */
+export type Level$levelSubjectsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LevelSubject
+   */
+  select?: Prisma.LevelSubjectSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LevelSubject
+   */
+  omit?: Prisma.LevelSubjectOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LevelSubjectInclude<ExtArgs> | null
+  where?: Prisma.LevelSubjectWhereInput
+  orderBy?: Prisma.LevelSubjectOrderByWithRelationInput | Prisma.LevelSubjectOrderByWithRelationInput[]
+  cursor?: Prisma.LevelSubjectWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LevelSubjectScalarFieldEnum | Prisma.LevelSubjectScalarFieldEnum[]
 }
 
 /**

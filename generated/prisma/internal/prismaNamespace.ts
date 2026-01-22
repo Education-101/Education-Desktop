@@ -389,8 +389,8 @@ export const ModelName = {
   TeacherSubject: 'TeacherSubject',
   TeacherAvailability: 'TeacherAvailability',
   Level: 'Level',
+  LevelSubject: 'LevelSubject',
   Class: 'Class',
-  ClassSubject: 'ClassSubject',
   TimeSlot: 'TimeSlot',
   Timetable: 'Timetable',
   TeacherClass: 'TeacherClass'
@@ -409,7 +409,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "teacher" | "subject" | "teacherSubject" | "teacherAvailability" | "level" | "class" | "classSubject" | "timeSlot" | "timetable" | "teacherClass"
+    modelProps: "teacher" | "subject" | "teacherSubject" | "teacherAvailability" | "level" | "levelSubject" | "class" | "timeSlot" | "timetable" | "teacherClass"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -783,6 +783,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    LevelSubject: {
+      payload: Prisma.$LevelSubjectPayload<ExtArgs>
+      fields: Prisma.LevelSubjectFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LevelSubjectFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LevelSubjectPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LevelSubjectFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LevelSubjectPayload>
+        }
+        findFirst: {
+          args: Prisma.LevelSubjectFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LevelSubjectPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LevelSubjectFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LevelSubjectPayload>
+        }
+        findMany: {
+          args: Prisma.LevelSubjectFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LevelSubjectPayload>[]
+        }
+        create: {
+          args: Prisma.LevelSubjectCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LevelSubjectPayload>
+        }
+        createMany: {
+          args: Prisma.LevelSubjectCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LevelSubjectCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LevelSubjectPayload>[]
+        }
+        delete: {
+          args: Prisma.LevelSubjectDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LevelSubjectPayload>
+        }
+        update: {
+          args: Prisma.LevelSubjectUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LevelSubjectPayload>
+        }
+        deleteMany: {
+          args: Prisma.LevelSubjectDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LevelSubjectUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LevelSubjectUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LevelSubjectPayload>[]
+        }
+        upsert: {
+          args: Prisma.LevelSubjectUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LevelSubjectPayload>
+        }
+        aggregate: {
+          args: Prisma.LevelSubjectAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLevelSubject>
+        }
+        groupBy: {
+          args: Prisma.LevelSubjectGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LevelSubjectGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LevelSubjectCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LevelSubjectCountAggregateOutputType> | number
+        }
+      }
+    }
     Class: {
       payload: Prisma.$ClassPayload<ExtArgs>
       fields: Prisma.ClassFieldRefs
@@ -854,80 +928,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ClassCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ClassCountAggregateOutputType> | number
-        }
-      }
-    }
-    ClassSubject: {
-      payload: Prisma.$ClassSubjectPayload<ExtArgs>
-      fields: Prisma.ClassSubjectFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.ClassSubjectFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSubjectPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.ClassSubjectFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSubjectPayload>
-        }
-        findFirst: {
-          args: Prisma.ClassSubjectFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSubjectPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.ClassSubjectFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSubjectPayload>
-        }
-        findMany: {
-          args: Prisma.ClassSubjectFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSubjectPayload>[]
-        }
-        create: {
-          args: Prisma.ClassSubjectCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSubjectPayload>
-        }
-        createMany: {
-          args: Prisma.ClassSubjectCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.ClassSubjectCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSubjectPayload>[]
-        }
-        delete: {
-          args: Prisma.ClassSubjectDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSubjectPayload>
-        }
-        update: {
-          args: Prisma.ClassSubjectUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSubjectPayload>
-        }
-        deleteMany: {
-          args: Prisma.ClassSubjectDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.ClassSubjectUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.ClassSubjectUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSubjectPayload>[]
-        }
-        upsert: {
-          args: Prisma.ClassSubjectUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSubjectPayload>
-        }
-        aggregate: {
-          args: Prisma.ClassSubjectAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateClassSubject>
-        }
-        groupBy: {
-          args: Prisma.ClassSubjectGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ClassSubjectGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.ClassSubjectCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ClassSubjectCountAggregateOutputType> | number
         }
       }
     }
@@ -1243,6 +1243,17 @@ export const LevelScalarFieldEnum = {
 export type LevelScalarFieldEnum = (typeof LevelScalarFieldEnum)[keyof typeof LevelScalarFieldEnum]
 
 
+export const LevelSubjectScalarFieldEnum = {
+  id: 'id',
+  levelId: 'levelId',
+  subjectId: 'subjectId',
+  hoursPerWeek: 'hoursPerWeek',
+  createdAt: 'createdAt'
+} as const
+
+export type LevelSubjectScalarFieldEnum = (typeof LevelSubjectScalarFieldEnum)[keyof typeof LevelSubjectScalarFieldEnum]
+
+
 export const ClassScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -1251,16 +1262,6 @@ export const ClassScalarFieldEnum = {
 } as const
 
 export type ClassScalarFieldEnum = (typeof ClassScalarFieldEnum)[keyof typeof ClassScalarFieldEnum]
-
-
-export const ClassSubjectScalarFieldEnum = {
-  id: 'id',
-  classId: 'classId',
-  subjectId: 'subjectId',
-  hoursPerWeek: 'hoursPerWeek'
-} as const
-
-export type ClassSubjectScalarFieldEnum = (typeof ClassSubjectScalarFieldEnum)[keyof typeof ClassSubjectScalarFieldEnum]
 
 
 export const TimeSlotScalarFieldEnum = {
@@ -1484,8 +1485,8 @@ export type GlobalOmitConfig = {
   teacherSubject?: Prisma.TeacherSubjectOmit
   teacherAvailability?: Prisma.TeacherAvailabilityOmit
   level?: Prisma.LevelOmit
+  levelSubject?: Prisma.LevelSubjectOmit
   class?: Prisma.ClassOmit
-  classSubject?: Prisma.ClassSubjectOmit
   timeSlot?: Prisma.TimeSlotOmit
   timetable?: Prisma.TimetableOmit
   teacherClass?: Prisma.TeacherClassOmit

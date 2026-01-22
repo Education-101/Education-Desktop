@@ -56,8 +56,8 @@ export const ModelName = {
   TeacherSubject: 'TeacherSubject',
   TeacherAvailability: 'TeacherAvailability',
   Level: 'Level',
+  LevelSubject: 'LevelSubject',
   Class: 'Class',
-  ClassSubject: 'ClassSubject',
   TimeSlot: 'TimeSlot',
   Timetable: 'Timetable',
   TeacherClass: 'TeacherClass'
@@ -130,6 +130,17 @@ export const LevelScalarFieldEnum = {
 export type LevelScalarFieldEnum = (typeof LevelScalarFieldEnum)[keyof typeof LevelScalarFieldEnum]
 
 
+export const LevelSubjectScalarFieldEnum = {
+  id: 'id',
+  levelId: 'levelId',
+  subjectId: 'subjectId',
+  hoursPerWeek: 'hoursPerWeek',
+  createdAt: 'createdAt'
+} as const
+
+export type LevelSubjectScalarFieldEnum = (typeof LevelSubjectScalarFieldEnum)[keyof typeof LevelSubjectScalarFieldEnum]
+
+
 export const ClassScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -138,16 +149,6 @@ export const ClassScalarFieldEnum = {
 } as const
 
 export type ClassScalarFieldEnum = (typeof ClassScalarFieldEnum)[keyof typeof ClassScalarFieldEnum]
-
-
-export const ClassSubjectScalarFieldEnum = {
-  id: 'id',
-  classId: 'classId',
-  subjectId: 'subjectId',
-  hoursPerWeek: 'hoursPerWeek'
-} as const
-
-export type ClassSubjectScalarFieldEnum = (typeof ClassSubjectScalarFieldEnum)[keyof typeof ClassSubjectScalarFieldEnum]
 
 
 export const TimeSlotScalarFieldEnum = {

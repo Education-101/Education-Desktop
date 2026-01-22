@@ -8,6 +8,7 @@ import {
   X,
   ChevronRight,
 } from "lucide-react";
+import AssignSubjectToTeacher from "../components/AssignSubjectToTeacher";
 
 interface AddTeacherFormProps {
   setCurrentView: (view: string) => void;
@@ -34,6 +35,7 @@ const AddTeacherForm: React.FC<AddTeacherFormProps> = ({ setCurrentView }) => {
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [showAssignModal, setShowAssignModal] = useState(false);
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
@@ -58,7 +60,8 @@ const AddTeacherForm: React.FC<AddTeacherFormProps> = ({ setCurrentView }) => {
     if (!validateForm()) return;
 
     setIsSubmitting(true);
-
+    setShowAssignModal(true);
+    /*
     // Simulate API call
     setTimeout(() => {
       console.log("Teacher data submitted:", formData);
@@ -71,6 +74,7 @@ const AddTeacherForm: React.FC<AddTeacherFormProps> = ({ setCurrentView }) => {
         setCurrentView("dashboard");
       }, 2000);
     }, 1000);
+    */
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -272,6 +276,14 @@ const AddTeacherForm: React.FC<AddTeacherFormProps> = ({ setCurrentView }) => {
           </div>
         </div>
       </div>
+      {showAssignModal && (
+        <AssignSubjectToTeacher
+          teacherId={1}
+          teacherName={"teacherName"}
+          onSuccess={() => console.log("Subjects assigned!")}
+          onClose={() => setShowAssignModal(false)}
+        />
+      )}
     </div>
   );
 };
