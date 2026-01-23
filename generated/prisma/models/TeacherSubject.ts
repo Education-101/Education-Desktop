@@ -30,35 +30,33 @@ export type TeacherSubjectAvgAggregateOutputType = {
   id: number | null
   teacherId: number | null
   subjectId: number | null
-  maxHoursPerWeek: number | null
 }
 
 export type TeacherSubjectSumAggregateOutputType = {
   id: number | null
   teacherId: number | null
   subjectId: number | null
-  maxHoursPerWeek: number | null
 }
 
 export type TeacherSubjectMinAggregateOutputType = {
   id: number | null
   teacherId: number | null
   subjectId: number | null
-  maxHoursPerWeek: number | null
+  createdAt: Date | null
 }
 
 export type TeacherSubjectMaxAggregateOutputType = {
   id: number | null
   teacherId: number | null
   subjectId: number | null
-  maxHoursPerWeek: number | null
+  createdAt: Date | null
 }
 
 export type TeacherSubjectCountAggregateOutputType = {
   id: number
   teacherId: number
   subjectId: number
-  maxHoursPerWeek: number
+  createdAt: number
   _all: number
 }
 
@@ -67,35 +65,33 @@ export type TeacherSubjectAvgAggregateInputType = {
   id?: true
   teacherId?: true
   subjectId?: true
-  maxHoursPerWeek?: true
 }
 
 export type TeacherSubjectSumAggregateInputType = {
   id?: true
   teacherId?: true
   subjectId?: true
-  maxHoursPerWeek?: true
 }
 
 export type TeacherSubjectMinAggregateInputType = {
   id?: true
   teacherId?: true
   subjectId?: true
-  maxHoursPerWeek?: true
+  createdAt?: true
 }
 
 export type TeacherSubjectMaxAggregateInputType = {
   id?: true
   teacherId?: true
   subjectId?: true
-  maxHoursPerWeek?: true
+  createdAt?: true
 }
 
 export type TeacherSubjectCountAggregateInputType = {
   id?: true
   teacherId?: true
   subjectId?: true
-  maxHoursPerWeek?: true
+  createdAt?: true
   _all?: true
 }
 
@@ -189,7 +185,7 @@ export type TeacherSubjectGroupByOutputType = {
   id: number
   teacherId: number
   subjectId: number
-  maxHoursPerWeek: number
+  createdAt: Date
   _count: TeacherSubjectCountAggregateOutputType | null
   _avg: TeacherSubjectAvgAggregateOutputType | null
   _sum: TeacherSubjectSumAggregateOutputType | null
@@ -219,7 +215,7 @@ export type TeacherSubjectWhereInput = {
   id?: Prisma.IntFilter<"TeacherSubject"> | number
   teacherId?: Prisma.IntFilter<"TeacherSubject"> | number
   subjectId?: Prisma.IntFilter<"TeacherSubject"> | number
-  maxHoursPerWeek?: Prisma.IntFilter<"TeacherSubject"> | number
+  createdAt?: Prisma.DateTimeFilter<"TeacherSubject"> | Date | string
   teacher?: Prisma.XOR<Prisma.TeacherScalarRelationFilter, Prisma.TeacherWhereInput>
   subject?: Prisma.XOR<Prisma.SubjectScalarRelationFilter, Prisma.SubjectWhereInput>
 }
@@ -228,7 +224,7 @@ export type TeacherSubjectOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
-  maxHoursPerWeek?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   teacher?: Prisma.TeacherOrderByWithRelationInput
   subject?: Prisma.SubjectOrderByWithRelationInput
 }
@@ -241,7 +237,7 @@ export type TeacherSubjectWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.TeacherSubjectWhereInput | Prisma.TeacherSubjectWhereInput[]
   teacherId?: Prisma.IntFilter<"TeacherSubject"> | number
   subjectId?: Prisma.IntFilter<"TeacherSubject"> | number
-  maxHoursPerWeek?: Prisma.IntFilter<"TeacherSubject"> | number
+  createdAt?: Prisma.DateTimeFilter<"TeacherSubject"> | Date | string
   teacher?: Prisma.XOR<Prisma.TeacherScalarRelationFilter, Prisma.TeacherWhereInput>
   subject?: Prisma.XOR<Prisma.SubjectScalarRelationFilter, Prisma.SubjectWhereInput>
 }, "id" | "teacherId_subjectId">
@@ -250,7 +246,7 @@ export type TeacherSubjectOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
-  maxHoursPerWeek?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   _count?: Prisma.TeacherSubjectCountOrderByAggregateInput
   _avg?: Prisma.TeacherSubjectAvgOrderByAggregateInput
   _max?: Prisma.TeacherSubjectMaxOrderByAggregateInput
@@ -265,11 +261,11 @@ export type TeacherSubjectScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"TeacherSubject"> | number
   teacherId?: Prisma.IntWithAggregatesFilter<"TeacherSubject"> | number
   subjectId?: Prisma.IntWithAggregatesFilter<"TeacherSubject"> | number
-  maxHoursPerWeek?: Prisma.IntWithAggregatesFilter<"TeacherSubject"> | number
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"TeacherSubject"> | Date | string
 }
 
 export type TeacherSubjectCreateInput = {
-  maxHoursPerWeek?: number
+  createdAt?: Date | string
   teacher: Prisma.TeacherCreateNestedOneWithoutSubjectsInput
   subject: Prisma.SubjectCreateNestedOneWithoutTeachersInput
 }
@@ -278,11 +274,11 @@ export type TeacherSubjectUncheckedCreateInput = {
   id?: number
   teacherId: number
   subjectId: number
-  maxHoursPerWeek?: number
+  createdAt?: Date | string
 }
 
 export type TeacherSubjectUpdateInput = {
-  maxHoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teacher?: Prisma.TeacherUpdateOneRequiredWithoutSubjectsNestedInput
   subject?: Prisma.SubjectUpdateOneRequiredWithoutTeachersNestedInput
 }
@@ -291,25 +287,25 @@ export type TeacherSubjectUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   teacherId?: Prisma.IntFieldUpdateOperationsInput | number
   subjectId?: Prisma.IntFieldUpdateOperationsInput | number
-  maxHoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TeacherSubjectCreateManyInput = {
   id?: number
   teacherId: number
   subjectId: number
-  maxHoursPerWeek?: number
+  createdAt?: Date | string
 }
 
 export type TeacherSubjectUpdateManyMutationInput = {
-  maxHoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TeacherSubjectUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   teacherId?: Prisma.IntFieldUpdateOperationsInput | number
   subjectId?: Prisma.IntFieldUpdateOperationsInput | number
-  maxHoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TeacherSubjectListRelationFilter = {
@@ -331,35 +327,33 @@ export type TeacherSubjectCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
-  maxHoursPerWeek?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type TeacherSubjectAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
-  maxHoursPerWeek?: Prisma.SortOrder
 }
 
 export type TeacherSubjectMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
-  maxHoursPerWeek?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type TeacherSubjectMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
-  maxHoursPerWeek?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type TeacherSubjectSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
-  maxHoursPerWeek?: Prisma.SortOrder
 }
 
 export type TeacherSubjectCreateNestedManyWithoutTeacherInput = {
@@ -447,14 +441,14 @@ export type TeacherSubjectUncheckedUpdateManyWithoutSubjectNestedInput = {
 }
 
 export type TeacherSubjectCreateWithoutTeacherInput = {
-  maxHoursPerWeek?: number
+  createdAt?: Date | string
   subject: Prisma.SubjectCreateNestedOneWithoutTeachersInput
 }
 
 export type TeacherSubjectUncheckedCreateWithoutTeacherInput = {
   id?: number
   subjectId: number
-  maxHoursPerWeek?: number
+  createdAt?: Date | string
 }
 
 export type TeacherSubjectCreateOrConnectWithoutTeacherInput = {
@@ -490,18 +484,18 @@ export type TeacherSubjectScalarWhereInput = {
   id?: Prisma.IntFilter<"TeacherSubject"> | number
   teacherId?: Prisma.IntFilter<"TeacherSubject"> | number
   subjectId?: Prisma.IntFilter<"TeacherSubject"> | number
-  maxHoursPerWeek?: Prisma.IntFilter<"TeacherSubject"> | number
+  createdAt?: Prisma.DateTimeFilter<"TeacherSubject"> | Date | string
 }
 
 export type TeacherSubjectCreateWithoutSubjectInput = {
-  maxHoursPerWeek?: number
+  createdAt?: Date | string
   teacher: Prisma.TeacherCreateNestedOneWithoutSubjectsInput
 }
 
 export type TeacherSubjectUncheckedCreateWithoutSubjectInput = {
   id?: number
   teacherId: number
-  maxHoursPerWeek?: number
+  createdAt?: Date | string
 }
 
 export type TeacherSubjectCreateOrConnectWithoutSubjectInput = {
@@ -533,47 +527,47 @@ export type TeacherSubjectUpdateManyWithWhereWithoutSubjectInput = {
 export type TeacherSubjectCreateManyTeacherInput = {
   id?: number
   subjectId: number
-  maxHoursPerWeek?: number
+  createdAt?: Date | string
 }
 
 export type TeacherSubjectUpdateWithoutTeacherInput = {
-  maxHoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subject?: Prisma.SubjectUpdateOneRequiredWithoutTeachersNestedInput
 }
 
 export type TeacherSubjectUncheckedUpdateWithoutTeacherInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   subjectId?: Prisma.IntFieldUpdateOperationsInput | number
-  maxHoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TeacherSubjectUncheckedUpdateManyWithoutTeacherInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   subjectId?: Prisma.IntFieldUpdateOperationsInput | number
-  maxHoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TeacherSubjectCreateManySubjectInput = {
   id?: number
   teacherId: number
-  maxHoursPerWeek?: number
+  createdAt?: Date | string
 }
 
 export type TeacherSubjectUpdateWithoutSubjectInput = {
-  maxHoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teacher?: Prisma.TeacherUpdateOneRequiredWithoutSubjectsNestedInput
 }
 
 export type TeacherSubjectUncheckedUpdateWithoutSubjectInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   teacherId?: Prisma.IntFieldUpdateOperationsInput | number
-  maxHoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TeacherSubjectUncheckedUpdateManyWithoutSubjectInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   teacherId?: Prisma.IntFieldUpdateOperationsInput | number
-  maxHoursPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -582,7 +576,7 @@ export type TeacherSubjectSelect<ExtArgs extends runtime.Types.Extensions.Intern
   id?: boolean
   teacherId?: boolean
   subjectId?: boolean
-  maxHoursPerWeek?: boolean
+  createdAt?: boolean
   teacher?: boolean | Prisma.TeacherDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["teacherSubject"]>
@@ -591,7 +585,7 @@ export type TeacherSubjectSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   id?: boolean
   teacherId?: boolean
   subjectId?: boolean
-  maxHoursPerWeek?: boolean
+  createdAt?: boolean
   teacher?: boolean | Prisma.TeacherDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["teacherSubject"]>
@@ -600,7 +594,7 @@ export type TeacherSubjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   id?: boolean
   teacherId?: boolean
   subjectId?: boolean
-  maxHoursPerWeek?: boolean
+  createdAt?: boolean
   teacher?: boolean | Prisma.TeacherDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["teacherSubject"]>
@@ -609,10 +603,10 @@ export type TeacherSubjectSelectScalar = {
   id?: boolean
   teacherId?: boolean
   subjectId?: boolean
-  maxHoursPerWeek?: boolean
+  createdAt?: boolean
 }
 
-export type TeacherSubjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "teacherId" | "subjectId" | "maxHoursPerWeek", ExtArgs["result"]["teacherSubject"]>
+export type TeacherSubjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "teacherId" | "subjectId" | "createdAt", ExtArgs["result"]["teacherSubject"]>
 export type TeacherSubjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   teacher?: boolean | Prisma.TeacherDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
@@ -636,7 +630,7 @@ export type $TeacherSubjectPayload<ExtArgs extends runtime.Types.Extensions.Inte
     id: number
     teacherId: number
     subjectId: number
-    maxHoursPerWeek: number
+    createdAt: Date
   }, ExtArgs["result"]["teacherSubject"]>
   composites: {}
 }
@@ -1065,7 +1059,7 @@ export interface TeacherSubjectFieldRefs {
   readonly id: Prisma.FieldRef<"TeacherSubject", 'Int'>
   readonly teacherId: Prisma.FieldRef<"TeacherSubject", 'Int'>
   readonly subjectId: Prisma.FieldRef<"TeacherSubject", 'Int'>
-  readonly maxHoursPerWeek: Prisma.FieldRef<"TeacherSubject", 'Int'>
+  readonly createdAt: Prisma.FieldRef<"TeacherSubject", 'DateTime'>
 }
     
 

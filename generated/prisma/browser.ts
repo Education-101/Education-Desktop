@@ -23,11 +23,6 @@ export * from './enums.ts';
  */
 export type Teacher = Prisma.TeacherModel
 /**
- * Model Subject
- * 
- */
-export type Subject = Prisma.SubjectModel
-/**
  * Model TeacherSubject
  * 
  */
@@ -37,6 +32,11 @@ export type TeacherSubject = Prisma.TeacherSubjectModel
  * 
  */
 export type TeacherAvailability = Prisma.TeacherAvailabilityModel
+/**
+ * Model Subject
+ * 
+ */
+export type Subject = Prisma.SubjectModel
 /**
  * Model Level
  * 
@@ -53,17 +53,27 @@ export type LevelSubject = Prisma.LevelSubjectModel
  */
 export type Class = Prisma.ClassModel
 /**
+ * Model Classroom
+ * 
+ */
+export type Classroom = Prisma.ClassroomModel
+/**
+ * Model ClassroomAvailability
+ * 
+ */
+export type ClassroomAvailability = Prisma.ClassroomAvailabilityModel
+/**
  * Model TimeSlot
  * 
  */
 export type TimeSlot = Prisma.TimeSlotModel
 /**
- * Model Timetable
- * 
- */
-export type Timetable = Prisma.TimetableModel
-/**
  * Model TeacherClass
  * 
  */
 export type TeacherClass = Prisma.TeacherClassModel
+/**
+ * Model Timetable
+ * 
+ */
+export type Timetable = Prisma.TimetableModel

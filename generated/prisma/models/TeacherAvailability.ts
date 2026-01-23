@@ -44,6 +44,7 @@ export type TeacherAvailabilityMinAggregateOutputType = {
   dayOfWeek: number | null
   startTime: string | null
   endTime: string | null
+  createdAt: Date | null
 }
 
 export type TeacherAvailabilityMaxAggregateOutputType = {
@@ -52,6 +53,7 @@ export type TeacherAvailabilityMaxAggregateOutputType = {
   dayOfWeek: number | null
   startTime: string | null
   endTime: string | null
+  createdAt: Date | null
 }
 
 export type TeacherAvailabilityCountAggregateOutputType = {
@@ -60,6 +62,7 @@ export type TeacherAvailabilityCountAggregateOutputType = {
   dayOfWeek: number
   startTime: number
   endTime: number
+  createdAt: number
   _all: number
 }
 
@@ -82,6 +85,7 @@ export type TeacherAvailabilityMinAggregateInputType = {
   dayOfWeek?: true
   startTime?: true
   endTime?: true
+  createdAt?: true
 }
 
 export type TeacherAvailabilityMaxAggregateInputType = {
@@ -90,6 +94,7 @@ export type TeacherAvailabilityMaxAggregateInputType = {
   dayOfWeek?: true
   startTime?: true
   endTime?: true
+  createdAt?: true
 }
 
 export type TeacherAvailabilityCountAggregateInputType = {
@@ -98,6 +103,7 @@ export type TeacherAvailabilityCountAggregateInputType = {
   dayOfWeek?: true
   startTime?: true
   endTime?: true
+  createdAt?: true
   _all?: true
 }
 
@@ -190,9 +196,10 @@ export type TeacherAvailabilityGroupByArgs<ExtArgs extends runtime.Types.Extensi
 export type TeacherAvailabilityGroupByOutputType = {
   id: number
   teacherId: number
-  dayOfWeek: number | null
+  dayOfWeek: number
   startTime: string
   endTime: string
+  createdAt: Date
   _count: TeacherAvailabilityCountAggregateOutputType | null
   _avg: TeacherAvailabilityAvgAggregateOutputType | null
   _sum: TeacherAvailabilitySumAggregateOutputType | null
@@ -221,39 +228,44 @@ export type TeacherAvailabilityWhereInput = {
   NOT?: Prisma.TeacherAvailabilityWhereInput | Prisma.TeacherAvailabilityWhereInput[]
   id?: Prisma.IntFilter<"TeacherAvailability"> | number
   teacherId?: Prisma.IntFilter<"TeacherAvailability"> | number
-  dayOfWeek?: Prisma.IntNullableFilter<"TeacherAvailability"> | number | null
+  dayOfWeek?: Prisma.IntFilter<"TeacherAvailability"> | number
   startTime?: Prisma.StringFilter<"TeacherAvailability"> | string
   endTime?: Prisma.StringFilter<"TeacherAvailability"> | string
+  createdAt?: Prisma.DateTimeFilter<"TeacherAvailability"> | Date | string
   teacher?: Prisma.XOR<Prisma.TeacherScalarRelationFilter, Prisma.TeacherWhereInput>
 }
 
 export type TeacherAvailabilityOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
-  dayOfWeek?: Prisma.SortOrderInput | Prisma.SortOrder
+  dayOfWeek?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   teacher?: Prisma.TeacherOrderByWithRelationInput
 }
 
 export type TeacherAvailabilityWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  teacherId_dayOfWeek_startTime_endTime?: Prisma.TeacherAvailabilityTeacherIdDayOfWeekStartTimeEndTimeCompoundUniqueInput
   AND?: Prisma.TeacherAvailabilityWhereInput | Prisma.TeacherAvailabilityWhereInput[]
   OR?: Prisma.TeacherAvailabilityWhereInput[]
   NOT?: Prisma.TeacherAvailabilityWhereInput | Prisma.TeacherAvailabilityWhereInput[]
   teacherId?: Prisma.IntFilter<"TeacherAvailability"> | number
-  dayOfWeek?: Prisma.IntNullableFilter<"TeacherAvailability"> | number | null
+  dayOfWeek?: Prisma.IntFilter<"TeacherAvailability"> | number
   startTime?: Prisma.StringFilter<"TeacherAvailability"> | string
   endTime?: Prisma.StringFilter<"TeacherAvailability"> | string
+  createdAt?: Prisma.DateTimeFilter<"TeacherAvailability"> | Date | string
   teacher?: Prisma.XOR<Prisma.TeacherScalarRelationFilter, Prisma.TeacherWhereInput>
-}, "id">
+}, "id" | "teacherId_dayOfWeek_startTime_endTime">
 
 export type TeacherAvailabilityOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
-  dayOfWeek?: Prisma.SortOrderInput | Prisma.SortOrder
+  dayOfWeek?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   _count?: Prisma.TeacherAvailabilityCountOrderByAggregateInput
   _avg?: Prisma.TeacherAvailabilityAvgOrderByAggregateInput
   _max?: Prisma.TeacherAvailabilityMaxOrderByAggregateInput
@@ -267,61 +279,69 @@ export type TeacherAvailabilityScalarWhereWithAggregatesInput = {
   NOT?: Prisma.TeacherAvailabilityScalarWhereWithAggregatesInput | Prisma.TeacherAvailabilityScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"TeacherAvailability"> | number
   teacherId?: Prisma.IntWithAggregatesFilter<"TeacherAvailability"> | number
-  dayOfWeek?: Prisma.IntNullableWithAggregatesFilter<"TeacherAvailability"> | number | null
+  dayOfWeek?: Prisma.IntWithAggregatesFilter<"TeacherAvailability"> | number
   startTime?: Prisma.StringWithAggregatesFilter<"TeacherAvailability"> | string
   endTime?: Prisma.StringWithAggregatesFilter<"TeacherAvailability"> | string
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"TeacherAvailability"> | Date | string
 }
 
 export type TeacherAvailabilityCreateInput = {
-  dayOfWeek?: number | null
+  dayOfWeek: number
   startTime: string
   endTime: string
+  createdAt?: Date | string
   teacher: Prisma.TeacherCreateNestedOneWithoutAvailabilityInput
 }
 
 export type TeacherAvailabilityUncheckedCreateInput = {
   id?: number
   teacherId: number
-  dayOfWeek?: number | null
+  dayOfWeek: number
   startTime: string
   endTime: string
+  createdAt?: Date | string
 }
 
 export type TeacherAvailabilityUpdateInput = {
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teacher?: Prisma.TeacherUpdateOneRequiredWithoutAvailabilityNestedInput
 }
 
 export type TeacherAvailabilityUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   teacherId?: Prisma.IntFieldUpdateOperationsInput | number
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TeacherAvailabilityCreateManyInput = {
   id?: number
   teacherId: number
-  dayOfWeek?: number | null
+  dayOfWeek: number
   startTime: string
   endTime: string
+  createdAt?: Date | string
 }
 
 export type TeacherAvailabilityUpdateManyMutationInput = {
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TeacherAvailabilityUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   teacherId?: Prisma.IntFieldUpdateOperationsInput | number
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TeacherAvailabilityListRelationFilter = {
@@ -334,12 +354,20 @@ export type TeacherAvailabilityOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type TeacherAvailabilityTeacherIdDayOfWeekStartTimeEndTimeCompoundUniqueInput = {
+  teacherId: number
+  dayOfWeek: number
+  startTime: string
+  endTime: string
+}
+
 export type TeacherAvailabilityCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
   dayOfWeek?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type TeacherAvailabilityAvgOrderByAggregateInput = {
@@ -354,6 +382,7 @@ export type TeacherAvailabilityMaxOrderByAggregateInput = {
   dayOfWeek?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type TeacherAvailabilityMinOrderByAggregateInput = {
@@ -362,6 +391,7 @@ export type TeacherAvailabilityMinOrderByAggregateInput = {
   dayOfWeek?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type TeacherAvailabilitySumOrderByAggregateInput = {
@@ -412,25 +442,19 @@ export type TeacherAvailabilityUncheckedUpdateManyWithoutTeacherNestedInput = {
   deleteMany?: Prisma.TeacherAvailabilityScalarWhereInput | Prisma.TeacherAvailabilityScalarWhereInput[]
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type TeacherAvailabilityCreateWithoutTeacherInput = {
-  dayOfWeek?: number | null
+  dayOfWeek: number
   startTime: string
   endTime: string
+  createdAt?: Date | string
 }
 
 export type TeacherAvailabilityUncheckedCreateWithoutTeacherInput = {
   id?: number
-  dayOfWeek?: number | null
+  dayOfWeek: number
   startTime: string
   endTime: string
+  createdAt?: Date | string
 }
 
 export type TeacherAvailabilityCreateOrConnectWithoutTeacherInput = {
@@ -465,36 +489,41 @@ export type TeacherAvailabilityScalarWhereInput = {
   NOT?: Prisma.TeacherAvailabilityScalarWhereInput | Prisma.TeacherAvailabilityScalarWhereInput[]
   id?: Prisma.IntFilter<"TeacherAvailability"> | number
   teacherId?: Prisma.IntFilter<"TeacherAvailability"> | number
-  dayOfWeek?: Prisma.IntNullableFilter<"TeacherAvailability"> | number | null
+  dayOfWeek?: Prisma.IntFilter<"TeacherAvailability"> | number
   startTime?: Prisma.StringFilter<"TeacherAvailability"> | string
   endTime?: Prisma.StringFilter<"TeacherAvailability"> | string
+  createdAt?: Prisma.DateTimeFilter<"TeacherAvailability"> | Date | string
 }
 
 export type TeacherAvailabilityCreateManyTeacherInput = {
   id?: number
-  dayOfWeek?: number | null
+  dayOfWeek: number
   startTime: string
   endTime: string
+  createdAt?: Date | string
 }
 
 export type TeacherAvailabilityUpdateWithoutTeacherInput = {
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TeacherAvailabilityUncheckedUpdateWithoutTeacherInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TeacherAvailabilityUncheckedUpdateManyWithoutTeacherInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -505,6 +534,7 @@ export type TeacherAvailabilitySelect<ExtArgs extends runtime.Types.Extensions.I
   dayOfWeek?: boolean
   startTime?: boolean
   endTime?: boolean
+  createdAt?: boolean
   teacher?: boolean | Prisma.TeacherDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["teacherAvailability"]>
 
@@ -514,6 +544,7 @@ export type TeacherAvailabilitySelectCreateManyAndReturn<ExtArgs extends runtime
   dayOfWeek?: boolean
   startTime?: boolean
   endTime?: boolean
+  createdAt?: boolean
   teacher?: boolean | Prisma.TeacherDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["teacherAvailability"]>
 
@@ -523,6 +554,7 @@ export type TeacherAvailabilitySelectUpdateManyAndReturn<ExtArgs extends runtime
   dayOfWeek?: boolean
   startTime?: boolean
   endTime?: boolean
+  createdAt?: boolean
   teacher?: boolean | Prisma.TeacherDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["teacherAvailability"]>
 
@@ -532,9 +564,10 @@ export type TeacherAvailabilitySelectScalar = {
   dayOfWeek?: boolean
   startTime?: boolean
   endTime?: boolean
+  createdAt?: boolean
 }
 
-export type TeacherAvailabilityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "teacherId" | "dayOfWeek" | "startTime" | "endTime", ExtArgs["result"]["teacherAvailability"]>
+export type TeacherAvailabilityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "teacherId" | "dayOfWeek" | "startTime" | "endTime" | "createdAt", ExtArgs["result"]["teacherAvailability"]>
 export type TeacherAvailabilityInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   teacher?: boolean | Prisma.TeacherDefaultArgs<ExtArgs>
 }
@@ -553,9 +586,10 @@ export type $TeacherAvailabilityPayload<ExtArgs extends runtime.Types.Extensions
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     teacherId: number
-    dayOfWeek: number | null
+    dayOfWeek: number
     startTime: string
     endTime: string
+    createdAt: Date
   }, ExtArgs["result"]["teacherAvailability"]>
   composites: {}
 }
@@ -985,6 +1019,7 @@ export interface TeacherAvailabilityFieldRefs {
   readonly dayOfWeek: Prisma.FieldRef<"TeacherAvailability", 'Int'>
   readonly startTime: Prisma.FieldRef<"TeacherAvailability", 'String'>
   readonly endTime: Prisma.FieldRef<"TeacherAvailability", 'String'>
+  readonly createdAt: Prisma.FieldRef<"TeacherAvailability", 'DateTime'>
 }
     
 

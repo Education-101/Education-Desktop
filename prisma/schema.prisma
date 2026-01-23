@@ -13,25 +13,56 @@ datasource db {
   provider = "postgresql"
 }
 
+// ============ TEACHERS ============
 
 model Teacher {
-  id            Int                  @id @default(autoincrement())
-  name          String
-  email         String?
-  phone         String?
-  createdAt     DateTime             @default(now())
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String?   @unique
+  phone     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   subjects      TeacherSubject[]
   availability  TeacherAvailability[]
   timetables    Timetable[]
-  classes       TeacherClass[] 
+  classes       TeacherClass[]
 }
 
+model TeacherSubject {
+  id            Int       @id @default(autoincrement())
+  teacherId     Int
+  subjectId     Int
+  createdAt     DateTime  @default(now())
+
+  teacher       Teacher   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  subject       Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, subjectId])
+}
+
+model TeacherAvailability {
+  id        Int       @id @default(autoincrement())
+  teacherId Int
+  dayOfWeek Int       // 0=Monday, 5=Saturday
+  startTime String    // HH:MM
+  endTime   String    // HH:MM
+  createdAt DateTime  @default(now())
+
+  teacher   Teacher   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, dayOfWeek, startTime, endTime])
+  @@index([teacherId, dayOfWeek])
+}
+
+// ============ SUBJECTS ============
+
 model Subject {
-  id            Int             @id @default(autoincrement())
-  name          String          @unique
-  code          String?         @unique
-  hoursPerWeek  Int             @default(2)
+  id            Int       @id @default(autoincrement())
+  name          String    @unique
+  code          String?   @unique
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   teachers      TeacherSubject[]
   timetables    Timetable[]
@@ -39,103 +70,157 @@ model Subject {
   levelSubjects LevelSubject[]
 }
 
-model TeacherSubject {
-  id               Int      @id @default(autoincrement())
-  teacherId        Int
-  subjectId        Int
-  maxHoursPerWeek  Int      @default(20)
-
-  teacher          Teacher  @relation(fields: [teacherId], references: [id])
-  subject          Subject  @relation(fields: [subjectId], references: [id])
-
-  @@unique([teacherId, subjectId])
-}
-
-model TeacherAvailability {
-  id         Int     @id @default(autoincrement())
-  teacherId  Int
-  dayOfWeek  Int?    // 0 = Monday
-  startTime  String  // HH:MM
-  endTime    String
-
-  teacher    Teacher @relation(fields: [teacherId], references: [id])
-}
+// ============ LEVELS & CURRICULUM ============
 
 model Level {
-  id          Int      @id @default(autoincrement())
-  levelNumber Int
-  branch      String?
+  id            Int       @id @default(autoincrement())
+  levelNumber   Int
+  branch        String?
+  minStudents   Int?      // Minimum students in a class at this level
+  maxStudents   Int?      // Maximum students in a class at this level
+  totalStudents Int?      // Total students in all classes of this level
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
-  classes     Class[]
-  levelSubjects      LevelSubject[]
+  classes       Class[]
+  levelSubjects LevelSubject[]
 
   @@unique([levelNumber, branch])
+  @@index([levelNumber])
 }
 
 model LevelSubject {
-  id            Int      @id @default(autoincrement())
+  id            Int       @id @default(autoincrement())
   levelId       Int
   subjectId     Int
-  hoursPerWeek  Int      @default(2)
-  createdAt     DateTime @default(now())
+  hoursPerWeek  Int       @default(2)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
-  level         Level    @relation(fields: [levelId], references: [id], onDelete: Cascade)
-  subject       Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  level         Level     @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  subject       Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
 
-  @@unique([levelId, subjectId]) // One subject per level
+  @@unique([levelId, subjectId])
+  @@index([levelId])
 }
 
+// ============ CLASSES ============
 
 model Class {
-  id            Int            @id @default(autoincrement())
+  id            Int       @id @default(autoincrement())
   name          String
   levelId       Int
-  studentCount  Int?
+  studentCount  Int
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
-  level         Level          @relation(fields: [levelId], references: [id])
+  level         Level     @relation(fields: [levelId], references: [id], onDelete: Cascade)
   timetables    Timetable[]
   teachers      TeacherClass[]
 
   @@unique([name, levelId])
+  @@index([levelId])
 }
 
+// ============ CLASSROOMS ============
+
+model Classroom {
+  id            Int       @id @default(autoincrement())
+  name          String    @unique
+  building      String?
+  floor         Int?
+  capacity      Int       // Maximum students
+  hasProjector  Boolean   @default(true)
+  hasLab        Boolean   @default(false) // For lab subjects
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  timetables    Timetable[]
+  availability  ClassroomAvailability[]
+
+  @@index([capacity])
+}
+
+model ClassroomAvailability {
+  id          Int       @id @default(autoincrement())
+  classroomId Int
+  dayOfWeek   Int       // 0=Monday, 5=Saturday
+  startTime   String    // HH:MM
+  endTime     String    // HH:MM
+  isAvailable Boolean   @default(true)
+  reason      String?   // Maintenance, Cleaning, etc.
+  createdAt   DateTime  @default(now())
+
+  classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+
+  @@unique([classroomId, dayOfWeek, startTime, endTime])
+  @@index([classroomId, dayOfWeek])
+}
+
+// ============ TIME SLOTS ============
 
 model TimeSlot {
-  id               Int      @id @default(autoincrement())
-  startTime        String
-  endTime          String
-  dayOfWeek        Int?
-  durationMinutes Int?
+  id              Int       @id @default(autoincrement())
+  startTime       String    // HH:MM
+  endTime         String    // HH:MM
+  dayOfWeek       Int       // 0=Monday, 5=Saturday
+  durationMinutes Int
+  slotNumber      Int       // 1st slot, 2nd slot, etc. for ordering
+  createdAt       DateTime  @default(now())
 
-  timetables       Timetable[]
+  timetables      Timetable[]
+
+  @@unique([dayOfWeek, startTime, endTime])
+  @@index([dayOfWeek, slotNumber])
 }
 
-model Timetable {
-  id          Int       @id @default(autoincrement())
-  classId     Int
-  subjectId   Int
-  teacherId   Int
-  dayOfWeek   Int?
-  timeSlotId  Int
-  roomNumber  String?
-  generatedAt DateTime  @default(now())
-
-  class       Class     @relation(fields: [classId], references: [id])
-  subject     Subject   @relation(fields: [subjectId], references: [id])
-  teacher     Teacher   @relation(fields: [teacherId], references: [id])
-  timeSlot    TimeSlot  @relation(fields: [timeSlotId], references: [id])
-}
+// ============ TEACHER CLASS ASSIGNMENT ============
 
 model TeacherClass {
-  id              Int     @id @default(autoincrement())
+  id              Int       @id @default(autoincrement())
   teacherId       Int
   classId         Int
   subjectId       Int
   maxHoursPerWeek Int?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
-  teacher         Teacher @relation(fields: [teacherId], references: [id])
-  class           Class   @relation(fields: [classId], references: [id])
-  subject         Subject @relation(fields: [subjectId], references: [id])
+  teacher         Teacher   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  class           Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject         Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
 
   @@unique([teacherId, classId, subjectId])
+  @@index([classId])
+  @@index([subjectId])
+}
+
+// ============ TIMETABLE ============
+
+model Timetable {
+  id            Int       @id @default(autoincrement())
+  classId       Int
+  subjectId     Int
+  teacherId     Int
+  classroomId   Int
+  dayOfWeek     Int       // 0=Monday, 5=Saturday
+  timeSlotId    Int
+  roomNumber    String?   // Alternative: specific room number
+  generatedAt   DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  class         Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject       Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  teacher       Teacher   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  classroom     Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  timeSlot      TimeSlot  @relation(fields: [timeSlotId], references: [id], onDelete: Cascade)
+
+  // Ensure no overlaps
+  @@unique([classId, dayOfWeek, timeSlotId]) // No class double booking
+  @@unique([teacherId, dayOfWeek, timeSlotId]) // No teacher double booking
+  @@unique([classroomId, dayOfWeek, timeSlotId]) // No room double booking
+  
+  @@index([classId])
+  @@index([teacherId])
+  @@index([classroomId])
+  @@index([dayOfWeek])
 }

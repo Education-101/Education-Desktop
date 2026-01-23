@@ -52,15 +52,17 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Teacher: 'Teacher',
-  Subject: 'Subject',
   TeacherSubject: 'TeacherSubject',
   TeacherAvailability: 'TeacherAvailability',
+  Subject: 'Subject',
   Level: 'Level',
   LevelSubject: 'LevelSubject',
   Class: 'Class',
+  Classroom: 'Classroom',
+  ClassroomAvailability: 'ClassroomAvailability',
   TimeSlot: 'TimeSlot',
-  Timetable: 'Timetable',
-  TeacherClass: 'TeacherClass'
+  TeacherClass: 'TeacherClass',
+  Timetable: 'Timetable'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -84,27 +86,18 @@ export const TeacherScalarFieldEnum = {
   name: 'name',
   email: 'email',
   phone: 'phone',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type TeacherScalarFieldEnum = (typeof TeacherScalarFieldEnum)[keyof typeof TeacherScalarFieldEnum]
-
-
-export const SubjectScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  code: 'code',
-  hoursPerWeek: 'hoursPerWeek'
-} as const
-
-export type SubjectScalarFieldEnum = (typeof SubjectScalarFieldEnum)[keyof typeof SubjectScalarFieldEnum]
 
 
 export const TeacherSubjectScalarFieldEnum = {
   id: 'id',
   teacherId: 'teacherId',
   subjectId: 'subjectId',
-  maxHoursPerWeek: 'maxHoursPerWeek'
+  createdAt: 'createdAt'
 } as const
 
 export type TeacherSubjectScalarFieldEnum = (typeof TeacherSubjectScalarFieldEnum)[keyof typeof TeacherSubjectScalarFieldEnum]
@@ -115,16 +108,33 @@ export const TeacherAvailabilityScalarFieldEnum = {
   teacherId: 'teacherId',
   dayOfWeek: 'dayOfWeek',
   startTime: 'startTime',
-  endTime: 'endTime'
+  endTime: 'endTime',
+  createdAt: 'createdAt'
 } as const
 
 export type TeacherAvailabilityScalarFieldEnum = (typeof TeacherAvailabilityScalarFieldEnum)[keyof typeof TeacherAvailabilityScalarFieldEnum]
 
 
+export const SubjectScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  code: 'code',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SubjectScalarFieldEnum = (typeof SubjectScalarFieldEnum)[keyof typeof SubjectScalarFieldEnum]
+
+
 export const LevelScalarFieldEnum = {
   id: 'id',
   levelNumber: 'levelNumber',
-  branch: 'branch'
+  branch: 'branch',
+  minStudents: 'minStudents',
+  maxStudents: 'maxStudents',
+  totalStudents: 'totalStudents',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type LevelScalarFieldEnum = (typeof LevelScalarFieldEnum)[keyof typeof LevelScalarFieldEnum]
@@ -135,7 +145,8 @@ export const LevelSubjectScalarFieldEnum = {
   levelId: 'levelId',
   subjectId: 'subjectId',
   hoursPerWeek: 'hoursPerWeek',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type LevelSubjectScalarFieldEnum = (typeof LevelSubjectScalarFieldEnum)[keyof typeof LevelSubjectScalarFieldEnum]
@@ -145,10 +156,41 @@ export const ClassScalarFieldEnum = {
   id: 'id',
   name: 'name',
   levelId: 'levelId',
-  studentCount: 'studentCount'
+  studentCount: 'studentCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type ClassScalarFieldEnum = (typeof ClassScalarFieldEnum)[keyof typeof ClassScalarFieldEnum]
+
+
+export const ClassroomScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  building: 'building',
+  floor: 'floor',
+  capacity: 'capacity',
+  hasProjector: 'hasProjector',
+  hasLab: 'hasLab',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClassroomScalarFieldEnum = (typeof ClassroomScalarFieldEnum)[keyof typeof ClassroomScalarFieldEnum]
+
+
+export const ClassroomAvailabilityScalarFieldEnum = {
+  id: 'id',
+  classroomId: 'classroomId',
+  dayOfWeek: 'dayOfWeek',
+  startTime: 'startTime',
+  endTime: 'endTime',
+  isAvailable: 'isAvailable',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type ClassroomAvailabilityScalarFieldEnum = (typeof ClassroomAvailabilityScalarFieldEnum)[keyof typeof ClassroomAvailabilityScalarFieldEnum]
 
 
 export const TimeSlotScalarFieldEnum = {
@@ -156,24 +198,12 @@ export const TimeSlotScalarFieldEnum = {
   startTime: 'startTime',
   endTime: 'endTime',
   dayOfWeek: 'dayOfWeek',
-  durationMinutes: 'durationMinutes'
+  durationMinutes: 'durationMinutes',
+  slotNumber: 'slotNumber',
+  createdAt: 'createdAt'
 } as const
 
 export type TimeSlotScalarFieldEnum = (typeof TimeSlotScalarFieldEnum)[keyof typeof TimeSlotScalarFieldEnum]
-
-
-export const TimetableScalarFieldEnum = {
-  id: 'id',
-  classId: 'classId',
-  subjectId: 'subjectId',
-  teacherId: 'teacherId',
-  dayOfWeek: 'dayOfWeek',
-  timeSlotId: 'timeSlotId',
-  roomNumber: 'roomNumber',
-  generatedAt: 'generatedAt'
-} as const
-
-export type TimetableScalarFieldEnum = (typeof TimetableScalarFieldEnum)[keyof typeof TimetableScalarFieldEnum]
 
 
 export const TeacherClassScalarFieldEnum = {
@@ -181,10 +211,28 @@ export const TeacherClassScalarFieldEnum = {
   teacherId: 'teacherId',
   classId: 'classId',
   subjectId: 'subjectId',
-  maxHoursPerWeek: 'maxHoursPerWeek'
+  maxHoursPerWeek: 'maxHoursPerWeek',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type TeacherClassScalarFieldEnum = (typeof TeacherClassScalarFieldEnum)[keyof typeof TeacherClassScalarFieldEnum]
+
+
+export const TimetableScalarFieldEnum = {
+  id: 'id',
+  classId: 'classId',
+  subjectId: 'subjectId',
+  teacherId: 'teacherId',
+  classroomId: 'classroomId',
+  dayOfWeek: 'dayOfWeek',
+  timeSlotId: 'timeSlotId',
+  roomNumber: 'roomNumber',
+  generatedAt: 'generatedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TimetableScalarFieldEnum = (typeof TimetableScalarFieldEnum)[keyof typeof TimetableScalarFieldEnum]
 
 
 export const SortOrder = {

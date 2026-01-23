@@ -9,13 +9,15 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Teacher.ts'
-export type * from './models/Subject.ts'
 export type * from './models/TeacherSubject.ts'
 export type * from './models/TeacherAvailability.ts'
+export type * from './models/Subject.ts'
 export type * from './models/Level.ts'
 export type * from './models/LevelSubject.ts'
 export type * from './models/Class.ts'
+export type * from './models/Classroom.ts'
+export type * from './models/ClassroomAvailability.ts'
 export type * from './models/TimeSlot.ts'
-export type * from './models/Timetable.ts'
 export type * from './models/TeacherClass.ts'
+export type * from './models/Timetable.ts'
 export type * from './commonInputTypes.ts'
