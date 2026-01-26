@@ -29,9 +29,12 @@ const api = {
   assignSubjectToTeacher: (data) => electron.ipcRenderer.invoke("teacherSubject:assign", data),
   unassignSubjectFromTeacher: (teacherId, subjectId) => electron.ipcRenderer.invoke("teacherSubject:unassign", teacherId, subjectId),
   getTeacherSubjects: (teacherId) => electron.ipcRenderer.invoke("teacherSubject:getByTeacher", teacherId),
-  // Class Subjects
-  assignSubjectToClass: (data) => electron.ipcRenderer.invoke("classSubject:assign", data),
-  unassignSubjectFromClass: (classId, subjectId) => electron.ipcRenderer.invoke("classSubject:unassign", classId, subjectId),
+  // Level Subjects (Curriculum)
+  assignSubjectToLevel: (data) => electron.ipcRenderer.invoke("levelSubject:assign", data),
+  unassignSubjectFromLevel: (data) => electron.ipcRenderer.invoke("levelSubject:unassign", data),
+  getLevelSubjects: (levelId) => electron.ipcRenderer.invoke("levelSubject:getByLevel", levelId),
+  getLevelSubjectsByNumber: (data) => electron.ipcRenderer.invoke("levelSubject:getByLevelNumber", data),
+  // Class Subjects (will get from level)
   getClassSubjects: (classId) => electron.ipcRenderer.invoke("classSubject:getByClass", classId),
   // Availability
   addAvailability: (data) => electron.ipcRenderer.invoke("availability:add", data),

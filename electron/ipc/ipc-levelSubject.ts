@@ -149,7 +149,7 @@ export const setupIpcLevelSubjectsHandlers = () => {
         where: { levelId },
       });
 
-      const formattedSubjects = levelSubjects.map((ls) => ({
+      const formattedSubjects = levelSubjects.map((ls:any) => ({
         id: ls.id,
         levelId: ls.levelId,
         subjectId: ls.subjectId,
@@ -233,7 +233,7 @@ export const setupIpcLevelSubjectsHandlers = () => {
         orderBy: { name: "asc" },
       });
 
-      const formattedSubjects = levelSubjects.map((ls) => ({
+      const formattedSubjects = levelSubjects.map((ls:any) => ({
         id: ls.id,
         levelId: ls.levelId,
         subjectId: ls.subjectId,

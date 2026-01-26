@@ -9176,14 +9176,14 @@ const config = {
   "clientVersion": "7.2.0",
   "engineVersion": "0c8ef2ce45c83248ab3df073180d5eda9e8be7a3",
   "activeProvider": "postgresql",
-  "inlineSchema": '// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\n// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?\n// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init\n\ngenerator client {\n  provider = "prisma-client"\n  output   = "../generated/prisma"\n}\n\ndatasource db {\n  provider = "postgresql"\n}\n\nmodel Teacher {\n  id        Int      @id @default(autoincrement())\n  name      String\n  email     String?\n  phone     String?\n  createdAt DateTime @default(now())\n\n  subjects     TeacherSubject[]\n  availability TeacherAvailability[]\n  timetables   Timetable[]\n  classes      TeacherClass[]\n}\n\nmodel Subject {\n  id           Int     @id @default(autoincrement())\n  name         String  @unique\n  code         String? @unique\n  hoursPerWeek Int     @default(2)\n\n  teachers       TeacherSubject[]\n  classes        ClassSubject[]\n  timetables     Timetable[]\n  teacherClasses TeacherClass[]\n}\n\nmodel TeacherSubject {\n  id              Int @id @default(autoincrement())\n  teacherId       Int\n  subjectId       Int\n  maxHoursPerWeek Int @default(20)\n\n  teacher Teacher @relation(fields: [teacherId], references: [id])\n  subject Subject @relation(fields: [subjectId], references: [id])\n\n  @@unique([teacherId, subjectId])\n}\n\nmodel TeacherAvailability {\n  id        Int    @id @default(autoincrement())\n  teacherId Int\n  dayOfWeek Int? // 0 = Monday\n  startTime String // HH:MM\n  endTime   String\n\n  teacher Teacher @relation(fields: [teacherId], references: [id])\n}\n\nmodel Level {\n  id          Int     @id @default(autoincrement())\n  levelNumber Int\n  branch      String?\n\n  classes Class[]\n\n  @@unique([levelNumber, branch])\n}\n\nmodel Class {\n  id           Int    @id @default(autoincrement())\n  name         String\n  levelId      Int\n  studentCount Int?\n\n  level      Level          @relation(fields: [levelId], references: [id])\n  subjects   ClassSubject[]\n  timetables Timetable[]\n  teachers   TeacherClass[]\n\n  @@unique([name, levelId])\n}\n\nmodel ClassSubject {\n  id           Int @id @default(autoincrement())\n  classId      Int\n  subjectId    Int\n  hoursPerWeek Int @default(2)\n\n  class   Class   @relation(fields: [classId], references: [id])\n  subject Subject @relation(fields: [subjectId], references: [id])\n\n  @@unique([classId, subjectId])\n}\n\nmodel TimeSlot {\n  id              Int    @id @default(autoincrement())\n  startTime       String\n  endTime         String\n  dayOfWeek       Int?\n  durationMinutes Int?\n\n  timetables Timetable[]\n}\n\nmodel Timetable {\n  id          Int      @id @default(autoincrement())\n  classId     Int\n  subjectId   Int\n  teacherId   Int\n  dayOfWeek   Int?\n  timeSlotId  Int\n  roomNumber  String?\n  generatedAt DateTime @default(now())\n\n  class    Class    @relation(fields: [classId], references: [id])\n  subject  Subject  @relation(fields: [subjectId], references: [id])\n  teacher  Teacher  @relation(fields: [teacherId], references: [id])\n  timeSlot TimeSlot @relation(fields: [timeSlotId], references: [id])\n}\n\nmodel TeacherClass {\n  id              Int  @id @default(autoincrement())\n  teacherId       Int\n  classId         Int\n  subjectId       Int\n  maxHoursPerWeek Int?\n\n  teacher Teacher @relation(fields: [teacherId], references: [id])\n  class   Class   @relation(fields: [classId], references: [id])\n  subject Subject @relation(fields: [subjectId], references: [id])\n\n  @@unique([teacherId, classId, subjectId])\n}\n',
+  "inlineSchema": '// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\n// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?\n// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init\n\ngenerator client {\n  provider = "prisma-client"\n  output   = "../generated/prisma"\n}\n\ndatasource db {\n  provider = "postgresql"\n}\n\nmodel Teacher {\n  id        Int      @id @default(autoincrement())\n  name      String\n  email     String?\n  phone     String?\n  createdAt DateTime @default(now())\n\n  subjects     TeacherSubject[]\n  availability TeacherAvailability[]\n  timetables   Timetable[]\n  classes      TeacherClass[]\n}\n\nmodel Subject {\n  id           Int     @id @default(autoincrement())\n  name         String  @unique\n  code         String? @unique\n  hoursPerWeek Int     @default(2)\n\n  teachers       TeacherSubject[]\n  timetables     Timetable[]\n  teacherClasses TeacherClass[]\n  levelSubjects  LevelSubject[]\n}\n\nmodel TeacherSubject {\n  id              Int @id @default(autoincrement())\n  teacherId       Int\n  subjectId       Int\n  maxHoursPerWeek Int @default(20)\n\n  teacher Teacher @relation(fields: [teacherId], references: [id])\n  subject Subject @relation(fields: [subjectId], references: [id])\n\n  @@unique([teacherId, subjectId])\n}\n\nmodel TeacherAvailability {\n  id        Int    @id @default(autoincrement())\n  teacherId Int\n  dayOfWeek Int? // 0 = Monday\n  startTime String // HH:MM\n  endTime   String\n\n  teacher Teacher @relation(fields: [teacherId], references: [id])\n}\n\nmodel Level {\n  id          Int     @id @default(autoincrement())\n  levelNumber Int\n  branch      String?\n\n  classes       Class[]\n  levelSubjects LevelSubject[]\n\n  @@unique([levelNumber, branch])\n}\n\nmodel LevelSubject {\n  id           Int      @id @default(autoincrement())\n  levelId      Int\n  subjectId    Int\n  hoursPerWeek Int      @default(2)\n  createdAt    DateTime @default(now())\n\n  level   Level   @relation(fields: [levelId], references: [id], onDelete: Cascade)\n  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)\n\n  @@unique([levelId, subjectId]) // One subject per level\n}\n\nmodel Class {\n  id           Int    @id @default(autoincrement())\n  name         String\n  levelId      Int\n  studentCount Int?\n\n  level      Level          @relation(fields: [levelId], references: [id])\n  timetables Timetable[]\n  teachers   TeacherClass[]\n\n  @@unique([name, levelId])\n}\n\nmodel TimeSlot {\n  id              Int    @id @default(autoincrement())\n  startTime       String\n  endTime         String\n  dayOfWeek       Int?\n  durationMinutes Int?\n\n  timetables Timetable[]\n}\n\nmodel Timetable {\n  id          Int      @id @default(autoincrement())\n  classId     Int\n  subjectId   Int\n  teacherId   Int\n  dayOfWeek   Int?\n  timeSlotId  Int\n  roomNumber  String?\n  generatedAt DateTime @default(now())\n\n  class    Class    @relation(fields: [classId], references: [id])\n  subject  Subject  @relation(fields: [subjectId], references: [id])\n  teacher  Teacher  @relation(fields: [teacherId], references: [id])\n  timeSlot TimeSlot @relation(fields: [timeSlotId], references: [id])\n}\n\nmodel TeacherClass {\n  id              Int  @id @default(autoincrement())\n  teacherId       Int\n  classId         Int\n  subjectId       Int\n  maxHoursPerWeek Int?\n\n  teacher Teacher @relation(fields: [teacherId], references: [id])\n  class   Class   @relation(fields: [classId], references: [id])\n  subject Subject @relation(fields: [subjectId], references: [id])\n\n  @@unique([teacherId, classId, subjectId])\n}\n',
   "runtimeDataModel": {
     "models": {},
     "enums": {},
     "types": {}
   }
 };
-config.runtimeDataModel = JSON.parse('{"models":{"Teacher":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"name","kind":"scalar","type":"String"},{"name":"email","kind":"scalar","type":"String"},{"name":"phone","kind":"scalar","type":"String"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"subjects","kind":"object","type":"TeacherSubject","relationName":"TeacherToTeacherSubject"},{"name":"availability","kind":"object","type":"TeacherAvailability","relationName":"TeacherToTeacherAvailability"},{"name":"timetables","kind":"object","type":"Timetable","relationName":"TeacherToTimetable"},{"name":"classes","kind":"object","type":"TeacherClass","relationName":"TeacherToTeacherClass"}],"dbName":null},"Subject":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"name","kind":"scalar","type":"String"},{"name":"code","kind":"scalar","type":"String"},{"name":"hoursPerWeek","kind":"scalar","type":"Int"},{"name":"teachers","kind":"object","type":"TeacherSubject","relationName":"SubjectToTeacherSubject"},{"name":"classes","kind":"object","type":"ClassSubject","relationName":"ClassSubjectToSubject"},{"name":"timetables","kind":"object","type":"Timetable","relationName":"SubjectToTimetable"},{"name":"teacherClasses","kind":"object","type":"TeacherClass","relationName":"SubjectToTeacherClass"}],"dbName":null},"TeacherSubject":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"teacherId","kind":"scalar","type":"Int"},{"name":"subjectId","kind":"scalar","type":"Int"},{"name":"maxHoursPerWeek","kind":"scalar","type":"Int"},{"name":"teacher","kind":"object","type":"Teacher","relationName":"TeacherToTeacherSubject"},{"name":"subject","kind":"object","type":"Subject","relationName":"SubjectToTeacherSubject"}],"dbName":null},"TeacherAvailability":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"teacherId","kind":"scalar","type":"Int"},{"name":"dayOfWeek","kind":"scalar","type":"Int"},{"name":"startTime","kind":"scalar","type":"String"},{"name":"endTime","kind":"scalar","type":"String"},{"name":"teacher","kind":"object","type":"Teacher","relationName":"TeacherToTeacherAvailability"}],"dbName":null},"Level":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"levelNumber","kind":"scalar","type":"Int"},{"name":"branch","kind":"scalar","type":"String"},{"name":"classes","kind":"object","type":"Class","relationName":"ClassToLevel"}],"dbName":null},"Class":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"name","kind":"scalar","type":"String"},{"name":"levelId","kind":"scalar","type":"Int"},{"name":"studentCount","kind":"scalar","type":"Int"},{"name":"level","kind":"object","type":"Level","relationName":"ClassToLevel"},{"name":"subjects","kind":"object","type":"ClassSubject","relationName":"ClassToClassSubject"},{"name":"timetables","kind":"object","type":"Timetable","relationName":"ClassToTimetable"},{"name":"teachers","kind":"object","type":"TeacherClass","relationName":"ClassToTeacherClass"}],"dbName":null},"ClassSubject":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"classId","kind":"scalar","type":"Int"},{"name":"subjectId","kind":"scalar","type":"Int"},{"name":"hoursPerWeek","kind":"scalar","type":"Int"},{"name":"class","kind":"object","type":"Class","relationName":"ClassToClassSubject"},{"name":"subject","kind":"object","type":"Subject","relationName":"ClassSubjectToSubject"}],"dbName":null},"TimeSlot":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"startTime","kind":"scalar","type":"String"},{"name":"endTime","kind":"scalar","type":"String"},{"name":"dayOfWeek","kind":"scalar","type":"Int"},{"name":"durationMinutes","kind":"scalar","type":"Int"},{"name":"timetables","kind":"object","type":"Timetable","relationName":"TimeSlotToTimetable"}],"dbName":null},"Timetable":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"classId","kind":"scalar","type":"Int"},{"name":"subjectId","kind":"scalar","type":"Int"},{"name":"teacherId","kind":"scalar","type":"Int"},{"name":"dayOfWeek","kind":"scalar","type":"Int"},{"name":"timeSlotId","kind":"scalar","type":"Int"},{"name":"roomNumber","kind":"scalar","type":"String"},{"name":"generatedAt","kind":"scalar","type":"DateTime"},{"name":"class","kind":"object","type":"Class","relationName":"ClassToTimetable"},{"name":"subject","kind":"object","type":"Subject","relationName":"SubjectToTimetable"},{"name":"teacher","kind":"object","type":"Teacher","relationName":"TeacherToTimetable"},{"name":"timeSlot","kind":"object","type":"TimeSlot","relationName":"TimeSlotToTimetable"}],"dbName":null},"TeacherClass":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"teacherId","kind":"scalar","type":"Int"},{"name":"classId","kind":"scalar","type":"Int"},{"name":"subjectId","kind":"scalar","type":"Int"},{"name":"maxHoursPerWeek","kind":"scalar","type":"Int"},{"name":"teacher","kind":"object","type":"Teacher","relationName":"TeacherToTeacherClass"},{"name":"class","kind":"object","type":"Class","relationName":"ClassToTeacherClass"},{"name":"subject","kind":"object","type":"Subject","relationName":"SubjectToTeacherClass"}],"dbName":null}},"enums":{},"types":{}}');
+config.runtimeDataModel = JSON.parse('{"models":{"Teacher":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"name","kind":"scalar","type":"String"},{"name":"email","kind":"scalar","type":"String"},{"name":"phone","kind":"scalar","type":"String"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"subjects","kind":"object","type":"TeacherSubject","relationName":"TeacherToTeacherSubject"},{"name":"availability","kind":"object","type":"TeacherAvailability","relationName":"TeacherToTeacherAvailability"},{"name":"timetables","kind":"object","type":"Timetable","relationName":"TeacherToTimetable"},{"name":"classes","kind":"object","type":"TeacherClass","relationName":"TeacherToTeacherClass"}],"dbName":null},"Subject":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"name","kind":"scalar","type":"String"},{"name":"code","kind":"scalar","type":"String"},{"name":"hoursPerWeek","kind":"scalar","type":"Int"},{"name":"teachers","kind":"object","type":"TeacherSubject","relationName":"SubjectToTeacherSubject"},{"name":"timetables","kind":"object","type":"Timetable","relationName":"SubjectToTimetable"},{"name":"teacherClasses","kind":"object","type":"TeacherClass","relationName":"SubjectToTeacherClass"},{"name":"levelSubjects","kind":"object","type":"LevelSubject","relationName":"LevelSubjectToSubject"}],"dbName":null},"TeacherSubject":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"teacherId","kind":"scalar","type":"Int"},{"name":"subjectId","kind":"scalar","type":"Int"},{"name":"maxHoursPerWeek","kind":"scalar","type":"Int"},{"name":"teacher","kind":"object","type":"Teacher","relationName":"TeacherToTeacherSubject"},{"name":"subject","kind":"object","type":"Subject","relationName":"SubjectToTeacherSubject"}],"dbName":null},"TeacherAvailability":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"teacherId","kind":"scalar","type":"Int"},{"name":"dayOfWeek","kind":"scalar","type":"Int"},{"name":"startTime","kind":"scalar","type":"String"},{"name":"endTime","kind":"scalar","type":"String"},{"name":"teacher","kind":"object","type":"Teacher","relationName":"TeacherToTeacherAvailability"}],"dbName":null},"Level":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"levelNumber","kind":"scalar","type":"Int"},{"name":"branch","kind":"scalar","type":"String"},{"name":"classes","kind":"object","type":"Class","relationName":"ClassToLevel"},{"name":"levelSubjects","kind":"object","type":"LevelSubject","relationName":"LevelToLevelSubject"}],"dbName":null},"LevelSubject":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"levelId","kind":"scalar","type":"Int"},{"name":"subjectId","kind":"scalar","type":"Int"},{"name":"hoursPerWeek","kind":"scalar","type":"Int"},{"name":"createdAt","kind":"scalar","type":"DateTime"},{"name":"level","kind":"object","type":"Level","relationName":"LevelToLevelSubject"},{"name":"subject","kind":"object","type":"Subject","relationName":"LevelSubjectToSubject"}],"dbName":null},"Class":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"name","kind":"scalar","type":"String"},{"name":"levelId","kind":"scalar","type":"Int"},{"name":"studentCount","kind":"scalar","type":"Int"},{"name":"level","kind":"object","type":"Level","relationName":"ClassToLevel"},{"name":"timetables","kind":"object","type":"Timetable","relationName":"ClassToTimetable"},{"name":"teachers","kind":"object","type":"TeacherClass","relationName":"ClassToTeacherClass"}],"dbName":null},"TimeSlot":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"startTime","kind":"scalar","type":"String"},{"name":"endTime","kind":"scalar","type":"String"},{"name":"dayOfWeek","kind":"scalar","type":"Int"},{"name":"durationMinutes","kind":"scalar","type":"Int"},{"name":"timetables","kind":"object","type":"Timetable","relationName":"TimeSlotToTimetable"}],"dbName":null},"Timetable":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"classId","kind":"scalar","type":"Int"},{"name":"subjectId","kind":"scalar","type":"Int"},{"name":"teacherId","kind":"scalar","type":"Int"},{"name":"dayOfWeek","kind":"scalar","type":"Int"},{"name":"timeSlotId","kind":"scalar","type":"Int"},{"name":"roomNumber","kind":"scalar","type":"String"},{"name":"generatedAt","kind":"scalar","type":"DateTime"},{"name":"class","kind":"object","type":"Class","relationName":"ClassToTimetable"},{"name":"subject","kind":"object","type":"Subject","relationName":"SubjectToTimetable"},{"name":"teacher","kind":"object","type":"Teacher","relationName":"TeacherToTimetable"},{"name":"timeSlot","kind":"object","type":"TimeSlot","relationName":"TimeSlotToTimetable"}],"dbName":null},"TeacherClass":{"fields":[{"name":"id","kind":"scalar","type":"Int"},{"name":"teacherId","kind":"scalar","type":"Int"},{"name":"classId","kind":"scalar","type":"Int"},{"name":"subjectId","kind":"scalar","type":"Int"},{"name":"maxHoursPerWeek","kind":"scalar","type":"Int"},{"name":"teacher","kind":"object","type":"Teacher","relationName":"TeacherToTeacherClass"},{"name":"class","kind":"object","type":"Class","relationName":"ClassToTeacherClass"},{"name":"subject","kind":"object","type":"Subject","relationName":"SubjectToTeacherClass"}],"dbName":null}},"enums":{},"types":{}}');
 async function decodeBase64AsWasm(wasmBase64) {
   const { Buffer: Buffer2 } = await import("node:buffer");
   const wasmArray = Buffer2.from(wasmBase64, "base64");
@@ -9347,47 +9347,149 @@ const setupIpcTeacherSubjectsHandlers = () => {
     }
   );
 };
-const setupIpcClassSubjectsHandlers = () => {
-  ipcMain.handle("classSubject:assign", async (event, data) => {
+const setupIpcLevelSubjectsHandlers = () => {
+  ipcMain.handle("levelSubject:assign", async (event, data) => {
     try {
-      const classSubject = await prisma.classSubject.upsert({
+      const { levelId, subjectId, hoursPerWeek = 2 } = data;
+      if (!levelId || !subjectId) {
+        return {
+          success: false,
+          error: "Level ID and Subject ID are required"
+        };
+      }
+      const level = await prisma.level.findUnique({
+        where: { id: levelId }
+      });
+      if (!level) {
+        return {
+          success: false,
+          error: `Level with ID ${levelId} not found`
+        };
+      }
+      const subject = await prisma.subject.findUnique({
+        where: { id: subjectId }
+      });
+      if (!subject) {
+        return {
+          success: false,
+          error: `Subject with ID ${subjectId} not found`
+        };
+      }
+      const levelSubject = await prisma.levelSubject.upsert({
         where: {
-          classId_subjectId: {
-            classId: data.classId,
-            subjectId: data.subjectId
+          levelId_subjectId: {
+            levelId,
+            subjectId
           }
         },
         update: {
-          hoursPerWeek: data.hoursPerWeek || 2
+          hoursPerWeek
         },
         create: {
-          classId: data.classId,
-          subjectId: data.subjectId,
-          hoursPerWeek: data.hoursPerWeek || 2
+          levelId,
+          subjectId,
+          hoursPerWeek
         },
         include: {
           subject: true,
-          class: true
+          level: true
         }
       });
-      return { success: true, data: classSubject };
+      return { success: true, data: levelSubject };
     } catch (error) {
+      console.error("Error assigning subject to level:", error);
       return { success: false, error: error.message };
     }
   });
-  ipcMain.handle("classSubject:unassign", async (event, classId, subjectId) => {
+  ipcMain.handle("levelSubject:unassign", async (event, data) => {
     try {
-      await prisma.classSubject.delete({
+      const { levelId, subjectId } = data;
+      if (!levelId || !subjectId) {
+        return {
+          success: false,
+          error: "Level ID and Subject ID are required"
+        };
+      }
+      await prisma.levelSubject.delete({
         where: {
-          classId_subjectId: {
-            classId,
+          levelId_subjectId: {
+            levelId,
             subjectId
           }
         }
       });
       return { success: true };
     } catch (error) {
+      console.error("Error unassigning subject from level:", error);
       return { success: false, error: error.message };
+    }
+  });
+  ipcMain.handle("levelSubject:getByLevel", async (event, levelId) => {
+    try {
+      if (!levelId || typeof levelId !== "number") {
+        return {
+          success: false,
+          error: "Invalid level ID provided"
+        };
+      }
+      const level = await prisma.level.findUnique({
+        where: { id: levelId }
+      });
+      if (!level) {
+        return {
+          success: false,
+          error: `Level with ID ${levelId} not found`
+        };
+      }
+      const levelSubjects = await prisma.levelSubject.findMany({
+        where: { levelId },
+        include: {
+          subject: {
+            select: {
+              id: true,
+              name: true,
+              code: true,
+              hoursPerWeek: true
+            }
+          }
+        },
+        orderBy: {
+          subject: { name: "asc" }
+        }
+      });
+      const classesCount = await prisma.class.count({
+        where: { levelId }
+      });
+      const formattedSubjects = levelSubjects.map((ls) => ({
+        id: ls.id,
+        levelId: ls.levelId,
+        subjectId: ls.subjectId,
+        hoursPerWeek: ls.hoursPerWeek,
+        subject: {
+          id: ls.subject.id,
+          name: ls.subject.name,
+          code: ls.subject.code,
+          hoursPerWeek: ls.subject.hoursPerWeek
+        }
+      }));
+      return {
+        success: true,
+        data: formattedSubjects,
+        count: formattedSubjects.length,
+        levelInfo: {
+          id: level.id,
+          levelNumber: level.levelNumber,
+          branch: level.branch,
+          classesCount
+          // How many classes will inherit these subjects
+        }
+      };
+    } catch (error) {
+      console.error("Error getting level subjects:", error);
+      return {
+        success: false,
+        error: error.message
+      };
     }
   });
   ipcMain.handle("classSubject:getByClass", async (event, classId) => {
@@ -9408,10 +9510,8 @@ const setupIpcClassSubjectsHandlers = () => {
           error: `Class with ID ${classId} not found`
         };
       }
-      const classSubjects = await prisma.classSubject.findMany({
-        where: {
-          classId
-        },
+      const levelSubjects = await prisma.levelSubject.findMany({
+        where: { levelId: class_.levelId },
         include: {
           subject: {
             select: {
@@ -9423,22 +9523,24 @@ const setupIpcClassSubjectsHandlers = () => {
           }
         },
         orderBy: {
-          subject: {
-            name: "asc"
-            // Sort alphabetically by subject name
-          }
+          subject: { name: "asc" }
         }
       });
-      const formattedSubjects = classSubjects.map((cs) => ({
-        id: cs.id,
-        classId: cs.classId,
-        subjectId: cs.subjectId,
-        hoursPerWeek: cs.hoursPerWeek,
+      const allClassesInLevel = await prisma.class.findMany({
+        where: { levelId: class_.levelId },
+        select: { id: true, name: true },
+        orderBy: { name: "asc" }
+      });
+      const formattedSubjects = levelSubjects.map((ls) => ({
+        id: ls.id,
+        levelId: ls.levelId,
+        subjectId: ls.subjectId,
+        hoursPerWeek: ls.hoursPerWeek,
         subject: {
-          id: cs.subject.id,
-          name: cs.subject.name,
-          code: cs.subject.code,
-          hoursPerWeek: cs.subject.hoursPerWeek
+          id: ls.subject.id,
+          name: ls.subject.name,
+          code: ls.subject.code,
+          hoursPerWeek: ls.subject.hoursPerWeek
         }
       }));
       return {
@@ -9448,12 +9550,75 @@ const setupIpcClassSubjectsHandlers = () => {
         classInfo: {
           id: class_.id,
           name: class_.name,
+          levelId: class_.levelId,
           levelNumber: class_.level.levelNumber,
           branch: class_.level.branch
+        },
+        sharedClassesInfo: {
+          totalClassesWithSameLevel: allClassesInLevel.length,
+          classes: allClassesInLevel,
+          message: `These subjects are shared by all ${allClassesInLevel.length} class(es) in Level ${class_.level.levelNumber}${class_.level.branch ? ` - ${class_.level.branch}` : ""}`
         }
       };
     } catch (error) {
       console.error("Error getting class subjects:", error);
+      return {
+        success: false,
+        error: error.message
+      };
+    }
+  });
+  ipcMain.handle("levelSubject:getByLevelNumber", async (event, data) => {
+    try {
+      const { levelNumber, branch } = data;
+      if (!levelNumber) {
+        return {
+          success: false,
+          error: "Level number is required"
+        };
+      }
+      const level = await prisma.level.findUnique({
+        where: {
+          levelNumber_branch: {
+            levelNumber,
+            branch: branch || null
+          }
+        }
+      });
+      if (!level) {
+        return {
+          success: false,
+          error: `Level ${levelNumber}${branch ? ` - ${branch}` : ""} not found`
+        };
+      }
+      const levelSubjects = await prisma.levelSubject.findMany({
+        where: { levelId: level.id },
+        include: {
+          subject: {
+            select: {
+              id: true,
+              name: true,
+              code: true,
+              hoursPerWeek: true
+            }
+          }
+        },
+        orderBy: {
+          subject: { name: "asc" }
+        }
+      });
+      return {
+        success: true,
+        data: levelSubjects,
+        count: levelSubjects.length,
+        levelInfo: {
+          id: level.id,
+          levelNumber: level.levelNumber,
+          branch: level.branch
+        }
+      };
+    } catch (error) {
+      console.error("Error getting level subjects by number:", error);
       return {
         success: false,
         error: error.message
@@ -9512,20 +9677,6 @@ const setupTeacherClassHandlers = () => {
         return {
           success: false,
           error: "Teacher does not teach this subject"
-        };
-      }
-      const classSubject = await prisma.classSubject.findUnique({
-        where: {
-          classId_subjectId: {
-            classId,
-            subjectId
-          }
-        }
-      });
-      if (!classSubject) {
-        return {
-          success: false,
-          error: "Class does not require this subject"
         };
       }
       const teacherClass = await prisma.teacherClass.upsert({
@@ -9789,23 +9940,6 @@ const setupTeacherClassHandlers = () => {
           }
         };
       }
-      const classSubject = await prisma.classSubject.findUnique({
-        where: {
-          classId_subjectId: {
-            classId,
-            subjectId
-          }
-        }
-      });
-      if (!classSubject) {
-        return {
-          success: true,
-          data: {
-            canAssign: false,
-            reason: "Class does not require this subject"
-          }
-        };
-      }
       const existing = await prisma.teacherClass.findUnique({
         where: {
           teacherId_classId_subjectId: {
@@ -9862,7 +9996,7 @@ function createWindow() {
   const menu = Menu.buildFromTemplate(menuTemplate);
   Menu.setApplicationMenu(menu);
   setupIpcTeacherSubjectsHandlers();
-  setupIpcClassSubjectsHandlers();
+  setupIpcLevelSubjectsHandlers();
   setupIpcTeacherAvailabilityHandlers();
   setupTeacherClassHandlers();
   win.webContents.on("did-finish-load", () => {

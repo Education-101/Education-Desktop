@@ -8,6 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
+export type * from './models/School.ts'
 export type * from './models/Teacher.ts'
 export type * from './models/Subject.ts'
 export type * from './models/TeacherSubject.ts'

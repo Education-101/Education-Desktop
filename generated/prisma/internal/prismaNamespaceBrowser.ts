@@ -51,6 +51,7 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
+  School: 'School',
   Teacher: 'Teacher',
   Subject: 'Subject',
   TeacherSubject: 'TeacherSubject',
@@ -77,6 +78,19 @@ export const TransactionIsolationLevel = {
 } as const
 
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
+
+
+export const SchoolScalarFieldEnum = {
+  id: 'id',
+  totalNormalClassesNumber: 'totalNormalClassesNumber',
+  totalScienceClassesNumber: 'totalScienceClassesNumber',
+  totalPhysicClassesNumber: 'totalPhysicClassesNumber',
+  totalInformatiqueClassesNumber: 'totalInformatiqueClassesNumber',
+  totalTechniqueClassesNumber: 'totalTechniqueClassesNumber',
+  createdAt: 'createdAt'
+} as const
+
+export type SchoolScalarFieldEnum = (typeof SchoolScalarFieldEnum)[keyof typeof SchoolScalarFieldEnum]
 
 
 export const TeacherScalarFieldEnum = {
