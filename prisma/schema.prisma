@@ -27,6 +27,7 @@ model Teacher {
   name          String
   email         String?
   phone         String?
+  status         String?
   createdAt     DateTime             @default(now())
 
   subjects      TeacherSubject[]

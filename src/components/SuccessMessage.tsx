@@ -26,6 +26,7 @@ const SuccessMessage: React.FC<SuccessMessageProps> = ({ message, show }) => {
         </svg>
       </div>
       <p className="text-green-800 font-medium">{message}</p>
+      
     </div>
   );
 };

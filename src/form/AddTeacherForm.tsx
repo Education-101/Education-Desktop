@@ -1,5 +1,4 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React from 'react';
 import {
   UserPlus,
   Mail,
@@ -8,97 +7,42 @@ import {
   Save,
   X,
   ChevronRight,
-} from "lucide-react";
-import { teacherSchema } from "../utils/validationSchema";
-import PageHeader from "../components/PageHeader";
-import SuccessMessage from "../components/SuccessMessage";
-import FormInput from "../components/FormInput";
-import InfoBox from "../components/InfoBox";
-import Button from "../components/Button";
-import AssignSubjectToTeacher from "../components/AssignSubjectToTeacher";
-interface FormData {
-  name: string;
-  email: string;
-  phone: string;
-}
-
-interface FormErrors {
-  name?: string;
-  email?: string;
-  phone?: string;
-}
+} from 'lucide-react';
+import PageHeader from '../components/PageHeader';
+import SuccessMessage from '../components/SuccessMessage';
+import FormInput from '../components/FormInput';
+import InfoBox from '../components/InfoBox';
+import Button from '../components/Button';
+import AssignSubjectToTeacher from '../components/AssignSubjectToTeacher';
+import { TeacherFormData } from '../types/teacherType';
+import { useTeacherForm } from '../hooks/useTeacher';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const AddTeacherForm: React.FC = () => {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState<FormData>({
-    name: "",
-    email: "",
-    phone: "",
-  });
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [showAssignModal, setShowAssignModal] = useState(false);
+  const location = useLocation();
 
-  const validateForm = async (): Promise<boolean> => {
-    try {
-      await teacherSchema.validate(formData, { abortEarly: false });
-      setErrors({});
-      return true;
-    } catch (err: any) {
-      const validationErrors: FormErrors = {};
-      err.inner?.forEach((error: any) => {
-        if (error.path) {
-          validationErrors[error.path as keyof FormErrors] = error.message;
-        }
-      });
-      setErrors(validationErrors);
-      return false;
-    }
-  };
-
-  const handleSubmit = async () => {
-    const isValid = await validateForm();
-    if (!isValid) return;
-
-    setIsSubmitting(true);
-    setShowAssignModal(true);
-    /*
-    // Simulate API call
-    setTimeout(() => {
-      console.log("Teacher data submitted:", formData);
-      setIsSubmitting(false);
-      setShowSuccess(true);
-
-      setTimeout(() => {
-        setFormData({ name: "", email: "", phone: "" });
-        setShowSuccess(false);
-        navigate("/");
-      }, 2000);
-    }, 1000);
-    */
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleBlur = async (e: React.FocusEvent<HTMLInputElement>) => {
-    const { name } = e.target;
-    try {
-      await teacherSchema.validateAt(name, formData);
-      setErrors((prev) => ({ ...prev, [name]: undefined }));
-    } catch (err: any) {
-      setErrors((prev) => ({ ...prev, [name]: err.message }));
-    }
-  };
+  // Get teacher from router state (if editing)
+  const initialData = location.state as
+    | (TeacherFormData & { id: number })
+    | undefined;
+  const {
+    formData,
+    errors,
+    isSubmitting,
+    showSuccess,
+    showAssignModal,
+    setShowAssignModal,
+    handleChange,
+    handleBlur,
+    handleSubmit,
+  } = useTeacherForm({ initialData });
 
   return (
     <div className="max-w-4xl mx-auto">
       {/* Back Button */}
       <button
-        onClick={() => navigate("/")}
+        onClick={() => navigate('/')}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
       >
         <ChevronRight className="w-4 h-4 rotate-180" />
@@ -115,10 +59,17 @@ const AddTeacherForm: React.FC = () => {
         />
 
         {/* Success Message */}
-        <SuccessMessage
-          show={showSuccess}
-          message="Teacher added successfully!"
-        />
+        {initialData ? (
+          <SuccessMessage
+            show={showSuccess}
+            message="Teacher Updated successfully!"
+          />
+        ) : (
+          <SuccessMessage
+            show={showSuccess}
+            message="Teacher added successfully!"
+          />
+        )}
 
         {/* Form */}
         <div className="p-8">
@@ -183,12 +134,12 @@ const AddTeacherForm: React.FC = () => {
               fullWidth
               icon={Save}
             >
-              {isSubmitting ? "Saving..." : "Save Teacher"}
+              {isSubmitting ? 'Saving...' : 'Save Teacher'}
             </Button>
 
             <Button
               variant="outline"
-              onClick={() => navigate("/")}
+              onClick={() => navigate('/')}
               disabled={isSubmitting}
               icon={X}
             >
@@ -200,8 +151,8 @@ const AddTeacherForm: React.FC = () => {
       {showAssignModal && (
         <AssignSubjectToTeacher
           teacherId={1}
-          teacherName={"teacherName"}
-          onSuccess={() => console.log("Subjects assigned!")}
+          teacherName={'teacherName'}
+          onSuccess={() => console.log('Subjects assigned!')}
           onClose={() => setShowAssignModal(false)}
         />
       )}

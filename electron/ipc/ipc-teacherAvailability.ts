@@ -2,7 +2,7 @@ import { ipcMain } from "electron";
 import { prisma } from "../prisma";
 
 export const setupIpcTeacherAvailabilityHandlers = () => {
-  ipcMain.handle("availability:add", async (event, data) => {
+  ipcMain.handle('availability:add', async (event, data) => {
     try {
       const availability = await prisma.teacherAvailability.create({
         data: {
@@ -18,7 +18,7 @@ export const setupIpcTeacherAvailabilityHandlers = () => {
     }
   });
 
-  ipcMain.handle("availability:getByTeacher", async (event, teacherId) => {
+  ipcMain.handle('availability:getByTeacher', async (event, teacherId) => {
     try {
       const availability = await prisma.teacherAvailability.findMany({
         where: { teacherId },
@@ -29,7 +29,7 @@ export const setupIpcTeacherAvailabilityHandlers = () => {
     }
   });
 
-  ipcMain.handle("availability:delete", async (event, id) => {
+  ipcMain.handle('availability:delete', async (event, id) => {
     try {
       await prisma.teacherAvailability.delete({ where: { id } });
       return { success: true };

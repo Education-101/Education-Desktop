@@ -24,7 +24,13 @@ electron.contextBridge.exposeInMainWorld("ipcRenderer", {
   // ...
 });
 const api = {
-  getTeachers: () => electron.ipcRenderer.invoke("get-teachers"),
+  // Teacher
+  getAllTeachers: (data) => electron.ipcRenderer.invoke("teacher:getAll", data),
+  createTeacher: (data) => electron.ipcRenderer.invoke("teacher:create", data),
+  // Update existing teacher
+  updateTeacher: (data) => electron.ipcRenderer.invoke("teacher:update", data),
+  // Delete teacher by ID
+  deleteTeacher: (id) => electron.ipcRenderer.invoke("teacher:delete", id),
   // Teacher Subjects
   assignSubjectToTeacher: (data) => electron.ipcRenderer.invoke("teacherSubject:assign", data),
   unassignSubjectFromTeacher: (teacherId, subjectId) => electron.ipcRenderer.invoke("teacherSubject:unassign", teacherId, subjectId),
@@ -53,4 +59,4 @@ const api = {
   updateTeacherClassMaxHours: (data) => electron.ipcRenderer.invoke("teacherClass:updateMaxHours", data),
   canAssignTeacherToClass: (data) => electron.ipcRenderer.invoke("teacherClass:canAssign", data)
 };
-electron.contextBridge.exposeInMainWorld("electronAPI", api);
+electron.contextBridge.exposeInMainWorld("api", api);

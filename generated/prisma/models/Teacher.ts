@@ -39,6 +39,7 @@ export type TeacherMinAggregateOutputType = {
   name: string | null
   email: string | null
   phone: string | null
+  status: string | null
   createdAt: Date | null
 }
 
@@ -47,6 +48,7 @@ export type TeacherMaxAggregateOutputType = {
   name: string | null
   email: string | null
   phone: string | null
+  status: string | null
   createdAt: Date | null
 }
 
@@ -55,6 +57,7 @@ export type TeacherCountAggregateOutputType = {
   name: number
   email: number
   phone: number
+  status: number
   createdAt: number
   _all: number
 }
@@ -73,6 +76,7 @@ export type TeacherMinAggregateInputType = {
   name?: true
   email?: true
   phone?: true
+  status?: true
   createdAt?: true
 }
 
@@ -81,6 +85,7 @@ export type TeacherMaxAggregateInputType = {
   name?: true
   email?: true
   phone?: true
+  status?: true
   createdAt?: true
 }
 
@@ -89,6 +94,7 @@ export type TeacherCountAggregateInputType = {
   name?: true
   email?: true
   phone?: true
+  status?: true
   createdAt?: true
   _all?: true
 }
@@ -184,6 +190,7 @@ export type TeacherGroupByOutputType = {
   name: string
   email: string | null
   phone: string | null
+  status: string | null
   createdAt: Date
   _count: TeacherCountAggregateOutputType | null
   _avg: TeacherAvgAggregateOutputType | null
@@ -215,6 +222,7 @@ export type TeacherWhereInput = {
   name?: Prisma.StringFilter<"Teacher"> | string
   email?: Prisma.StringNullableFilter<"Teacher"> | string | null
   phone?: Prisma.StringNullableFilter<"Teacher"> | string | null
+  status?: Prisma.StringNullableFilter<"Teacher"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Teacher"> | Date | string
   subjects?: Prisma.TeacherSubjectListRelationFilter
   availability?: Prisma.TeacherAvailabilityListRelationFilter
@@ -227,6 +235,7 @@ export type TeacherOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   subjects?: Prisma.TeacherSubjectOrderByRelationAggregateInput
   availability?: Prisma.TeacherAvailabilityOrderByRelationAggregateInput
@@ -242,6 +251,7 @@ export type TeacherWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Teacher"> | string
   email?: Prisma.StringNullableFilter<"Teacher"> | string | null
   phone?: Prisma.StringNullableFilter<"Teacher"> | string | null
+  status?: Prisma.StringNullableFilter<"Teacher"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Teacher"> | Date | string
   subjects?: Prisma.TeacherSubjectListRelationFilter
   availability?: Prisma.TeacherAvailabilityListRelationFilter
@@ -254,6 +264,7 @@ export type TeacherOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.TeacherCountOrderByAggregateInput
   _avg?: Prisma.TeacherAvgOrderByAggregateInput
@@ -270,6 +281,7 @@ export type TeacherScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Teacher"> | string
   email?: Prisma.StringNullableWithAggregatesFilter<"Teacher"> | string | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"Teacher"> | string | null
+  status?: Prisma.StringNullableWithAggregatesFilter<"Teacher"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Teacher"> | Date | string
 }
 
@@ -277,6 +289,7 @@ export type TeacherCreateInput = {
   name: string
   email?: string | null
   phone?: string | null
+  status?: string | null
   createdAt?: Date | string
   subjects?: Prisma.TeacherSubjectCreateNestedManyWithoutTeacherInput
   availability?: Prisma.TeacherAvailabilityCreateNestedManyWithoutTeacherInput
@@ -289,6 +302,7 @@ export type TeacherUncheckedCreateInput = {
   name: string
   email?: string | null
   phone?: string | null
+  status?: string | null
   createdAt?: Date | string
   subjects?: Prisma.TeacherSubjectUncheckedCreateNestedManyWithoutTeacherInput
   availability?: Prisma.TeacherAvailabilityUncheckedCreateNestedManyWithoutTeacherInput
@@ -300,6 +314,7 @@ export type TeacherUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subjects?: Prisma.TeacherSubjectUpdateManyWithoutTeacherNestedInput
   availability?: Prisma.TeacherAvailabilityUpdateManyWithoutTeacherNestedInput
@@ -312,6 +327,7 @@ export type TeacherUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subjects?: Prisma.TeacherSubjectUncheckedUpdateManyWithoutTeacherNestedInput
   availability?: Prisma.TeacherAvailabilityUncheckedUpdateManyWithoutTeacherNestedInput
@@ -324,6 +340,7 @@ export type TeacherCreateManyInput = {
   name: string
   email?: string | null
   phone?: string | null
+  status?: string | null
   createdAt?: Date | string
 }
 
@@ -331,6 +348,7 @@ export type TeacherUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -339,6 +357,7 @@ export type TeacherUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -347,6 +366,7 @@ export type TeacherCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -359,6 +379,7 @@ export type TeacherMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -367,6 +388,7 @@ export type TeacherMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -447,6 +469,7 @@ export type TeacherCreateWithoutSubjectsInput = {
   name: string
   email?: string | null
   phone?: string | null
+  status?: string | null
   createdAt?: Date | string
   availability?: Prisma.TeacherAvailabilityCreateNestedManyWithoutTeacherInput
   timetables?: Prisma.TimetableCreateNestedManyWithoutTeacherInput
@@ -458,6 +481,7 @@ export type TeacherUncheckedCreateWithoutSubjectsInput = {
   name: string
   email?: string | null
   phone?: string | null
+  status?: string | null
   createdAt?: Date | string
   availability?: Prisma.TeacherAvailabilityUncheckedCreateNestedManyWithoutTeacherInput
   timetables?: Prisma.TimetableUncheckedCreateNestedManyWithoutTeacherInput
@@ -484,6 +508,7 @@ export type TeacherUpdateWithoutSubjectsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   availability?: Prisma.TeacherAvailabilityUpdateManyWithoutTeacherNestedInput
   timetables?: Prisma.TimetableUpdateManyWithoutTeacherNestedInput
@@ -495,6 +520,7 @@ export type TeacherUncheckedUpdateWithoutSubjectsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   availability?: Prisma.TeacherAvailabilityUncheckedUpdateManyWithoutTeacherNestedInput
   timetables?: Prisma.TimetableUncheckedUpdateManyWithoutTeacherNestedInput
@@ -505,6 +531,7 @@ export type TeacherCreateWithoutAvailabilityInput = {
   name: string
   email?: string | null
   phone?: string | null
+  status?: string | null
   createdAt?: Date | string
   subjects?: Prisma.TeacherSubjectCreateNestedManyWithoutTeacherInput
   timetables?: Prisma.TimetableCreateNestedManyWithoutTeacherInput
@@ -516,6 +543,7 @@ export type TeacherUncheckedCreateWithoutAvailabilityInput = {
   name: string
   email?: string | null
   phone?: string | null
+  status?: string | null
   createdAt?: Date | string
   subjects?: Prisma.TeacherSubjectUncheckedCreateNestedManyWithoutTeacherInput
   timetables?: Prisma.TimetableUncheckedCreateNestedManyWithoutTeacherInput
@@ -542,6 +570,7 @@ export type TeacherUpdateWithoutAvailabilityInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subjects?: Prisma.TeacherSubjectUpdateManyWithoutTeacherNestedInput
   timetables?: Prisma.TimetableUpdateManyWithoutTeacherNestedInput
@@ -553,6 +582,7 @@ export type TeacherUncheckedUpdateWithoutAvailabilityInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subjects?: Prisma.TeacherSubjectUncheckedUpdateManyWithoutTeacherNestedInput
   timetables?: Prisma.TimetableUncheckedUpdateManyWithoutTeacherNestedInput
@@ -563,6 +593,7 @@ export type TeacherCreateWithoutTimetablesInput = {
   name: string
   email?: string | null
   phone?: string | null
+  status?: string | null
   createdAt?: Date | string
   subjects?: Prisma.TeacherSubjectCreateNestedManyWithoutTeacherInput
   availability?: Prisma.TeacherAvailabilityCreateNestedManyWithoutTeacherInput
@@ -574,6 +605,7 @@ export type TeacherUncheckedCreateWithoutTimetablesInput = {
   name: string
   email?: string | null
   phone?: string | null
+  status?: string | null
   createdAt?: Date | string
   subjects?: Prisma.TeacherSubjectUncheckedCreateNestedManyWithoutTeacherInput
   availability?: Prisma.TeacherAvailabilityUncheckedCreateNestedManyWithoutTeacherInput
@@ -600,6 +632,7 @@ export type TeacherUpdateWithoutTimetablesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subjects?: Prisma.TeacherSubjectUpdateManyWithoutTeacherNestedInput
   availability?: Prisma.TeacherAvailabilityUpdateManyWithoutTeacherNestedInput
@@ -611,6 +644,7 @@ export type TeacherUncheckedUpdateWithoutTimetablesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subjects?: Prisma.TeacherSubjectUncheckedUpdateManyWithoutTeacherNestedInput
   availability?: Prisma.TeacherAvailabilityUncheckedUpdateManyWithoutTeacherNestedInput
@@ -621,6 +655,7 @@ export type TeacherCreateWithoutClassesInput = {
   name: string
   email?: string | null
   phone?: string | null
+  status?: string | null
   createdAt?: Date | string
   subjects?: Prisma.TeacherSubjectCreateNestedManyWithoutTeacherInput
   availability?: Prisma.TeacherAvailabilityCreateNestedManyWithoutTeacherInput
@@ -632,6 +667,7 @@ export type TeacherUncheckedCreateWithoutClassesInput = {
   name: string
   email?: string | null
   phone?: string | null
+  status?: string | null
   createdAt?: Date | string
   subjects?: Prisma.TeacherSubjectUncheckedCreateNestedManyWithoutTeacherInput
   availability?: Prisma.TeacherAvailabilityUncheckedCreateNestedManyWithoutTeacherInput
@@ -658,6 +694,7 @@ export type TeacherUpdateWithoutClassesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subjects?: Prisma.TeacherSubjectUpdateManyWithoutTeacherNestedInput
   availability?: Prisma.TeacherAvailabilityUpdateManyWithoutTeacherNestedInput
@@ -669,6 +706,7 @@ export type TeacherUncheckedUpdateWithoutClassesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subjects?: Prisma.TeacherSubjectUncheckedUpdateManyWithoutTeacherNestedInput
   availability?: Prisma.TeacherAvailabilityUncheckedUpdateManyWithoutTeacherNestedInput
@@ -738,6 +776,7 @@ export type TeacherSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name?: boolean
   email?: boolean
   phone?: boolean
+  status?: boolean
   createdAt?: boolean
   subjects?: boolean | Prisma.Teacher$subjectsArgs<ExtArgs>
   availability?: boolean | Prisma.Teacher$availabilityArgs<ExtArgs>
@@ -751,6 +790,7 @@ export type TeacherSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   name?: boolean
   email?: boolean
   phone?: boolean
+  status?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["teacher"]>
 
@@ -759,6 +799,7 @@ export type TeacherSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   name?: boolean
   email?: boolean
   phone?: boolean
+  status?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["teacher"]>
 
@@ -767,10 +808,11 @@ export type TeacherSelectScalar = {
   name?: boolean
   email?: boolean
   phone?: boolean
+  status?: boolean
   createdAt?: boolean
 }
 
-export type TeacherOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "createdAt", ExtArgs["result"]["teacher"]>
+export type TeacherOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "status" | "createdAt", ExtArgs["result"]["teacher"]>
 export type TeacherInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subjects?: boolean | Prisma.Teacher$subjectsArgs<ExtArgs>
   availability?: boolean | Prisma.Teacher$availabilityArgs<ExtArgs>
@@ -794,6 +836,7 @@ export type $TeacherPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     name: string
     email: string | null
     phone: string | null
+    status: string | null
     createdAt: Date
   }, ExtArgs["result"]["teacher"]>
   composites: {}
@@ -1226,6 +1269,7 @@ export interface TeacherFieldRefs {
   readonly name: Prisma.FieldRef<"Teacher", 'String'>
   readonly email: Prisma.FieldRef<"Teacher", 'String'>
   readonly phone: Prisma.FieldRef<"Teacher", 'String'>
+  readonly status: Prisma.FieldRef<"Teacher", 'String'>
   readonly createdAt: Prisma.FieldRef<"Teacher", 'DateTime'>
 }
     

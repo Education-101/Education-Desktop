@@ -13,21 +13,10 @@ import {
   LucideIcon,
 } from "lucide-react";
 import StatCard from "../components/StatCard";
+import { Activity } from "../types/types";
+import { Subject } from "../types/subjectTypes";
 
-interface Activity {
-  type: string;
-  name: string;
-  action: string;
-  time: string;
-  icon: LucideIcon;
-}
 
-interface Subject {
-  name: string;
-  teachers: number;
-  classes: number;
-  hours: number;
-}
 
 interface StatData {
   label: string;

@@ -42,20 +42,20 @@ export const routes: AppRoute[] = [
     children: [
       { index: true, element: Dashboard },
       {
-        path: "teachers",
+        path: 'teachers',
         element: TeachersPage,
         children: [
-          { path: "add", element: AddTeacherForm }, // /teachers/add
-          { path: "edit/:id", element: EditTeacherForm }, // /teachers/edit/:id
+          { path: 'add', element: AddTeacherForm }, // /teachers/add
+          { path: 'edit/:id', element: AddTeacherForm }, // /teachers/edit/:id
         ],
       },
       // { path: "teachers", element: AddTeacherForm },
-      { path: "subjects", element: AddSubjectForm },
-      { path: "levels", element: AddLevelForm },
-      { path: "classes", element: AddClassForm },
-      { path: "timetable", element: TimetablePage },
-      { path: "settings", element: SettingsPage },
-      { path: "Test", element: Test },
+      { path: 'subjects', element: AddSubjectForm },
+      { path: 'levels', element: AddLevelForm },
+      { path: 'classes', element: AddClassForm },
+      { path: 'timetable', element: TimetablePage },
+      { path: 'settings', element: SettingsPage },
+      { path: 'Test', element: Test },
     ],
   },
 ];
