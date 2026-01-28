@@ -9,7 +9,12 @@
 * 🟢 You can import this file directly.
 */
 
+export const LabType = {
+  PHYSIC: 'PHYSIC',
+  SCIENCE: 'SCIENCE',
+  INFORMATIQUE: 'INFORMATIQUE',
+  SPORT: 'SPORT',
+  TECHNIQUE: 'TECHNIQUE'
+} as const
 
-
-// This file is empty because there are no enums in the schema.
-export {}
+export type LabType = (typeof LabType)[keyof typeof LabType]

@@ -31,6 +31,7 @@ export type TimetableAvgAggregateOutputType = {
   classId: number | null
   subjectId: number | null
   teacherId: number | null
+  classroomId: number | null
   dayOfWeek: number | null
   timeSlotId: number | null
 }
@@ -40,6 +41,7 @@ export type TimetableSumAggregateOutputType = {
   classId: number | null
   subjectId: number | null
   teacherId: number | null
+  classroomId: number | null
   dayOfWeek: number | null
   timeSlotId: number | null
 }
@@ -49,10 +51,12 @@ export type TimetableMinAggregateOutputType = {
   classId: number | null
   subjectId: number | null
   teacherId: number | null
+  classroomId: number | null
   dayOfWeek: number | null
   timeSlotId: number | null
   roomNumber: string | null
   generatedAt: Date | null
+  updatedAt: Date | null
 }
 
 export type TimetableMaxAggregateOutputType = {
@@ -60,10 +64,12 @@ export type TimetableMaxAggregateOutputType = {
   classId: number | null
   subjectId: number | null
   teacherId: number | null
+  classroomId: number | null
   dayOfWeek: number | null
   timeSlotId: number | null
   roomNumber: string | null
   generatedAt: Date | null
+  updatedAt: Date | null
 }
 
 export type TimetableCountAggregateOutputType = {
@@ -71,10 +77,12 @@ export type TimetableCountAggregateOutputType = {
   classId: number
   subjectId: number
   teacherId: number
+  classroomId: number
   dayOfWeek: number
   timeSlotId: number
   roomNumber: number
   generatedAt: number
+  updatedAt: number
   _all: number
 }
 
@@ -84,6 +92,7 @@ export type TimetableAvgAggregateInputType = {
   classId?: true
   subjectId?: true
   teacherId?: true
+  classroomId?: true
   dayOfWeek?: true
   timeSlotId?: true
 }
@@ -93,6 +102,7 @@ export type TimetableSumAggregateInputType = {
   classId?: true
   subjectId?: true
   teacherId?: true
+  classroomId?: true
   dayOfWeek?: true
   timeSlotId?: true
 }
@@ -102,10 +112,12 @@ export type TimetableMinAggregateInputType = {
   classId?: true
   subjectId?: true
   teacherId?: true
+  classroomId?: true
   dayOfWeek?: true
   timeSlotId?: true
   roomNumber?: true
   generatedAt?: true
+  updatedAt?: true
 }
 
 export type TimetableMaxAggregateInputType = {
@@ -113,10 +125,12 @@ export type TimetableMaxAggregateInputType = {
   classId?: true
   subjectId?: true
   teacherId?: true
+  classroomId?: true
   dayOfWeek?: true
   timeSlotId?: true
   roomNumber?: true
   generatedAt?: true
+  updatedAt?: true
 }
 
 export type TimetableCountAggregateInputType = {
@@ -124,10 +138,12 @@ export type TimetableCountAggregateInputType = {
   classId?: true
   subjectId?: true
   teacherId?: true
+  classroomId?: true
   dayOfWeek?: true
   timeSlotId?: true
   roomNumber?: true
   generatedAt?: true
+  updatedAt?: true
   _all?: true
 }
 
@@ -222,10 +238,12 @@ export type TimetableGroupByOutputType = {
   classId: number
   subjectId: number
   teacherId: number
-  dayOfWeek: number | null
+  classroomId: number
+  dayOfWeek: number
   timeSlotId: number
   roomNumber: string | null
   generatedAt: Date
+  updatedAt: Date
   _count: TimetableCountAggregateOutputType | null
   _avg: TimetableAvgAggregateOutputType | null
   _sum: TimetableSumAggregateOutputType | null
@@ -256,13 +274,16 @@ export type TimetableWhereInput = {
   classId?: Prisma.IntFilter<"Timetable"> | number
   subjectId?: Prisma.IntFilter<"Timetable"> | number
   teacherId?: Prisma.IntFilter<"Timetable"> | number
-  dayOfWeek?: Prisma.IntNullableFilter<"Timetable"> | number | null
+  classroomId?: Prisma.IntFilter<"Timetable"> | number
+  dayOfWeek?: Prisma.IntFilter<"Timetable"> | number
   timeSlotId?: Prisma.IntFilter<"Timetable"> | number
   roomNumber?: Prisma.StringNullableFilter<"Timetable"> | string | null
   generatedAt?: Prisma.DateTimeFilter<"Timetable"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Timetable"> | Date | string
   class?: Prisma.XOR<Prisma.ClassScalarRelationFilter, Prisma.ClassWhereInput>
   subject?: Prisma.XOR<Prisma.SubjectScalarRelationFilter, Prisma.SubjectWhereInput>
   teacher?: Prisma.XOR<Prisma.TeacherScalarRelationFilter, Prisma.TeacherWhereInput>
+  classroom?: Prisma.XOR<Prisma.ClassroomScalarRelationFilter, Prisma.ClassroomWhereInput>
   timeSlot?: Prisma.XOR<Prisma.TimeSlotScalarRelationFilter, Prisma.TimeSlotWhereInput>
 }
 
@@ -271,43 +292,54 @@ export type TimetableOrderByWithRelationInput = {
   classId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
-  dayOfWeek?: Prisma.SortOrderInput | Prisma.SortOrder
+  classroomId?: Prisma.SortOrder
+  dayOfWeek?: Prisma.SortOrder
   timeSlotId?: Prisma.SortOrder
   roomNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   generatedAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   class?: Prisma.ClassOrderByWithRelationInput
   subject?: Prisma.SubjectOrderByWithRelationInput
   teacher?: Prisma.TeacherOrderByWithRelationInput
+  classroom?: Prisma.ClassroomOrderByWithRelationInput
   timeSlot?: Prisma.TimeSlotOrderByWithRelationInput
 }
 
 export type TimetableWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  classId_dayOfWeek_timeSlotId?: Prisma.TimetableClassIdDayOfWeekTimeSlotIdCompoundUniqueInput
+  teacherId_dayOfWeek_timeSlotId?: Prisma.TimetableTeacherIdDayOfWeekTimeSlotIdCompoundUniqueInput
+  classroomId_dayOfWeek_timeSlotId?: Prisma.TimetableClassroomIdDayOfWeekTimeSlotIdCompoundUniqueInput
   AND?: Prisma.TimetableWhereInput | Prisma.TimetableWhereInput[]
   OR?: Prisma.TimetableWhereInput[]
   NOT?: Prisma.TimetableWhereInput | Prisma.TimetableWhereInput[]
   classId?: Prisma.IntFilter<"Timetable"> | number
   subjectId?: Prisma.IntFilter<"Timetable"> | number
   teacherId?: Prisma.IntFilter<"Timetable"> | number
-  dayOfWeek?: Prisma.IntNullableFilter<"Timetable"> | number | null
+  classroomId?: Prisma.IntFilter<"Timetable"> | number
+  dayOfWeek?: Prisma.IntFilter<"Timetable"> | number
   timeSlotId?: Prisma.IntFilter<"Timetable"> | number
   roomNumber?: Prisma.StringNullableFilter<"Timetable"> | string | null
   generatedAt?: Prisma.DateTimeFilter<"Timetable"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Timetable"> | Date | string
   class?: Prisma.XOR<Prisma.ClassScalarRelationFilter, Prisma.ClassWhereInput>
   subject?: Prisma.XOR<Prisma.SubjectScalarRelationFilter, Prisma.SubjectWhereInput>
   teacher?: Prisma.XOR<Prisma.TeacherScalarRelationFilter, Prisma.TeacherWhereInput>
+  classroom?: Prisma.XOR<Prisma.ClassroomScalarRelationFilter, Prisma.ClassroomWhereInput>
   timeSlot?: Prisma.XOR<Prisma.TimeSlotScalarRelationFilter, Prisma.TimeSlotWhereInput>
-}, "id">
+}, "id" | "classId_dayOfWeek_timeSlotId" | "teacherId_dayOfWeek_timeSlotId" | "classroomId_dayOfWeek_timeSlotId">
 
 export type TimetableOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   classId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
-  dayOfWeek?: Prisma.SortOrderInput | Prisma.SortOrder
+  classroomId?: Prisma.SortOrder
+  dayOfWeek?: Prisma.SortOrder
   timeSlotId?: Prisma.SortOrder
   roomNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   generatedAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   _count?: Prisma.TimetableCountOrderByAggregateInput
   _avg?: Prisma.TimetableAvgOrderByAggregateInput
   _max?: Prisma.TimetableMaxOrderByAggregateInput
@@ -323,19 +355,23 @@ export type TimetableScalarWhereWithAggregatesInput = {
   classId?: Prisma.IntWithAggregatesFilter<"Timetable"> | number
   subjectId?: Prisma.IntWithAggregatesFilter<"Timetable"> | number
   teacherId?: Prisma.IntWithAggregatesFilter<"Timetable"> | number
-  dayOfWeek?: Prisma.IntNullableWithAggregatesFilter<"Timetable"> | number | null
+  classroomId?: Prisma.IntWithAggregatesFilter<"Timetable"> | number
+  dayOfWeek?: Prisma.IntWithAggregatesFilter<"Timetable"> | number
   timeSlotId?: Prisma.IntWithAggregatesFilter<"Timetable"> | number
   roomNumber?: Prisma.StringNullableWithAggregatesFilter<"Timetable"> | string | null
   generatedAt?: Prisma.DateTimeWithAggregatesFilter<"Timetable"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Timetable"> | Date | string
 }
 
 export type TimetableCreateInput = {
-  dayOfWeek?: number | null
+  dayOfWeek: number
   roomNumber?: string | null
   generatedAt?: Date | string
+  updatedAt?: Date | string
   class: Prisma.ClassCreateNestedOneWithoutTimetablesInput
   subject: Prisma.SubjectCreateNestedOneWithoutTimetablesInput
   teacher: Prisma.TeacherCreateNestedOneWithoutTimetablesInput
+  classroom: Prisma.ClassroomCreateNestedOneWithoutTimetablesInput
   timeSlot: Prisma.TimeSlotCreateNestedOneWithoutTimetablesInput
 }
 
@@ -344,19 +380,23 @@ export type TimetableUncheckedCreateInput = {
   classId: number
   subjectId: number
   teacherId: number
-  dayOfWeek?: number | null
+  classroomId: number
+  dayOfWeek: number
   timeSlotId: number
   roomNumber?: string | null
   generatedAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type TimetableUpdateInput = {
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   class?: Prisma.ClassUpdateOneRequiredWithoutTimetablesNestedInput
   subject?: Prisma.SubjectUpdateOneRequiredWithoutTimetablesNestedInput
   teacher?: Prisma.TeacherUpdateOneRequiredWithoutTimetablesNestedInput
+  classroom?: Prisma.ClassroomUpdateOneRequiredWithoutTimetablesNestedInput
   timeSlot?: Prisma.TimeSlotUpdateOneRequiredWithoutTimetablesNestedInput
 }
 
@@ -365,10 +405,12 @@ export type TimetableUncheckedUpdateInput = {
   classId?: Prisma.IntFieldUpdateOperationsInput | number
   subjectId?: Prisma.IntFieldUpdateOperationsInput | number
   teacherId?: Prisma.IntFieldUpdateOperationsInput | number
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  classroomId?: Prisma.IntFieldUpdateOperationsInput | number
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   timeSlotId?: Prisma.IntFieldUpdateOperationsInput | number
   roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TimetableCreateManyInput = {
@@ -376,16 +418,19 @@ export type TimetableCreateManyInput = {
   classId: number
   subjectId: number
   teacherId: number
-  dayOfWeek?: number | null
+  classroomId: number
+  dayOfWeek: number
   timeSlotId: number
   roomNumber?: string | null
   generatedAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type TimetableUpdateManyMutationInput = {
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TimetableUncheckedUpdateManyInput = {
@@ -393,10 +438,12 @@ export type TimetableUncheckedUpdateManyInput = {
   classId?: Prisma.IntFieldUpdateOperationsInput | number
   subjectId?: Prisma.IntFieldUpdateOperationsInput | number
   teacherId?: Prisma.IntFieldUpdateOperationsInput | number
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  classroomId?: Prisma.IntFieldUpdateOperationsInput | number
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   timeSlotId?: Prisma.IntFieldUpdateOperationsInput | number
   roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TimetableListRelationFilter = {
@@ -409,15 +456,35 @@ export type TimetableOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type TimetableClassIdDayOfWeekTimeSlotIdCompoundUniqueInput = {
+  classId: number
+  dayOfWeek: number
+  timeSlotId: number
+}
+
+export type TimetableTeacherIdDayOfWeekTimeSlotIdCompoundUniqueInput = {
+  teacherId: number
+  dayOfWeek: number
+  timeSlotId: number
+}
+
+export type TimetableClassroomIdDayOfWeekTimeSlotIdCompoundUniqueInput = {
+  classroomId: number
+  dayOfWeek: number
+  timeSlotId: number
+}
+
 export type TimetableCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   classId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
+  classroomId?: Prisma.SortOrder
   dayOfWeek?: Prisma.SortOrder
   timeSlotId?: Prisma.SortOrder
   roomNumber?: Prisma.SortOrder
   generatedAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type TimetableAvgOrderByAggregateInput = {
@@ -425,6 +492,7 @@ export type TimetableAvgOrderByAggregateInput = {
   classId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
+  classroomId?: Prisma.SortOrder
   dayOfWeek?: Prisma.SortOrder
   timeSlotId?: Prisma.SortOrder
 }
@@ -434,10 +502,12 @@ export type TimetableMaxOrderByAggregateInput = {
   classId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
+  classroomId?: Prisma.SortOrder
   dayOfWeek?: Prisma.SortOrder
   timeSlotId?: Prisma.SortOrder
   roomNumber?: Prisma.SortOrder
   generatedAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type TimetableMinOrderByAggregateInput = {
@@ -445,10 +515,12 @@ export type TimetableMinOrderByAggregateInput = {
   classId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
+  classroomId?: Prisma.SortOrder
   dayOfWeek?: Prisma.SortOrder
   timeSlotId?: Prisma.SortOrder
   roomNumber?: Prisma.SortOrder
   generatedAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type TimetableSumOrderByAggregateInput = {
@@ -456,6 +528,7 @@ export type TimetableSumOrderByAggregateInput = {
   classId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
+  classroomId?: Prisma.SortOrder
   dayOfWeek?: Prisma.SortOrder
   timeSlotId?: Prisma.SortOrder
 }
@@ -586,6 +659,48 @@ export type TimetableUncheckedUpdateManyWithoutClassNestedInput = {
   deleteMany?: Prisma.TimetableScalarWhereInput | Prisma.TimetableScalarWhereInput[]
 }
 
+export type TimetableCreateNestedManyWithoutClassroomInput = {
+  create?: Prisma.XOR<Prisma.TimetableCreateWithoutClassroomInput, Prisma.TimetableUncheckedCreateWithoutClassroomInput> | Prisma.TimetableCreateWithoutClassroomInput[] | Prisma.TimetableUncheckedCreateWithoutClassroomInput[]
+  connectOrCreate?: Prisma.TimetableCreateOrConnectWithoutClassroomInput | Prisma.TimetableCreateOrConnectWithoutClassroomInput[]
+  createMany?: Prisma.TimetableCreateManyClassroomInputEnvelope
+  connect?: Prisma.TimetableWhereUniqueInput | Prisma.TimetableWhereUniqueInput[]
+}
+
+export type TimetableUncheckedCreateNestedManyWithoutClassroomInput = {
+  create?: Prisma.XOR<Prisma.TimetableCreateWithoutClassroomInput, Prisma.TimetableUncheckedCreateWithoutClassroomInput> | Prisma.TimetableCreateWithoutClassroomInput[] | Prisma.TimetableUncheckedCreateWithoutClassroomInput[]
+  connectOrCreate?: Prisma.TimetableCreateOrConnectWithoutClassroomInput | Prisma.TimetableCreateOrConnectWithoutClassroomInput[]
+  createMany?: Prisma.TimetableCreateManyClassroomInputEnvelope
+  connect?: Prisma.TimetableWhereUniqueInput | Prisma.TimetableWhereUniqueInput[]
+}
+
+export type TimetableUpdateManyWithoutClassroomNestedInput = {
+  create?: Prisma.XOR<Prisma.TimetableCreateWithoutClassroomInput, Prisma.TimetableUncheckedCreateWithoutClassroomInput> | Prisma.TimetableCreateWithoutClassroomInput[] | Prisma.TimetableUncheckedCreateWithoutClassroomInput[]
+  connectOrCreate?: Prisma.TimetableCreateOrConnectWithoutClassroomInput | Prisma.TimetableCreateOrConnectWithoutClassroomInput[]
+  upsert?: Prisma.TimetableUpsertWithWhereUniqueWithoutClassroomInput | Prisma.TimetableUpsertWithWhereUniqueWithoutClassroomInput[]
+  createMany?: Prisma.TimetableCreateManyClassroomInputEnvelope
+  set?: Prisma.TimetableWhereUniqueInput | Prisma.TimetableWhereUniqueInput[]
+  disconnect?: Prisma.TimetableWhereUniqueInput | Prisma.TimetableWhereUniqueInput[]
+  delete?: Prisma.TimetableWhereUniqueInput | Prisma.TimetableWhereUniqueInput[]
+  connect?: Prisma.TimetableWhereUniqueInput | Prisma.TimetableWhereUniqueInput[]
+  update?: Prisma.TimetableUpdateWithWhereUniqueWithoutClassroomInput | Prisma.TimetableUpdateWithWhereUniqueWithoutClassroomInput[]
+  updateMany?: Prisma.TimetableUpdateManyWithWhereWithoutClassroomInput | Prisma.TimetableUpdateManyWithWhereWithoutClassroomInput[]
+  deleteMany?: Prisma.TimetableScalarWhereInput | Prisma.TimetableScalarWhereInput[]
+}
+
+export type TimetableUncheckedUpdateManyWithoutClassroomNestedInput = {
+  create?: Prisma.XOR<Prisma.TimetableCreateWithoutClassroomInput, Prisma.TimetableUncheckedCreateWithoutClassroomInput> | Prisma.TimetableCreateWithoutClassroomInput[] | Prisma.TimetableUncheckedCreateWithoutClassroomInput[]
+  connectOrCreate?: Prisma.TimetableCreateOrConnectWithoutClassroomInput | Prisma.TimetableCreateOrConnectWithoutClassroomInput[]
+  upsert?: Prisma.TimetableUpsertWithWhereUniqueWithoutClassroomInput | Prisma.TimetableUpsertWithWhereUniqueWithoutClassroomInput[]
+  createMany?: Prisma.TimetableCreateManyClassroomInputEnvelope
+  set?: Prisma.TimetableWhereUniqueInput | Prisma.TimetableWhereUniqueInput[]
+  disconnect?: Prisma.TimetableWhereUniqueInput | Prisma.TimetableWhereUniqueInput[]
+  delete?: Prisma.TimetableWhereUniqueInput | Prisma.TimetableWhereUniqueInput[]
+  connect?: Prisma.TimetableWhereUniqueInput | Prisma.TimetableWhereUniqueInput[]
+  update?: Prisma.TimetableUpdateWithWhereUniqueWithoutClassroomInput | Prisma.TimetableUpdateWithWhereUniqueWithoutClassroomInput[]
+  updateMany?: Prisma.TimetableUpdateManyWithWhereWithoutClassroomInput | Prisma.TimetableUpdateManyWithWhereWithoutClassroomInput[]
+  deleteMany?: Prisma.TimetableScalarWhereInput | Prisma.TimetableScalarWhereInput[]
+}
+
 export type TimetableCreateNestedManyWithoutTimeSlotInput = {
   create?: Prisma.XOR<Prisma.TimetableCreateWithoutTimeSlotInput, Prisma.TimetableUncheckedCreateWithoutTimeSlotInput> | Prisma.TimetableCreateWithoutTimeSlotInput[] | Prisma.TimetableUncheckedCreateWithoutTimeSlotInput[]
   connectOrCreate?: Prisma.TimetableCreateOrConnectWithoutTimeSlotInput | Prisma.TimetableCreateOrConnectWithoutTimeSlotInput[]
@@ -629,11 +744,13 @@ export type TimetableUncheckedUpdateManyWithoutTimeSlotNestedInput = {
 }
 
 export type TimetableCreateWithoutTeacherInput = {
-  dayOfWeek?: number | null
+  dayOfWeek: number
   roomNumber?: string | null
   generatedAt?: Date | string
+  updatedAt?: Date | string
   class: Prisma.ClassCreateNestedOneWithoutTimetablesInput
   subject: Prisma.SubjectCreateNestedOneWithoutTimetablesInput
+  classroom: Prisma.ClassroomCreateNestedOneWithoutTimetablesInput
   timeSlot: Prisma.TimeSlotCreateNestedOneWithoutTimetablesInput
 }
 
@@ -641,10 +758,12 @@ export type TimetableUncheckedCreateWithoutTeacherInput = {
   id?: number
   classId: number
   subjectId: number
-  dayOfWeek?: number | null
+  classroomId: number
+  dayOfWeek: number
   timeSlotId: number
   roomNumber?: string | null
   generatedAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type TimetableCreateOrConnectWithoutTeacherInput = {
@@ -681,18 +800,22 @@ export type TimetableScalarWhereInput = {
   classId?: Prisma.IntFilter<"Timetable"> | number
   subjectId?: Prisma.IntFilter<"Timetable"> | number
   teacherId?: Prisma.IntFilter<"Timetable"> | number
-  dayOfWeek?: Prisma.IntNullableFilter<"Timetable"> | number | null
+  classroomId?: Prisma.IntFilter<"Timetable"> | number
+  dayOfWeek?: Prisma.IntFilter<"Timetable"> | number
   timeSlotId?: Prisma.IntFilter<"Timetable"> | number
   roomNumber?: Prisma.StringNullableFilter<"Timetable"> | string | null
   generatedAt?: Prisma.DateTimeFilter<"Timetable"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Timetable"> | Date | string
 }
 
 export type TimetableCreateWithoutSubjectInput = {
-  dayOfWeek?: number | null
+  dayOfWeek: number
   roomNumber?: string | null
   generatedAt?: Date | string
+  updatedAt?: Date | string
   class: Prisma.ClassCreateNestedOneWithoutTimetablesInput
   teacher: Prisma.TeacherCreateNestedOneWithoutTimetablesInput
+  classroom: Prisma.ClassroomCreateNestedOneWithoutTimetablesInput
   timeSlot: Prisma.TimeSlotCreateNestedOneWithoutTimetablesInput
 }
 
@@ -700,10 +823,12 @@ export type TimetableUncheckedCreateWithoutSubjectInput = {
   id?: number
   classId: number
   teacherId: number
-  dayOfWeek?: number | null
+  classroomId: number
+  dayOfWeek: number
   timeSlotId: number
   roomNumber?: string | null
   generatedAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type TimetableCreateOrConnectWithoutSubjectInput = {
@@ -733,11 +858,13 @@ export type TimetableUpdateManyWithWhereWithoutSubjectInput = {
 }
 
 export type TimetableCreateWithoutClassInput = {
-  dayOfWeek?: number | null
+  dayOfWeek: number
   roomNumber?: string | null
   generatedAt?: Date | string
+  updatedAt?: Date | string
   subject: Prisma.SubjectCreateNestedOneWithoutTimetablesInput
   teacher: Prisma.TeacherCreateNestedOneWithoutTimetablesInput
+  classroom: Prisma.ClassroomCreateNestedOneWithoutTimetablesInput
   timeSlot: Prisma.TimeSlotCreateNestedOneWithoutTimetablesInput
 }
 
@@ -745,10 +872,12 @@ export type TimetableUncheckedCreateWithoutClassInput = {
   id?: number
   subjectId: number
   teacherId: number
-  dayOfWeek?: number | null
+  classroomId: number
+  dayOfWeek: number
   timeSlotId: number
   roomNumber?: string | null
   generatedAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type TimetableCreateOrConnectWithoutClassInput = {
@@ -777,13 +906,64 @@ export type TimetableUpdateManyWithWhereWithoutClassInput = {
   data: Prisma.XOR<Prisma.TimetableUpdateManyMutationInput, Prisma.TimetableUncheckedUpdateManyWithoutClassInput>
 }
 
-export type TimetableCreateWithoutTimeSlotInput = {
-  dayOfWeek?: number | null
+export type TimetableCreateWithoutClassroomInput = {
+  dayOfWeek: number
   roomNumber?: string | null
   generatedAt?: Date | string
+  updatedAt?: Date | string
   class: Prisma.ClassCreateNestedOneWithoutTimetablesInput
   subject: Prisma.SubjectCreateNestedOneWithoutTimetablesInput
   teacher: Prisma.TeacherCreateNestedOneWithoutTimetablesInput
+  timeSlot: Prisma.TimeSlotCreateNestedOneWithoutTimetablesInput
+}
+
+export type TimetableUncheckedCreateWithoutClassroomInput = {
+  id?: number
+  classId: number
+  subjectId: number
+  teacherId: number
+  dayOfWeek: number
+  timeSlotId: number
+  roomNumber?: string | null
+  generatedAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type TimetableCreateOrConnectWithoutClassroomInput = {
+  where: Prisma.TimetableWhereUniqueInput
+  create: Prisma.XOR<Prisma.TimetableCreateWithoutClassroomInput, Prisma.TimetableUncheckedCreateWithoutClassroomInput>
+}
+
+export type TimetableCreateManyClassroomInputEnvelope = {
+  data: Prisma.TimetableCreateManyClassroomInput | Prisma.TimetableCreateManyClassroomInput[]
+  skipDuplicates?: boolean
+}
+
+export type TimetableUpsertWithWhereUniqueWithoutClassroomInput = {
+  where: Prisma.TimetableWhereUniqueInput
+  update: Prisma.XOR<Prisma.TimetableUpdateWithoutClassroomInput, Prisma.TimetableUncheckedUpdateWithoutClassroomInput>
+  create: Prisma.XOR<Prisma.TimetableCreateWithoutClassroomInput, Prisma.TimetableUncheckedCreateWithoutClassroomInput>
+}
+
+export type TimetableUpdateWithWhereUniqueWithoutClassroomInput = {
+  where: Prisma.TimetableWhereUniqueInput
+  data: Prisma.XOR<Prisma.TimetableUpdateWithoutClassroomInput, Prisma.TimetableUncheckedUpdateWithoutClassroomInput>
+}
+
+export type TimetableUpdateManyWithWhereWithoutClassroomInput = {
+  where: Prisma.TimetableScalarWhereInput
+  data: Prisma.XOR<Prisma.TimetableUpdateManyMutationInput, Prisma.TimetableUncheckedUpdateManyWithoutClassroomInput>
+}
+
+export type TimetableCreateWithoutTimeSlotInput = {
+  dayOfWeek: number
+  roomNumber?: string | null
+  generatedAt?: Date | string
+  updatedAt?: Date | string
+  class: Prisma.ClassCreateNestedOneWithoutTimetablesInput
+  subject: Prisma.SubjectCreateNestedOneWithoutTimetablesInput
+  teacher: Prisma.TeacherCreateNestedOneWithoutTimetablesInput
+  classroom: Prisma.ClassroomCreateNestedOneWithoutTimetablesInput
 }
 
 export type TimetableUncheckedCreateWithoutTimeSlotInput = {
@@ -791,9 +971,11 @@ export type TimetableUncheckedCreateWithoutTimeSlotInput = {
   classId: number
   subjectId: number
   teacherId: number
-  dayOfWeek?: number | null
+  classroomId: number
+  dayOfWeek: number
   roomNumber?: string | null
   generatedAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type TimetableCreateOrConnectWithoutTimeSlotInput = {
@@ -826,18 +1008,22 @@ export type TimetableCreateManyTeacherInput = {
   id?: number
   classId: number
   subjectId: number
-  dayOfWeek?: number | null
+  classroomId: number
+  dayOfWeek: number
   timeSlotId: number
   roomNumber?: string | null
   generatedAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type TimetableUpdateWithoutTeacherInput = {
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   class?: Prisma.ClassUpdateOneRequiredWithoutTimetablesNestedInput
   subject?: Prisma.SubjectUpdateOneRequiredWithoutTimetablesNestedInput
+  classroom?: Prisma.ClassroomUpdateOneRequiredWithoutTimetablesNestedInput
   timeSlot?: Prisma.TimeSlotUpdateOneRequiredWithoutTimetablesNestedInput
 }
 
@@ -845,38 +1031,46 @@ export type TimetableUncheckedUpdateWithoutTeacherInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   classId?: Prisma.IntFieldUpdateOperationsInput | number
   subjectId?: Prisma.IntFieldUpdateOperationsInput | number
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  classroomId?: Prisma.IntFieldUpdateOperationsInput | number
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   timeSlotId?: Prisma.IntFieldUpdateOperationsInput | number
   roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TimetableUncheckedUpdateManyWithoutTeacherInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   classId?: Prisma.IntFieldUpdateOperationsInput | number
   subjectId?: Prisma.IntFieldUpdateOperationsInput | number
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  classroomId?: Prisma.IntFieldUpdateOperationsInput | number
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   timeSlotId?: Prisma.IntFieldUpdateOperationsInput | number
   roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TimetableCreateManySubjectInput = {
   id?: number
   classId: number
   teacherId: number
-  dayOfWeek?: number | null
+  classroomId: number
+  dayOfWeek: number
   timeSlotId: number
   roomNumber?: string | null
   generatedAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type TimetableUpdateWithoutSubjectInput = {
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   class?: Prisma.ClassUpdateOneRequiredWithoutTimetablesNestedInput
   teacher?: Prisma.TeacherUpdateOneRequiredWithoutTimetablesNestedInput
+  classroom?: Prisma.ClassroomUpdateOneRequiredWithoutTimetablesNestedInput
   timeSlot?: Prisma.TimeSlotUpdateOneRequiredWithoutTimetablesNestedInput
 }
 
@@ -884,38 +1078,46 @@ export type TimetableUncheckedUpdateWithoutSubjectInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   classId?: Prisma.IntFieldUpdateOperationsInput | number
   teacherId?: Prisma.IntFieldUpdateOperationsInput | number
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  classroomId?: Prisma.IntFieldUpdateOperationsInput | number
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   timeSlotId?: Prisma.IntFieldUpdateOperationsInput | number
   roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TimetableUncheckedUpdateManyWithoutSubjectInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   classId?: Prisma.IntFieldUpdateOperationsInput | number
   teacherId?: Prisma.IntFieldUpdateOperationsInput | number
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  classroomId?: Prisma.IntFieldUpdateOperationsInput | number
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   timeSlotId?: Prisma.IntFieldUpdateOperationsInput | number
   roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TimetableCreateManyClassInput = {
   id?: number
   subjectId: number
   teacherId: number
-  dayOfWeek?: number | null
+  classroomId: number
+  dayOfWeek: number
   timeSlotId: number
   roomNumber?: string | null
   generatedAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type TimetableUpdateWithoutClassInput = {
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subject?: Prisma.SubjectUpdateOneRequiredWithoutTimetablesNestedInput
   teacher?: Prisma.TeacherUpdateOneRequiredWithoutTimetablesNestedInput
+  classroom?: Prisma.ClassroomUpdateOneRequiredWithoutTimetablesNestedInput
   timeSlot?: Prisma.TimeSlotUpdateOneRequiredWithoutTimetablesNestedInput
 }
 
@@ -923,20 +1125,71 @@ export type TimetableUncheckedUpdateWithoutClassInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   subjectId?: Prisma.IntFieldUpdateOperationsInput | number
   teacherId?: Prisma.IntFieldUpdateOperationsInput | number
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  classroomId?: Prisma.IntFieldUpdateOperationsInput | number
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   timeSlotId?: Prisma.IntFieldUpdateOperationsInput | number
   roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TimetableUncheckedUpdateManyWithoutClassInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   subjectId?: Prisma.IntFieldUpdateOperationsInput | number
   teacherId?: Prisma.IntFieldUpdateOperationsInput | number
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  classroomId?: Prisma.IntFieldUpdateOperationsInput | number
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   timeSlotId?: Prisma.IntFieldUpdateOperationsInput | number
   roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type TimetableCreateManyClassroomInput = {
+  id?: number
+  classId: number
+  subjectId: number
+  teacherId: number
+  dayOfWeek: number
+  timeSlotId: number
+  roomNumber?: string | null
+  generatedAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type TimetableUpdateWithoutClassroomInput = {
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  class?: Prisma.ClassUpdateOneRequiredWithoutTimetablesNestedInput
+  subject?: Prisma.SubjectUpdateOneRequiredWithoutTimetablesNestedInput
+  teacher?: Prisma.TeacherUpdateOneRequiredWithoutTimetablesNestedInput
+  timeSlot?: Prisma.TimeSlotUpdateOneRequiredWithoutTimetablesNestedInput
+}
+
+export type TimetableUncheckedUpdateWithoutClassroomInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  classId?: Prisma.IntFieldUpdateOperationsInput | number
+  subjectId?: Prisma.IntFieldUpdateOperationsInput | number
+  teacherId?: Prisma.IntFieldUpdateOperationsInput | number
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  timeSlotId?: Prisma.IntFieldUpdateOperationsInput | number
+  roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type TimetableUncheckedUpdateManyWithoutClassroomInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  classId?: Prisma.IntFieldUpdateOperationsInput | number
+  subjectId?: Prisma.IntFieldUpdateOperationsInput | number
+  teacherId?: Prisma.IntFieldUpdateOperationsInput | number
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  timeSlotId?: Prisma.IntFieldUpdateOperationsInput | number
+  roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TimetableCreateManyTimeSlotInput = {
@@ -944,18 +1197,22 @@ export type TimetableCreateManyTimeSlotInput = {
   classId: number
   subjectId: number
   teacherId: number
-  dayOfWeek?: number | null
+  classroomId: number
+  dayOfWeek: number
   roomNumber?: string | null
   generatedAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type TimetableUpdateWithoutTimeSlotInput = {
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   class?: Prisma.ClassUpdateOneRequiredWithoutTimetablesNestedInput
   subject?: Prisma.SubjectUpdateOneRequiredWithoutTimetablesNestedInput
   teacher?: Prisma.TeacherUpdateOneRequiredWithoutTimetablesNestedInput
+  classroom?: Prisma.ClassroomUpdateOneRequiredWithoutTimetablesNestedInput
 }
 
 export type TimetableUncheckedUpdateWithoutTimeSlotInput = {
@@ -963,9 +1220,11 @@ export type TimetableUncheckedUpdateWithoutTimeSlotInput = {
   classId?: Prisma.IntFieldUpdateOperationsInput | number
   subjectId?: Prisma.IntFieldUpdateOperationsInput | number
   teacherId?: Prisma.IntFieldUpdateOperationsInput | number
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  classroomId?: Prisma.IntFieldUpdateOperationsInput | number
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TimetableUncheckedUpdateManyWithoutTimeSlotInput = {
@@ -973,9 +1232,11 @@ export type TimetableUncheckedUpdateManyWithoutTimeSlotInput = {
   classId?: Prisma.IntFieldUpdateOperationsInput | number
   subjectId?: Prisma.IntFieldUpdateOperationsInput | number
   teacherId?: Prisma.IntFieldUpdateOperationsInput | number
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  classroomId?: Prisma.IntFieldUpdateOperationsInput | number
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   roomNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -985,13 +1246,16 @@ export type TimetableSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   classId?: boolean
   subjectId?: boolean
   teacherId?: boolean
+  classroomId?: boolean
   dayOfWeek?: boolean
   timeSlotId?: boolean
   roomNumber?: boolean
   generatedAt?: boolean
+  updatedAt?: boolean
   class?: boolean | Prisma.ClassDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
   teacher?: boolean | Prisma.TeacherDefaultArgs<ExtArgs>
+  classroom?: boolean | Prisma.ClassroomDefaultArgs<ExtArgs>
   timeSlot?: boolean | Prisma.TimeSlotDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["timetable"]>
 
@@ -1000,13 +1264,16 @@ export type TimetableSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   classId?: boolean
   subjectId?: boolean
   teacherId?: boolean
+  classroomId?: boolean
   dayOfWeek?: boolean
   timeSlotId?: boolean
   roomNumber?: boolean
   generatedAt?: boolean
+  updatedAt?: boolean
   class?: boolean | Prisma.ClassDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
   teacher?: boolean | Prisma.TeacherDefaultArgs<ExtArgs>
+  classroom?: boolean | Prisma.ClassroomDefaultArgs<ExtArgs>
   timeSlot?: boolean | Prisma.TimeSlotDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["timetable"]>
 
@@ -1015,13 +1282,16 @@ export type TimetableSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   classId?: boolean
   subjectId?: boolean
   teacherId?: boolean
+  classroomId?: boolean
   dayOfWeek?: boolean
   timeSlotId?: boolean
   roomNumber?: boolean
   generatedAt?: boolean
+  updatedAt?: boolean
   class?: boolean | Prisma.ClassDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
   teacher?: boolean | Prisma.TeacherDefaultArgs<ExtArgs>
+  classroom?: boolean | Prisma.ClassroomDefaultArgs<ExtArgs>
   timeSlot?: boolean | Prisma.TimeSlotDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["timetable"]>
 
@@ -1030,29 +1300,34 @@ export type TimetableSelectScalar = {
   classId?: boolean
   subjectId?: boolean
   teacherId?: boolean
+  classroomId?: boolean
   dayOfWeek?: boolean
   timeSlotId?: boolean
   roomNumber?: boolean
   generatedAt?: boolean
+  updatedAt?: boolean
 }
 
-export type TimetableOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "classId" | "subjectId" | "teacherId" | "dayOfWeek" | "timeSlotId" | "roomNumber" | "generatedAt", ExtArgs["result"]["timetable"]>
+export type TimetableOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "classId" | "subjectId" | "teacherId" | "classroomId" | "dayOfWeek" | "timeSlotId" | "roomNumber" | "generatedAt" | "updatedAt", ExtArgs["result"]["timetable"]>
 export type TimetableInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   class?: boolean | Prisma.ClassDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
   teacher?: boolean | Prisma.TeacherDefaultArgs<ExtArgs>
+  classroom?: boolean | Prisma.ClassroomDefaultArgs<ExtArgs>
   timeSlot?: boolean | Prisma.TimeSlotDefaultArgs<ExtArgs>
 }
 export type TimetableIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   class?: boolean | Prisma.ClassDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
   teacher?: boolean | Prisma.TeacherDefaultArgs<ExtArgs>
+  classroom?: boolean | Prisma.ClassroomDefaultArgs<ExtArgs>
   timeSlot?: boolean | Prisma.TimeSlotDefaultArgs<ExtArgs>
 }
 export type TimetableIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   class?: boolean | Prisma.ClassDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
   teacher?: boolean | Prisma.TeacherDefaultArgs<ExtArgs>
+  classroom?: boolean | Prisma.ClassroomDefaultArgs<ExtArgs>
   timeSlot?: boolean | Prisma.TimeSlotDefaultArgs<ExtArgs>
 }
 
@@ -1062,6 +1337,7 @@ export type $TimetablePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     class: Prisma.$ClassPayload<ExtArgs>
     subject: Prisma.$SubjectPayload<ExtArgs>
     teacher: Prisma.$TeacherPayload<ExtArgs>
+    classroom: Prisma.$ClassroomPayload<ExtArgs>
     timeSlot: Prisma.$TimeSlotPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1069,10 +1345,12 @@ export type $TimetablePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     classId: number
     subjectId: number
     teacherId: number
-    dayOfWeek: number | null
+    classroomId: number
+    dayOfWeek: number
     timeSlotId: number
     roomNumber: string | null
     generatedAt: Date
+    updatedAt: Date
   }, ExtArgs["result"]["timetable"]>
   composites: {}
 }
@@ -1470,6 +1748,7 @@ export interface Prisma__TimetableClient<T, Null = never, ExtArgs extends runtim
   class<T extends Prisma.ClassDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClassDefaultArgs<ExtArgs>>): Prisma.Prisma__ClassClient<runtime.Types.Result.GetResult<Prisma.$ClassPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   subject<T extends Prisma.SubjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubjectDefaultArgs<ExtArgs>>): Prisma.Prisma__SubjectClient<runtime.Types.Result.GetResult<Prisma.$SubjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   teacher<T extends Prisma.TeacherDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TeacherDefaultArgs<ExtArgs>>): Prisma.Prisma__TeacherClient<runtime.Types.Result.GetResult<Prisma.$TeacherPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  classroom<T extends Prisma.ClassroomDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClassroomDefaultArgs<ExtArgs>>): Prisma.Prisma__ClassroomClient<runtime.Types.Result.GetResult<Prisma.$ClassroomPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   timeSlot<T extends Prisma.TimeSlotDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TimeSlotDefaultArgs<ExtArgs>>): Prisma.Prisma__TimeSlotClient<runtime.Types.Result.GetResult<Prisma.$TimeSlotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1504,10 +1783,12 @@ export interface TimetableFieldRefs {
   readonly classId: Prisma.FieldRef<"Timetable", 'Int'>
   readonly subjectId: Prisma.FieldRef<"Timetable", 'Int'>
   readonly teacherId: Prisma.FieldRef<"Timetable", 'Int'>
+  readonly classroomId: Prisma.FieldRef<"Timetable", 'Int'>
   readonly dayOfWeek: Prisma.FieldRef<"Timetable", 'Int'>
   readonly timeSlotId: Prisma.FieldRef<"Timetable", 'Int'>
   readonly roomNumber: Prisma.FieldRef<"Timetable", 'String'>
   readonly generatedAt: Prisma.FieldRef<"Timetable", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"Timetable", 'DateTime'>
 }
     
 

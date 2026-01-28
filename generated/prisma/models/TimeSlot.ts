@@ -30,12 +30,14 @@ export type TimeSlotAvgAggregateOutputType = {
   id: number | null
   dayOfWeek: number | null
   durationMinutes: number | null
+  slotNumber: number | null
 }
 
 export type TimeSlotSumAggregateOutputType = {
   id: number | null
   dayOfWeek: number | null
   durationMinutes: number | null
+  slotNumber: number | null
 }
 
 export type TimeSlotMinAggregateOutputType = {
@@ -44,6 +46,8 @@ export type TimeSlotMinAggregateOutputType = {
   endTime: string | null
   dayOfWeek: number | null
   durationMinutes: number | null
+  slotNumber: number | null
+  createdAt: Date | null
 }
 
 export type TimeSlotMaxAggregateOutputType = {
@@ -52,6 +56,8 @@ export type TimeSlotMaxAggregateOutputType = {
   endTime: string | null
   dayOfWeek: number | null
   durationMinutes: number | null
+  slotNumber: number | null
+  createdAt: Date | null
 }
 
 export type TimeSlotCountAggregateOutputType = {
@@ -60,6 +66,8 @@ export type TimeSlotCountAggregateOutputType = {
   endTime: number
   dayOfWeek: number
   durationMinutes: number
+  slotNumber: number
+  createdAt: number
   _all: number
 }
 
@@ -68,12 +76,14 @@ export type TimeSlotAvgAggregateInputType = {
   id?: true
   dayOfWeek?: true
   durationMinutes?: true
+  slotNumber?: true
 }
 
 export type TimeSlotSumAggregateInputType = {
   id?: true
   dayOfWeek?: true
   durationMinutes?: true
+  slotNumber?: true
 }
 
 export type TimeSlotMinAggregateInputType = {
@@ -82,6 +92,8 @@ export type TimeSlotMinAggregateInputType = {
   endTime?: true
   dayOfWeek?: true
   durationMinutes?: true
+  slotNumber?: true
+  createdAt?: true
 }
 
 export type TimeSlotMaxAggregateInputType = {
@@ -90,6 +102,8 @@ export type TimeSlotMaxAggregateInputType = {
   endTime?: true
   dayOfWeek?: true
   durationMinutes?: true
+  slotNumber?: true
+  createdAt?: true
 }
 
 export type TimeSlotCountAggregateInputType = {
@@ -98,6 +112,8 @@ export type TimeSlotCountAggregateInputType = {
   endTime?: true
   dayOfWeek?: true
   durationMinutes?: true
+  slotNumber?: true
+  createdAt?: true
   _all?: true
 }
 
@@ -191,8 +207,10 @@ export type TimeSlotGroupByOutputType = {
   id: number
   startTime: string
   endTime: string
-  dayOfWeek: number | null
-  durationMinutes: number | null
+  dayOfWeek: number
+  durationMinutes: number
+  slotNumber: number
+  createdAt: Date
   _count: TimeSlotCountAggregateOutputType | null
   _avg: TimeSlotAvgAggregateOutputType | null
   _sum: TimeSlotSumAggregateOutputType | null
@@ -222,8 +240,10 @@ export type TimeSlotWhereInput = {
   id?: Prisma.IntFilter<"TimeSlot"> | number
   startTime?: Prisma.StringFilter<"TimeSlot"> | string
   endTime?: Prisma.StringFilter<"TimeSlot"> | string
-  dayOfWeek?: Prisma.IntNullableFilter<"TimeSlot"> | number | null
-  durationMinutes?: Prisma.IntNullableFilter<"TimeSlot"> | number | null
+  dayOfWeek?: Prisma.IntFilter<"TimeSlot"> | number
+  durationMinutes?: Prisma.IntFilter<"TimeSlot"> | number
+  slotNumber?: Prisma.IntFilter<"TimeSlot"> | number
+  createdAt?: Prisma.DateTimeFilter<"TimeSlot"> | Date | string
   timetables?: Prisma.TimetableListRelationFilter
 }
 
@@ -231,29 +251,36 @@ export type TimeSlotOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
-  dayOfWeek?: Prisma.SortOrderInput | Prisma.SortOrder
-  durationMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
+  dayOfWeek?: Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
+  slotNumber?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   timetables?: Prisma.TimetableOrderByRelationAggregateInput
 }
 
 export type TimeSlotWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  dayOfWeek_startTime_endTime?: Prisma.TimeSlotDayOfWeekStartTimeEndTimeCompoundUniqueInput
   AND?: Prisma.TimeSlotWhereInput | Prisma.TimeSlotWhereInput[]
   OR?: Prisma.TimeSlotWhereInput[]
   NOT?: Prisma.TimeSlotWhereInput | Prisma.TimeSlotWhereInput[]
   startTime?: Prisma.StringFilter<"TimeSlot"> | string
   endTime?: Prisma.StringFilter<"TimeSlot"> | string
-  dayOfWeek?: Prisma.IntNullableFilter<"TimeSlot"> | number | null
-  durationMinutes?: Prisma.IntNullableFilter<"TimeSlot"> | number | null
+  dayOfWeek?: Prisma.IntFilter<"TimeSlot"> | number
+  durationMinutes?: Prisma.IntFilter<"TimeSlot"> | number
+  slotNumber?: Prisma.IntFilter<"TimeSlot"> | number
+  createdAt?: Prisma.DateTimeFilter<"TimeSlot"> | Date | string
   timetables?: Prisma.TimetableListRelationFilter
-}, "id">
+}, "id" | "dayOfWeek_startTime_endTime">
 
 export type TimeSlotOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
-  dayOfWeek?: Prisma.SortOrderInput | Prisma.SortOrder
-  durationMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
+  dayOfWeek?: Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
+  slotNumber?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   _count?: Prisma.TimeSlotCountOrderByAggregateInput
   _avg?: Prisma.TimeSlotAvgOrderByAggregateInput
   _max?: Prisma.TimeSlotMaxOrderByAggregateInput
@@ -268,15 +295,19 @@ export type TimeSlotScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"TimeSlot"> | number
   startTime?: Prisma.StringWithAggregatesFilter<"TimeSlot"> | string
   endTime?: Prisma.StringWithAggregatesFilter<"TimeSlot"> | string
-  dayOfWeek?: Prisma.IntNullableWithAggregatesFilter<"TimeSlot"> | number | null
-  durationMinutes?: Prisma.IntNullableWithAggregatesFilter<"TimeSlot"> | number | null
+  dayOfWeek?: Prisma.IntWithAggregatesFilter<"TimeSlot"> | number
+  durationMinutes?: Prisma.IntWithAggregatesFilter<"TimeSlot"> | number
+  slotNumber?: Prisma.IntWithAggregatesFilter<"TimeSlot"> | number
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"TimeSlot"> | Date | string
 }
 
 export type TimeSlotCreateInput = {
   startTime: string
   endTime: string
-  dayOfWeek?: number | null
-  durationMinutes?: number | null
+  dayOfWeek: number
+  durationMinutes: number
+  slotNumber: number
+  createdAt?: Date | string
   timetables?: Prisma.TimetableCreateNestedManyWithoutTimeSlotInput
 }
 
@@ -284,16 +315,20 @@ export type TimeSlotUncheckedCreateInput = {
   id?: number
   startTime: string
   endTime: string
-  dayOfWeek?: number | null
-  durationMinutes?: number | null
+  dayOfWeek: number
+  durationMinutes: number
+  slotNumber: number
+  createdAt?: Date | string
   timetables?: Prisma.TimetableUncheckedCreateNestedManyWithoutTimeSlotInput
 }
 
 export type TimeSlotUpdateInput = {
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  slotNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timetables?: Prisma.TimetableUpdateManyWithoutTimeSlotNestedInput
 }
 
@@ -301,8 +336,10 @@ export type TimeSlotUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  slotNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timetables?: Prisma.TimetableUncheckedUpdateManyWithoutTimeSlotNestedInput
 }
 
@@ -310,23 +347,35 @@ export type TimeSlotCreateManyInput = {
   id?: number
   startTime: string
   endTime: string
-  dayOfWeek?: number | null
-  durationMinutes?: number | null
+  dayOfWeek: number
+  durationMinutes: number
+  slotNumber: number
+  createdAt?: Date | string
 }
 
 export type TimeSlotUpdateManyMutationInput = {
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  slotNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TimeSlotUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  slotNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type TimeSlotDayOfWeekStartTimeEndTimeCompoundUniqueInput = {
+  dayOfWeek: number
+  startTime: string
+  endTime: string
 }
 
 export type TimeSlotCountOrderByAggregateInput = {
@@ -335,12 +384,15 @@ export type TimeSlotCountOrderByAggregateInput = {
   endTime?: Prisma.SortOrder
   dayOfWeek?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  slotNumber?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type TimeSlotAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   dayOfWeek?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  slotNumber?: Prisma.SortOrder
 }
 
 export type TimeSlotMaxOrderByAggregateInput = {
@@ -349,6 +401,8 @@ export type TimeSlotMaxOrderByAggregateInput = {
   endTime?: Prisma.SortOrder
   dayOfWeek?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  slotNumber?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type TimeSlotMinOrderByAggregateInput = {
@@ -357,12 +411,15 @@ export type TimeSlotMinOrderByAggregateInput = {
   endTime?: Prisma.SortOrder
   dayOfWeek?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  slotNumber?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type TimeSlotSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   dayOfWeek?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  slotNumber?: Prisma.SortOrder
 }
 
 export type TimeSlotScalarRelationFilter = {
@@ -387,16 +444,20 @@ export type TimeSlotUpdateOneRequiredWithoutTimetablesNestedInput = {
 export type TimeSlotCreateWithoutTimetablesInput = {
   startTime: string
   endTime: string
-  dayOfWeek?: number | null
-  durationMinutes?: number | null
+  dayOfWeek: number
+  durationMinutes: number
+  slotNumber: number
+  createdAt?: Date | string
 }
 
 export type TimeSlotUncheckedCreateWithoutTimetablesInput = {
   id?: number
   startTime: string
   endTime: string
-  dayOfWeek?: number | null
-  durationMinutes?: number | null
+  dayOfWeek: number
+  durationMinutes: number
+  slotNumber: number
+  createdAt?: Date | string
 }
 
 export type TimeSlotCreateOrConnectWithoutTimetablesInput = {
@@ -418,16 +479,20 @@ export type TimeSlotUpdateToOneWithWhereWithoutTimetablesInput = {
 export type TimeSlotUpdateWithoutTimetablesInput = {
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  slotNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TimeSlotUncheckedUpdateWithoutTimetablesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
-  dayOfWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  slotNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -467,6 +532,8 @@ export type TimeSlotSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   endTime?: boolean
   dayOfWeek?: boolean
   durationMinutes?: boolean
+  slotNumber?: boolean
+  createdAt?: boolean
   timetables?: boolean | Prisma.TimeSlot$timetablesArgs<ExtArgs>
   _count?: boolean | Prisma.TimeSlotCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["timeSlot"]>
@@ -477,6 +544,8 @@ export type TimeSlotSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   endTime?: boolean
   dayOfWeek?: boolean
   durationMinutes?: boolean
+  slotNumber?: boolean
+  createdAt?: boolean
 }, ExtArgs["result"]["timeSlot"]>
 
 export type TimeSlotSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -485,6 +554,8 @@ export type TimeSlotSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   endTime?: boolean
   dayOfWeek?: boolean
   durationMinutes?: boolean
+  slotNumber?: boolean
+  createdAt?: boolean
 }, ExtArgs["result"]["timeSlot"]>
 
 export type TimeSlotSelectScalar = {
@@ -493,9 +564,11 @@ export type TimeSlotSelectScalar = {
   endTime?: boolean
   dayOfWeek?: boolean
   durationMinutes?: boolean
+  slotNumber?: boolean
+  createdAt?: boolean
 }
 
-export type TimeSlotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "startTime" | "endTime" | "dayOfWeek" | "durationMinutes", ExtArgs["result"]["timeSlot"]>
+export type TimeSlotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "startTime" | "endTime" | "dayOfWeek" | "durationMinutes" | "slotNumber" | "createdAt", ExtArgs["result"]["timeSlot"]>
 export type TimeSlotInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   timetables?: boolean | Prisma.TimeSlot$timetablesArgs<ExtArgs>
   _count?: boolean | Prisma.TimeSlotCountOutputTypeDefaultArgs<ExtArgs>
@@ -512,8 +585,10 @@ export type $TimeSlotPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     id: number
     startTime: string
     endTime: string
-    dayOfWeek: number | null
-    durationMinutes: number | null
+    dayOfWeek: number
+    durationMinutes: number
+    slotNumber: number
+    createdAt: Date
   }, ExtArgs["result"]["timeSlot"]>
   composites: {}
 }
@@ -943,6 +1018,8 @@ export interface TimeSlotFieldRefs {
   readonly endTime: Prisma.FieldRef<"TimeSlot", 'String'>
   readonly dayOfWeek: Prisma.FieldRef<"TimeSlot", 'Int'>
   readonly durationMinutes: Prisma.FieldRef<"TimeSlot", 'Int'>
+  readonly slotNumber: Prisma.FieldRef<"TimeSlot", 'Int'>
+  readonly createdAt: Prisma.FieldRef<"TimeSlot", 'DateTime'>
 }
     
 

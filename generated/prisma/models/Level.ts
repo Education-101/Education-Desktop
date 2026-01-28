@@ -29,29 +29,50 @@ export type AggregateLevel = {
 export type LevelAvgAggregateOutputType = {
   id: number | null
   levelNumber: number | null
+  minStudents: number | null
+  maxStudents: number | null
+  totalStudents: number | null
 }
 
 export type LevelSumAggregateOutputType = {
   id: number | null
   levelNumber: number | null
+  minStudents: number | null
+  maxStudents: number | null
+  totalStudents: number | null
 }
 
 export type LevelMinAggregateOutputType = {
   id: number | null
   levelNumber: number | null
   branch: string | null
+  minStudents: number | null
+  maxStudents: number | null
+  totalStudents: number | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type LevelMaxAggregateOutputType = {
   id: number | null
   levelNumber: number | null
   branch: string | null
+  minStudents: number | null
+  maxStudents: number | null
+  totalStudents: number | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type LevelCountAggregateOutputType = {
   id: number
   levelNumber: number
   branch: number
+  minStudents: number
+  maxStudents: number
+  totalStudents: number
+  createdAt: number
+  updatedAt: number
   _all: number
 }
 
@@ -59,29 +80,50 @@ export type LevelCountAggregateOutputType = {
 export type LevelAvgAggregateInputType = {
   id?: true
   levelNumber?: true
+  minStudents?: true
+  maxStudents?: true
+  totalStudents?: true
 }
 
 export type LevelSumAggregateInputType = {
   id?: true
   levelNumber?: true
+  minStudents?: true
+  maxStudents?: true
+  totalStudents?: true
 }
 
 export type LevelMinAggregateInputType = {
   id?: true
   levelNumber?: true
   branch?: true
+  minStudents?: true
+  maxStudents?: true
+  totalStudents?: true
+  createdAt?: true
+  updatedAt?: true
 }
 
 export type LevelMaxAggregateInputType = {
   id?: true
   levelNumber?: true
   branch?: true
+  minStudents?: true
+  maxStudents?: true
+  totalStudents?: true
+  createdAt?: true
+  updatedAt?: true
 }
 
 export type LevelCountAggregateInputType = {
   id?: true
   levelNumber?: true
   branch?: true
+  minStudents?: true
+  maxStudents?: true
+  totalStudents?: true
+  createdAt?: true
+  updatedAt?: true
   _all?: true
 }
 
@@ -175,6 +217,11 @@ export type LevelGroupByOutputType = {
   id: number
   levelNumber: number
   branch: string | null
+  minStudents: number | null
+  maxStudents: number | null
+  totalStudents: number | null
+  createdAt: Date
+  updatedAt: Date
   _count: LevelCountAggregateOutputType | null
   _avg: LevelAvgAggregateOutputType | null
   _sum: LevelSumAggregateOutputType | null
@@ -204,6 +251,11 @@ export type LevelWhereInput = {
   id?: Prisma.IntFilter<"Level"> | number
   levelNumber?: Prisma.IntFilter<"Level"> | number
   branch?: Prisma.StringNullableFilter<"Level"> | string | null
+  minStudents?: Prisma.IntNullableFilter<"Level"> | number | null
+  maxStudents?: Prisma.IntNullableFilter<"Level"> | number | null
+  totalStudents?: Prisma.IntNullableFilter<"Level"> | number | null
+  createdAt?: Prisma.DateTimeFilter<"Level"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Level"> | Date | string
   classes?: Prisma.ClassListRelationFilter
   levelSubjects?: Prisma.LevelSubjectListRelationFilter
 }
@@ -212,6 +264,11 @@ export type LevelOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   levelNumber?: Prisma.SortOrder
   branch?: Prisma.SortOrderInput | Prisma.SortOrder
+  minStudents?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxStudents?: Prisma.SortOrderInput | Prisma.SortOrder
+  totalStudents?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   classes?: Prisma.ClassOrderByRelationAggregateInput
   levelSubjects?: Prisma.LevelSubjectOrderByRelationAggregateInput
 }
@@ -224,6 +281,11 @@ export type LevelWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.LevelWhereInput | Prisma.LevelWhereInput[]
   levelNumber?: Prisma.IntFilter<"Level"> | number
   branch?: Prisma.StringNullableFilter<"Level"> | string | null
+  minStudents?: Prisma.IntNullableFilter<"Level"> | number | null
+  maxStudents?: Prisma.IntNullableFilter<"Level"> | number | null
+  totalStudents?: Prisma.IntNullableFilter<"Level"> | number | null
+  createdAt?: Prisma.DateTimeFilter<"Level"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Level"> | Date | string
   classes?: Prisma.ClassListRelationFilter
   levelSubjects?: Prisma.LevelSubjectListRelationFilter
 }, "id" | "levelNumber_branch">
@@ -232,6 +294,11 @@ export type LevelOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   levelNumber?: Prisma.SortOrder
   branch?: Prisma.SortOrderInput | Prisma.SortOrder
+  minStudents?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxStudents?: Prisma.SortOrderInput | Prisma.SortOrder
+  totalStudents?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   _count?: Prisma.LevelCountOrderByAggregateInput
   _avg?: Prisma.LevelAvgOrderByAggregateInput
   _max?: Prisma.LevelMaxOrderByAggregateInput
@@ -246,11 +313,21 @@ export type LevelScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"Level"> | number
   levelNumber?: Prisma.IntWithAggregatesFilter<"Level"> | number
   branch?: Prisma.StringNullableWithAggregatesFilter<"Level"> | string | null
+  minStudents?: Prisma.IntNullableWithAggregatesFilter<"Level"> | number | null
+  maxStudents?: Prisma.IntNullableWithAggregatesFilter<"Level"> | number | null
+  totalStudents?: Prisma.IntNullableWithAggregatesFilter<"Level"> | number | null
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"Level"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Level"> | Date | string
 }
 
 export type LevelCreateInput = {
   levelNumber: number
   branch?: string | null
+  minStudents?: number | null
+  maxStudents?: number | null
+  totalStudents?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
   classes?: Prisma.ClassCreateNestedManyWithoutLevelInput
   levelSubjects?: Prisma.LevelSubjectCreateNestedManyWithoutLevelInput
 }
@@ -259,6 +336,11 @@ export type LevelUncheckedCreateInput = {
   id?: number
   levelNumber: number
   branch?: string | null
+  minStudents?: number | null
+  maxStudents?: number | null
+  totalStudents?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
   classes?: Prisma.ClassUncheckedCreateNestedManyWithoutLevelInput
   levelSubjects?: Prisma.LevelSubjectUncheckedCreateNestedManyWithoutLevelInput
 }
@@ -266,6 +348,11 @@ export type LevelUncheckedCreateInput = {
 export type LevelUpdateInput = {
   levelNumber?: Prisma.IntFieldUpdateOperationsInput | number
   branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totalStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classes?: Prisma.ClassUpdateManyWithoutLevelNestedInput
   levelSubjects?: Prisma.LevelSubjectUpdateManyWithoutLevelNestedInput
 }
@@ -274,6 +361,11 @@ export type LevelUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   levelNumber?: Prisma.IntFieldUpdateOperationsInput | number
   branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totalStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classes?: Prisma.ClassUncheckedUpdateManyWithoutLevelNestedInput
   levelSubjects?: Prisma.LevelSubjectUncheckedUpdateManyWithoutLevelNestedInput
 }
@@ -282,17 +374,32 @@ export type LevelCreateManyInput = {
   id?: number
   levelNumber: number
   branch?: string | null
+  minStudents?: number | null
+  maxStudents?: number | null
+  totalStudents?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type LevelUpdateManyMutationInput = {
   levelNumber?: Prisma.IntFieldUpdateOperationsInput | number
   branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totalStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type LevelUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   levelNumber?: Prisma.IntFieldUpdateOperationsInput | number
   branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totalStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type LevelLevelNumberBranchCompoundUniqueInput = {
@@ -304,33 +411,62 @@ export type LevelCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   levelNumber?: Prisma.SortOrder
   branch?: Prisma.SortOrder
+  minStudents?: Prisma.SortOrder
+  maxStudents?: Prisma.SortOrder
+  totalStudents?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type LevelAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   levelNumber?: Prisma.SortOrder
+  minStudents?: Prisma.SortOrder
+  maxStudents?: Prisma.SortOrder
+  totalStudents?: Prisma.SortOrder
 }
 
 export type LevelMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   levelNumber?: Prisma.SortOrder
   branch?: Prisma.SortOrder
+  minStudents?: Prisma.SortOrder
+  maxStudents?: Prisma.SortOrder
+  totalStudents?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type LevelMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   levelNumber?: Prisma.SortOrder
   branch?: Prisma.SortOrder
+  minStudents?: Prisma.SortOrder
+  maxStudents?: Prisma.SortOrder
+  totalStudents?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type LevelSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   levelNumber?: Prisma.SortOrder
+  minStudents?: Prisma.SortOrder
+  maxStudents?: Prisma.SortOrder
+  totalStudents?: Prisma.SortOrder
 }
 
 export type LevelScalarRelationFilter = {
   is?: Prisma.LevelWhereInput
   isNot?: Prisma.LevelWhereInput
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type LevelCreateNestedOneWithoutLevelSubjectsInput = {
@@ -364,6 +500,11 @@ export type LevelUpdateOneRequiredWithoutClassesNestedInput = {
 export type LevelCreateWithoutLevelSubjectsInput = {
   levelNumber: number
   branch?: string | null
+  minStudents?: number | null
+  maxStudents?: number | null
+  totalStudents?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
   classes?: Prisma.ClassCreateNestedManyWithoutLevelInput
 }
 
@@ -371,6 +512,11 @@ export type LevelUncheckedCreateWithoutLevelSubjectsInput = {
   id?: number
   levelNumber: number
   branch?: string | null
+  minStudents?: number | null
+  maxStudents?: number | null
+  totalStudents?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
   classes?: Prisma.ClassUncheckedCreateNestedManyWithoutLevelInput
 }
 
@@ -393,6 +539,11 @@ export type LevelUpdateToOneWithWhereWithoutLevelSubjectsInput = {
 export type LevelUpdateWithoutLevelSubjectsInput = {
   levelNumber?: Prisma.IntFieldUpdateOperationsInput | number
   branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totalStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classes?: Prisma.ClassUpdateManyWithoutLevelNestedInput
 }
 
@@ -400,12 +551,22 @@ export type LevelUncheckedUpdateWithoutLevelSubjectsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   levelNumber?: Prisma.IntFieldUpdateOperationsInput | number
   branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totalStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classes?: Prisma.ClassUncheckedUpdateManyWithoutLevelNestedInput
 }
 
 export type LevelCreateWithoutClassesInput = {
   levelNumber: number
   branch?: string | null
+  minStudents?: number | null
+  maxStudents?: number | null
+  totalStudents?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
   levelSubjects?: Prisma.LevelSubjectCreateNestedManyWithoutLevelInput
 }
 
@@ -413,6 +574,11 @@ export type LevelUncheckedCreateWithoutClassesInput = {
   id?: number
   levelNumber: number
   branch?: string | null
+  minStudents?: number | null
+  maxStudents?: number | null
+  totalStudents?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
   levelSubjects?: Prisma.LevelSubjectUncheckedCreateNestedManyWithoutLevelInput
 }
 
@@ -435,6 +601,11 @@ export type LevelUpdateToOneWithWhereWithoutClassesInput = {
 export type LevelUpdateWithoutClassesInput = {
   levelNumber?: Prisma.IntFieldUpdateOperationsInput | number
   branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totalStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   levelSubjects?: Prisma.LevelSubjectUpdateManyWithoutLevelNestedInput
 }
 
@@ -442,6 +613,11 @@ export type LevelUncheckedUpdateWithoutClassesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   levelNumber?: Prisma.IntFieldUpdateOperationsInput | number
   branch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totalStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   levelSubjects?: Prisma.LevelSubjectUncheckedUpdateManyWithoutLevelNestedInput
 }
 
@@ -489,6 +665,11 @@ export type LevelSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   id?: boolean
   levelNumber?: boolean
   branch?: boolean
+  minStudents?: boolean
+  maxStudents?: boolean
+  totalStudents?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   classes?: boolean | Prisma.Level$classesArgs<ExtArgs>
   levelSubjects?: boolean | Prisma.Level$levelSubjectsArgs<ExtArgs>
   _count?: boolean | Prisma.LevelCountOutputTypeDefaultArgs<ExtArgs>
@@ -498,21 +679,36 @@ export type LevelSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   id?: boolean
   levelNumber?: boolean
   branch?: boolean
+  minStudents?: boolean
+  maxStudents?: boolean
+  totalStudents?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
 }, ExtArgs["result"]["level"]>
 
 export type LevelSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   levelNumber?: boolean
   branch?: boolean
+  minStudents?: boolean
+  maxStudents?: boolean
+  totalStudents?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
 }, ExtArgs["result"]["level"]>
 
 export type LevelSelectScalar = {
   id?: boolean
   levelNumber?: boolean
   branch?: boolean
+  minStudents?: boolean
+  maxStudents?: boolean
+  totalStudents?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
 }
 
-export type LevelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "levelNumber" | "branch", ExtArgs["result"]["level"]>
+export type LevelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "levelNumber" | "branch" | "minStudents" | "maxStudents" | "totalStudents" | "createdAt" | "updatedAt", ExtArgs["result"]["level"]>
 export type LevelInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   classes?: boolean | Prisma.Level$classesArgs<ExtArgs>
   levelSubjects?: boolean | Prisma.Level$levelSubjectsArgs<ExtArgs>
@@ -531,6 +727,11 @@ export type $LevelPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     id: number
     levelNumber: number
     branch: string | null
+    minStudents: number | null
+    maxStudents: number | null
+    totalStudents: number | null
+    createdAt: Date
+    updatedAt: Date
   }, ExtArgs["result"]["level"]>
   composites: {}
 }
@@ -959,6 +1160,11 @@ export interface LevelFieldRefs {
   readonly id: Prisma.FieldRef<"Level", 'Int'>
   readonly levelNumber: Prisma.FieldRef<"Level", 'Int'>
   readonly branch: Prisma.FieldRef<"Level", 'String'>
+  readonly minStudents: Prisma.FieldRef<"Level", 'Int'>
+  readonly maxStudents: Prisma.FieldRef<"Level", 'Int'>
+  readonly totalStudents: Prisma.FieldRef<"Level", 'Int'>
+  readonly createdAt: Prisma.FieldRef<"Level", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"Level", 'DateTime'>
 }
     
 
