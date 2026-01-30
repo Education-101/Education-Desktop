@@ -24,14 +24,14 @@ const Sidebar: React.FC = () => {
   const location = useLocation();
 
   const menuItems: MenuItem[] = [
-    { id: "dashboard", path: "/", icon: LayoutDashboard, label: "Dashboard" },
-    { id: "teachers", path: "/teachers", icon: Users, label: "Teachers" },
-    { id: "subjects", path: "/subjects", icon: BookMarked, label: "Subjects" },
-    { id: "levels", path: "/levels", icon: School, label: "Levels" },
-    { id: "classes", path: "/classes", icon: GraduationCap, label: "Classes" },
-    { id: "timetable", path: "/timetable", icon: Calendar, label: "Timetable" },
-    { id: "settings", path: "/settings", icon: Settings, label: "Settings" },
-    { id: "Test", path: "/Test", icon: Settings, label: "Test" },
+    { id: 'dashboard', path: '/', icon: LayoutDashboard, label: 'Dashboard' },
+    { id: 'teachers', path: '/teachers', icon: Users, label: 'Teachers' },
+    { id: 'subjects', path: '/subjects', icon: BookMarked, label: 'Subjects' },
+    { id: 'levels', path: '/levels', icon: School, label: 'Levels' },
+    { id: 'classes', path: '/classes', icon: GraduationCap, label: 'Classes' },
+    { id: 'timetable', path: '/timetable', icon: Calendar, label: 'Timetable' },
+    { id: 'settings', path: '/settings', icon: Settings, label: 'Settings' },
+    { id: 'Test', path: '/Test', icon: Settings, label: 'Test' },
   ];
 
   return (

@@ -1,25 +1,42 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useState } from 'react';
 import { subjectSchema } from '../utils/validationSchema';
 import { SubjectFormData } from '../types/subjectTypes';
 import { FormErrors } from '../types/types';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
+import { createSubject, deleteSubject, fetchSubjects, updateSubject } from '../api/subject';
 
 interface UseSubjectFormProps {
-  initialData?: SubjectFormData; // For edit mode
-  onSuccess?: (data: SubjectFormData) => void; // Optional callback after save
+  initialData?: { id: number } & SubjectFormData; // For edit mode
+  pageSize?: number;
+  search?: string;
 }
 
 export const useSubjectForm = ({
   initialData,
-  onSuccess,
+  pageSize=1,
+  search='',
 }: UseSubjectFormProps) => {
-  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+
+  const {
+    subjects,
+    loading,
+    pagination: reduxPagination,
+    error: apiError,
+  } = useAppSelector((state) => state.subjects);
   const [formData, setFormData] = useState<SubjectFormData>(
-    initialData || { name: '', code: '', hoursPerWeek: 0 },
+    initialData || { name: '', code: '' },
   );
   const [errors, setErrors] = useState<FormErrors<SubjectFormData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+
+  const refreshList = useCallback(
+    (page = reduxPagination.currentPage) => {
+      dispatch(fetchSubjects({ page, pageSize, search }));
+    },
+    [dispatch, pageSize, search],
+  );
 
   // Validate the entire form
   const validateForm = async (): Promise<boolean> => {
@@ -43,10 +60,9 @@ export const useSubjectForm = ({
   // Handle input change
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: name === 'hoursPerWeek' ? Number(value) : value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name as keyof SubjectFormData])
+      setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
   // Handle input blur for individual validation
@@ -61,29 +77,33 @@ export const useSubjectForm = ({
   };
 
   // Submit handler
-  const handleSubmit = async () => {
+  const handleSubmit = async (e?: React.FormEvent) => {
+    console.log('working ....', initialData?.id);
+    e?.preventDefault();
     const isValid = await validateForm();
-    if (!isValid) return;
-
+    console.log(isValid, 'isValid');
+    if (!isValid) return; // Stop if there are errors
     setIsSubmitting(true);
+    try {
+      await subjectSchema.validate(formData, { abortEarly: false });
 
-    // Simulate API call
-    setTimeout(() => {
-      console.log('Subject data submitted:', formData);
-      setIsSubmitting(false);
+      const action = initialData?.id
+        ? updateSubject({ id: initialData.id, ...formData })
+        : createSubject(formData);
+
+      await dispatch(action).unwrap();
+
       setShowSuccess(true);
-
-      if (onSuccess) onSuccess(formData);
-
-      setTimeout(() => {
-        if (!initialData) {
-          // Only reset for add mode
-          setFormData({ name: '', code: '', hoursPerWeek: 2 });
-        }
-        setShowSuccess(false);
-        navigate('/'); // redirect after success
-      }, 2000);
-    }, 1000);
+      refreshList();
+    } catch (err: any) {
+      console.error('API Submit failed', err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+  const handleDelete = async (id: number) => {
+    if (!window.confirm('Delete this subject?')) return;
+    await dispatch(deleteSubject(id)).unwrap();
   };
 
   return {
@@ -91,8 +111,19 @@ export const useSubjectForm = ({
     errors,
     isSubmitting,
     showSuccess,
+    subjects,
+    loading,
+    apiError,
+    pagination: {
+      ...reduxPagination,
+      hasNext: reduxPagination.currentPage < reduxPagination.totalPages,
+      hasPrev: reduxPagination.currentPage > 1,
+      setCurrentPage: (page: number) => refreshList(page),
+    },
     handleChange,
-    handleBlur,
+    handleBlur, // Now returned
     handleSubmit,
+    handleDelete,
+    refreshList,
   };
 };

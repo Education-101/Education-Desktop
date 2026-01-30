@@ -25,11 +25,6 @@ export const subjectSchema = yup.object().shape({
     .string()
     .max(20, "Subject code must not exceed 20 characters")
     .optional(),
-  hoursPerWeek: yup
-    .number()
-    .required("Hours per week is required")
-    .min(1, "Hours must be at least 1")
-    .max(20, "Hours must not exceed 20"),
 });
 
 // Level Validation Schema

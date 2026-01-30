@@ -9217,15 +9217,15 @@ const PrismaClient = getPrismaClientClass();
 const connectionString = `${process.env.DATABASE_URL}`;
 const adapter = new PrismaPgAdapterFactory({ connectionString });
 const prisma = new PrismaClient({ adapter });
-const setUpTeacher = () => {
-  const serializeTeacher = (teacher) => {
-    var _a4, _b2;
-    return {
-      ...teacher,
-      createdAt: (_a4 = teacher.createdAt) == null ? void 0 : _a4.toISOString(),
-      updatedAt: (_b2 = teacher.updatedAt) == null ? void 0 : _b2.toISOString()
-    };
+const serialize = (data) => {
+  var _a4, _b2;
+  return {
+    ...data,
+    createdAt: (_a4 = data.createdAt) == null ? void 0 : _a4.toISOString(),
+    updatedAt: (_b2 = data.updatedAt) == null ? void 0 : _b2.toISOString()
   };
+};
+const setUpTeacher = () => {
   ipcMain.handle(
     "teacher:getAll",
     async (event, { page = 1, pageSize = 10, search = "" } = {}) => {
@@ -9265,7 +9265,7 @@ const setUpTeacher = () => {
         ]);
         return {
           success: true,
-          data: teachers.map(serializeTeacher),
+          data: teachers.map(serialize),
           pagination: {
             totalItems: totalCount,
             totalPages: Math.ceil(totalCount / pageSize),
@@ -9295,7 +9295,14 @@ const setUpTeacher = () => {
             // Default to Active if not provided
           }
         });
-        return { success: true, data: newTeacher };
+        return {
+          success: true,
+          data: {
+            ...newTeacher,
+            createdAt: newTeacher.createdAt.toISOString(),
+            updatedAt: newTeacher.updatedAt.toISOString()
+          }
+        };
       } catch (error) {
         return { success: false, error: error.message };
       }
@@ -10068,6 +10075,104 @@ const setupTeacherClassHandlers = () => {
     }
   });
 };
+const setUpSubject = () => {
+  ipcMain.handle(
+    "subject:getAll",
+    async (event, { page = 1, pageSize = 10, search = "" } = {}) => {
+      try {
+        const skip = (page - 1) * pageSize;
+        const where = search ? {
+          OR: [
+            { name: { contains: search, mode: "insensitive" } },
+            { code: { contains: search, mode: "insensitive" } }
+          ]
+        } : {};
+        const [subjects, totalCount] = await Promise.all([
+          prisma.subject.findMany({
+            where,
+            skip,
+            take: pageSize,
+            orderBy: { name: "asc" }
+          }),
+          prisma.subject.count({ where })
+        ]);
+        return {
+          success: true,
+          data: subjects.map(serialize),
+          pagination: {
+            totalItems: totalCount,
+            totalPages: Math.ceil(totalCount / pageSize),
+            currentPage: page,
+            pageSize
+          }
+        };
+      } catch (error) {
+        console.error("Prisma Fetch Error:", error);
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : "Unknown database error"
+        };
+      }
+    }
+  );
+  ipcMain.handle(
+    "subject:create",
+    async (event, data) => {
+      try {
+        const newSubject = await prisma.subject.create({
+          data: {
+            name: data.name,
+            code: data.code
+          }
+        });
+        return {
+          success: true,
+          data: {
+            ...newSubject,
+            createdAt: newSubject.createdAt.toISOString(),
+            updatedAt: newSubject.updatedAt.toISOString()
+          }
+        };
+      } catch (error) {
+        return { success: false, error: error.message };
+      }
+    }
+  );
+  ipcMain.handle(
+    "subject:update",
+    async (event, data) => {
+      try {
+        const updatedSubjects = await prisma.subject.update({
+          where: { id: data.id },
+          data: {
+            name: data.name,
+            code: data.code
+          }
+        });
+        return {
+          success: true,
+          data: {
+            ...updatedSubjects,
+            createdAt: updatedSubjects.createdAt.toISOString(),
+            updatedAt: updatedSubjects.updatedAt.toISOString()
+          }
+        };
+      } catch (error) {
+        return { success: false, error: error.message };
+      }
+    }
+  );
+  ipcMain.handle("subject:delete", async (event, id2) => {
+    try {
+      await prisma.subject.delete({
+        where: { id: id2 }
+      });
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  });
+};
 createRequire(import.meta.url);
 const __dirname$1 = path__default.dirname(fileURLToPath(import.meta.url));
 process.env.APP_ROOT = path__default.join(__dirname$1, "..");
@@ -10093,6 +10198,7 @@ function createWindow() {
   const menu = Menu.buildFromTemplate(menuTemplate);
   Menu.setApplicationMenu(menu);
   setUpTeacher();
+  setUpSubject();
   setupIpcTeacherSubjectsHandlers();
   setupIpcLevelSubjectsHandlers();
   setupIpcTeacherAvailabilityHandlers();

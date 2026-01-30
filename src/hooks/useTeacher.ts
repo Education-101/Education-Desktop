@@ -10,9 +10,16 @@ import {
   fetchTeachers,
   updateTeacher,
 } from '../api/teacher';
-
-export const useTeacherForm = ({ initialData, pageSize, search }: any = {}) => {
-  const navigate = useNavigate();
+interface UseTeacherFormProps {
+  initialData?: { id: number } & TeacherFormData; // For edit mode
+  pageSize?: number;
+  search?: string;
+}
+export const useTeacherForm = ({
+  initialData,
+  pageSize=10,
+  search='',
+}: UseTeacherFormProps) => {
   const dispatch = useAppDispatch();
 
   // Fix: Ensure selector matches your slice name (usually 'teacher' not 'teachers')
@@ -22,7 +29,7 @@ export const useTeacherForm = ({ initialData, pageSize, search }: any = {}) => {
     pagination: reduxPagination,
     error: apiError,
   } = useAppSelector((state) => state.teachers);
-  console.log(apiError ,"<==============>");
+  // console.log(apiError, '<==============>');
   const [formData, setFormData] = useState<TeacherFormData>(
     initialData || { name: '', email: '', phone: '', status: 'Active' },
   );
@@ -43,7 +50,24 @@ export const useTeacherForm = ({ initialData, pageSize, search }: any = {}) => {
     if (errors[name as keyof TeacherFormData])
       setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
-
+  // Validate the entire form
+  const validateForm = async (): Promise<boolean> => {
+    try {
+      await teacherSchema.validate(formData, { abortEarly: false });
+      setErrors({});
+      return true;
+    } catch (err: any) {
+      const validationErrors: FormErrors<TeacherFormData> = {};
+      err.inner?.forEach((error: any) => {
+        if (error.path) {
+          validationErrors[error.path as keyof FormErrors<TeacherFormData>] =
+            error.message;
+        }
+      });
+      setErrors(validationErrors);
+      return false;
+    }
+  };
   // Added for field-level validation on blur
   const handleBlur = async (e: React.FocusEvent<HTMLInputElement>) => {
     const { name } = e.target;
@@ -57,6 +81,8 @@ export const useTeacherForm = ({ initialData, pageSize, search }: any = {}) => {
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
+    const isValid = await validateForm();
+    if (!isValid) return; // Stop if there are errors
     setIsSubmitting(true);
     try {
       await teacherSchema.validate(formData, { abortEarly: false });
@@ -69,17 +95,8 @@ export const useTeacherForm = ({ initialData, pageSize, search }: any = {}) => {
 
       setShowSuccess(true);
       refreshList();
-      setTimeout(() => navigate('/teachers'), 1500);
     } catch (err: any) {
-      if (err.inner) {
-        // Yup Validation Errors
-        const validationErrors: any = {};
-        err.inner.forEach((error: any) => {
-          validationErrors[error.path] = error.message;
-        });
-        setErrors(validationErrors);
-      }
-      console.error('Submit failed', err);
+      console.error('API Submit failed', err);
     } finally {
       setIsSubmitting(false);
     }

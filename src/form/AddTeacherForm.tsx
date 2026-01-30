@@ -139,7 +139,7 @@ const AddTeacherForm: React.FC = () => {
 
             <Button
               variant="outline"
-              onClick={() => navigate('/')}
+              onClick={() => navigate('/teachers')}
               disabled={isSubmitting}
               icon={X}
             >

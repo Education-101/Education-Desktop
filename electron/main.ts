@@ -7,6 +7,7 @@ import { setupIpcTeacherSubjectsHandlers } from "./ipc/ipc-teacherSubject";
 import { setupIpcLevelSubjectsHandlers } from "./ipc/ipc-levelSubject";
 import { setupIpcTeacherAvailabilityHandlers } from "./ipc/ipc-teacherAvailability";
 import { setupTeacherClassHandlers } from "./ipc/ipc-teacherClass";
+import { setUpSubject } from "./ipc/ipc-subject";
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -48,6 +49,7 @@ function createWindow() {
   Menu.setApplicationMenu(menu);
   //apis
   setUpTeacher();
+  setUpSubject();
   setupIpcTeacherSubjectsHandlers();
   setupIpcLevelSubjectsHandlers();
   setupIpcTeacherAvailabilityHandlers();
