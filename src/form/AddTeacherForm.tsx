@@ -42,11 +42,11 @@ const AddTeacherForm: React.FC = () => {
     <div className="max-w-4xl mx-auto">
       {/* Back Button */}
       <button
-        onClick={() => navigate('/')}
+        onClick={() => navigate('/teachers')}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
       >
         <ChevronRight className="w-4 h-4 rotate-180" />
-        <span className="font-medium">Back to Dashboard</span>
+        <span className="font-medium">Back to Teachers</span>
       </button>
 
       <div className="bg-white rounded-2xl shadow-lg border border-gray-200">

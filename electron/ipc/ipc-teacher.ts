@@ -2,16 +2,40 @@ import { ipcMain } from 'electron';
 import { prisma } from '../prisma';
 
 export const setUpTeacher = () => {
+  const serializeTeacher = (teacher: any) => ({
+    ...teacher,
+    createdAt: teacher.createdAt?.toISOString(),
+    updatedAt: teacher.updatedAt?.toISOString(),
+  });
   // Get Teachers
   ipcMain.handle(
     'teacher:getAll',
-    async (event, { page = 1, pageSize = 10 } = {}) => {
+    async (event, { page = 1, pageSize = 10, search = '' } = {}) => {
       try {
         const skip = (page - 1) * pageSize;
-
-        // Fetch data and total count in parallel
-        const [teachers, totalCount] = await prisma.$transaction([
+        // Build a dynamic where clause for search
+        const where: any = search
+          ? {
+              OR: [
+                { name: { contains: search, mode: 'insensitive' } },
+                { phone: { contains: search, mode: 'insensitive' } },
+                {
+                  subjects: {
+                    some: {
+                      subject: {
+                        name: { contains: search, mode: 'insensitive' },
+                      },
+                    },
+                  },
+                },
+              ],
+            }
+          : {};
+        // ✅ Correct: Use Promise.all with individual prisma calls
+        // This avoids the Transaction Timeout error
+        const [teachers, totalCount] = await Promise.all([
           prisma.teacher.findMany({
+            where,
             skip: skip,
             take: pageSize,
             include: {
@@ -24,12 +48,12 @@ export const setUpTeacher = () => {
             },
             orderBy: { name: 'asc' },
           }),
-          prisma.teacher.count(),
+          prisma.teacher.count({ where }),
         ]);
 
         return {
           success: true,
-          data: teachers,
+          data: teachers.map(serializeTeacher),
           pagination: {
             totalItems: totalCount,
             totalPages: Math.ceil(totalCount / pageSize),
@@ -38,7 +62,12 @@ export const setUpTeacher = () => {
           },
         };
       } catch (error) {
-        return { success: false, error: (error as Error).message };
+        console.error('Prisma Fetch Error:', error);
+        return {
+          success: false,
+          error:
+            error instanceof Error ? error.message : 'Unknown database error',
+        };
       }
     },
   );
@@ -93,10 +122,10 @@ export const setUpTeacher = () => {
       }
     },
   );
-   // DELETE Teacher
+  // DELETE Teacher
   ipcMain.handle('teacher:delete', async (event, id: number) => {
     try {
-      // If you have an explicit join table (TeacherSubject), 
+      // If you have an explicit join table (TeacherSubject),
       // Prisma usually deletes relations automatically if set to cascade,
       // otherwise, you might need to delete them first:
       // await prisma.teacherSubject.deleteMany({ where: { teacherId: id } });
@@ -110,4 +139,3 @@ export const setUpTeacher = () => {
     }
   });
 };
-

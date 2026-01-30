@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   Users,
@@ -6,7 +6,6 @@ import {
   Dot,
   AlertCircle,
   RefreshCw,
-  Search,
   Mail,
   Phone,
   Edit,
@@ -18,17 +17,21 @@ import StatsCards from '../components/sub-component/StatsCards';
 import { Teacher } from '../types/teacherType';
 import { useTeacherForm } from '../hooks/useTeacher';
 import Pagination from '../components/Pagination';
+import LoadingScreen from '../components/LoadingScreen';
+import ErrorAleart from '../components/ErrorAleart';
+import FilterInput from '../components/sub-component/FilterInput';
 
 const TeachersPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
   const { loading, teachers, pagination, refreshList, apiError, handleDelete } =
-    useTeacherForm({ pageSize: 2 });
-
+    useTeacherForm({ pageSize: 1, search: searchQuery });
+  useEffect(() => {
+    refreshList(1); // Fetch the first page on mount
+  }, [refreshList]);
   // Check if we're on the main teachers list page or a sub-route
   const isListView = location.pathname === '/teachers';
-
   // If we're on a sub-route (add/edit), show the child component
   if (!isListView) {
     return <Outlet />;
@@ -36,10 +39,10 @@ const TeachersPage: React.FC = () => {
 
   // Filter teachers based on search query
   const filteredTeachers = teachers.filter(
-    (teacher) =>
+    (teacher: Teacher) =>
       teacher.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       teacher.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      teacher.subjects.some((subject: any) =>
+      teacher?.subjects?.some((subject: any) =>
         subject.subject.name.toLowerCase().includes(searchQuery.toLowerCase()),
       ),
   );
@@ -47,8 +50,6 @@ const TeachersPage: React.FC = () => {
   const handleEdit = (teacher: Teacher) => {
     navigate(`/teachers/edit/${teacher.id}`, { state: teacher });
   };
-
-  
 
   const getInitials = (name: string): string => {
     return name
@@ -62,28 +63,17 @@ const TeachersPage: React.FC = () => {
   // Loading State
   if (loading && teachers.length === 0) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50 flex items-center justify-center p-6">
-        <div className="text-center space-y-4">
-          <div className="relative inline-flex">
-            <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-            <Users className="w-8 h-8 text-blue-600 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
-          </div>
-          <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-slate-900">
-              Loading teachers...
-            </h3>
-            <p className="text-sm text-slate-600">
-              Please wait while we fetch the data
-            </p>
-          </div>
-        </div>
-      </div>
+      <LoadingScreen
+        Icon={Users}
+        title="Loading teachers..."
+        message="Please wait while we fetch the data"
+      />
     );
   }
 
-  const activeTeachers = teachers.filter((t) => t.status === 'Active').length;
+  const activeTeachers = teachers.filter((t:Teacher) => t.status === 'Active').length;
   const inactiveTeachers = teachers.filter(
-    (t) => t.status === 'Inactive',
+    (t: Teacher) => t.status === 'Inactive',
   ).length;
 
   return (
@@ -99,24 +89,13 @@ const TeachersPage: React.FC = () => {
 
       {/* Error Alert */}
       {apiError && (
-        <div className="bg-red-50 border-l-4 border-red-500 rounded-lg p-4 shadow-sm animate-in slide-in-from-top-2">
-          <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-            <div className="flex-1">
-              <h3 className="text-sm font-semibold text-red-900">
-                Error Loading Teachers
-              </h3>
-              <p className="text-sm text-red-700 mt-1">{apiError}</p>
-            </div>
-            <button
-              onClick={refreshList}
-              className="p-1.5 hover:bg-red-100 rounded-lg transition-colors"
-              aria-label="Retry loading teachers"
-            >
-              <RefreshCw className="w-4 h-4 text-red-600" />
-            </button>
-          </div>
-        </div>
+        <ErrorAleart
+          Icon={AlertCircle}
+          RefreshIcon={RefreshCw}
+          onClick={refreshList}
+          title="Error Loading Teachers"
+          message={apiError}
+        />
       )}
 
       {/* Stats Cards */}
@@ -137,32 +116,13 @@ const TeachersPage: React.FC = () => {
       </div>
 
       {/* Search and Filter Bar */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-        <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
-          <div className="relative flex-1 w-full sm:max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search by name, email, or subject..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={refreshList}
-              disabled={loading}
-              className="p-2.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              aria-label="Refresh teacher list"
-            >
-              <RefreshCw
-                className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`}
-              />
-            </button>
-          </div>
-        </div>
-      </div>
+      <FilterInput
+        loading={loading}
+        onChange={setSearchQuery}
+        placeholder="Search by name, email, or subject..."
+        refresh={refreshList}
+        searchQuery={searchQuery}
+      />
 
       {/* Teachers List */}
       {filteredTeachers.length > 0 ? (
@@ -190,7 +150,7 @@ const TeachersPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filteredTeachers.map((teacher, index) => (
+                {filteredTeachers.map((teacher: Teacher, index: number) => (
                   <tr
                     key={teacher.id}
                     className="hover:bg-slate-50 transition-colors group"
@@ -236,7 +196,7 @@ const TeachersPage: React.FC = () => {
                     {/* Subjects */}
                     <td className="px-6 py-4">
                       <div className="flex flex-wrap gap-1.5">
-                        {teacher.subjects.map((subject: any, idx: number) => (
+                        {teacher?.subjects?.map((subject: any, idx: number) => (
                           <span
                             key={idx}
                             className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700 border border-blue-200"
@@ -256,13 +216,6 @@ const TeachersPage: React.FC = () => {
                             : 'bg-slate-100 text-slate-700 border border-slate-200'
                         }`}
                       >
-                        <Dot
-                          className={`w-4 h-4 ${
-                            teacher.status === 'Active'
-                              ? 'fill-green-500 text-green-500'
-                              : 'fill-slate-400 text-slate-400'
-                          }`}
-                        />
                         {teacher.status}
                       </span>
                     </td>
@@ -294,7 +247,7 @@ const TeachersPage: React.FC = () => {
 
           {/* Mobile Card View */}
           <div className="lg:hidden divide-y divide-slate-100">
-            {filteredTeachers.map((teacher, index) => (
+            {filteredTeachers.map((teacher: Teacher, index:number) => (
               <div
                 key={teacher.id}
                 className="p-4 hover:bg-slate-50 transition-colors"
@@ -350,7 +303,7 @@ const TeachersPage: React.FC = () => {
                 {/* Subjects */}
                 <div className="mb-3">
                   <div className="flex flex-wrap gap-1.5">
-                    {teacher.subjects.map((subject: any, idx: number) => (
+                    {teacher?.subjects?.map((subject: any, idx: number) => (
                       <span
                         key={idx}
                         className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700"

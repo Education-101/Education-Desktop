@@ -18,44 +18,49 @@ const Pagination: React.FC<PaginationProps> = ({
   // Generate page numbers to display
   const getPageNumbers = () => {
     const pages: (number | string)[] = [];
-    const maxVisible = 7; // Maximum page numbers to show
+    const maxPagesToShow = 7;
+    const delta = 2; // number of pages around currentPage to show
 
-    if (totalPages <= maxVisible) {
-      // Show all pages if total is less than max
+    // If total is small, show all
+    if (totalPages <= maxPagesToShow) {
       for (let i = 1; i <= totalPages; i++) {
         pages.push(i);
       }
-    } else {
-      // Always show first page
-      pages.push(1);
-
-      if (currentPage > 3) {
-        pages.push('...');
-      }
-
-      // Show pages around current page
-      const start = Math.max(2, currentPage - 1);
-      const end = Math.min(totalPages - 1, currentPage + 1);
-
-      for (let i = start; i <= end; i++) {
-        pages.push(i);
-      }
-
-      if (currentPage < totalPages - 2) {
-        pages.push('...');
-      }
-
-      // Always show last page
-      pages.push(totalPages);
+      return pages;
     }
+
+    // Always show first page
+    pages.push(1);
+
+    const left = Math.max(2, currentPage - delta);
+    const right = Math.min(totalPages - 1, currentPage + delta);
+
+    // Insert left ellipsis if needed
+    if (left > 2) {
+      pages.push('...');
+    }
+
+    // Add pages in the middle range
+    for (let i = left; i <= right; i++) {
+      pages.push(i);
+    }
+
+    // Insert right ellipsis if needed
+    if (right < totalPages - 1) {
+      pages.push('...');
+    }
+
+    // Always show last page
+    pages.push(totalPages);
 
     return pages;
   };
 
+
   const pageNumbers = getPageNumbers();
 
   if (totalPages <= 1) return null;
-
+  
   return (
     <div className="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
       {/* Info Text */}

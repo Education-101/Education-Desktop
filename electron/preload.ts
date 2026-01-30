@@ -27,7 +27,7 @@ contextBridge.exposeInMainWorld('ipcRenderer', {
 
 const api = {
   // Teacher
-  getAllTeachers: (data: { page: number; pageSize: number }) =>
+  getAllTeachers: (data: { page: number; pageSize: number; search :string}) =>
     ipcRenderer.invoke('teacher:getAll', data),
   createTeacher: (data: {
     name: string;
