@@ -11,14 +11,12 @@ export interface TeacherSubject {
   id: number;
   teacherId: number;
   subjectId: number;
-  maxHoursPerWeek: number;
   subject: Subject;
 }
 
 export interface TeacherSubjectData {
   teacherId: number;
   subjectId: number;
-  maxHoursPerWeek?: number;
 }
 
 export const useTeacherSubject = (teacherId?: number) => {
@@ -41,15 +39,6 @@ export const useTeacherSubject = (teacherId?: number) => {
           return {
             success: false,
             error: "Teacher ID and Subject ID are required",
-          };
-        }
-
-        // Validate max hours if provided
-        if (data.maxHoursPerWeek && data.maxHoursPerWeek < 0) {
-          setError("Max hours per week must be positive");
-          return {
-            success: false,
-            error: "Max hours per week must be positive",
           };
         }
 
@@ -191,26 +180,6 @@ export const useTeacherSubject = (teacherId?: number) => {
   );
 
   /**
-   * Get max hours for a specific subject
-   */
-  const getMaxHoursForSubject = useCallback(
-    (subjectId: number): number => {
-      const assignment = teacherSubjects.find(
-        (ts) => ts.subjectId === subjectId,
-      );
-      return assignment?.maxHoursPerWeek || 0;
-    },
-    [teacherSubjects],
-  );
-
-  /**
-   * Get total max hours across all subjects
-   */
-  const getTotalMaxHours = useCallback((): number => {
-    return teacherSubjects.reduce((total, ts) => total + ts.maxHoursPerWeek, 0);
-  }, [teacherSubjects]);
-
-  /**
    * Get count of assigned subjects
    */
   const getAssignedSubjectsCount = useCallback((): number => {
@@ -250,7 +219,6 @@ export const useTeacherSubject = (teacherId?: number) => {
         const result = await assignSubject({
           teacherId,
           subjectId,
-          maxHoursPerWeek: maxHours,
         });
 
         return result;
@@ -379,8 +347,6 @@ export const useTeacherSubject = (teacherId?: number) => {
     // Query methods
     isSubjectAssigned,
     getSubjectAssignment,
-    getMaxHoursForSubject,
-    getTotalMaxHours,
     getAssignedSubjectsCount,
     getAssignedSubjectIds,
     getUnassignedSubjects,
