@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import {
   UserPlus,
   Mail,
@@ -7,16 +7,17 @@ import {
   Save,
   X,
   ChevronRight,
-} from 'lucide-react';
-import PageHeader from '../components/PageHeader';
-import SuccessMessage from '../components/SuccessMessage';
-import FormInput from '../components/FormInput';
-import InfoBox from '../components/InfoBox';
-import Button from '../components/Button';
-import AssignSubjectToTeacher from '../components/AssignSubjectToTeacher';
-import { TeacherFormData } from '../types/teacherType';
-import { useTeacherForm } from '../hooks/useTeacher';
-import { useLocation, useNavigate } from 'react-router-dom';
+  BookOpen,
+} from "lucide-react";
+import PageHeader from "../components/PageHeader";
+import SuccessMessage from "../components/SuccessMessage";
+import FormInput from "../components/FormInput";
+import InfoBox from "../components/InfoBox";
+import Button from "../components/Button";
+import AssignSubjectToTeacher from "../components/AssignSubjectToTeacher";
+import { TeacherFormData } from "../types/teacherType";
+import { useTeacherForm } from "../hooks/useTeacher";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const AddTeacherForm: React.FC = () => {
   const navigate = useNavigate();
@@ -36,17 +37,21 @@ const AddTeacherForm: React.FC = () => {
     handleChange,
     handleBlur,
     handleSubmit,
+    savedTeacherId,
+    savedTeacherName,
   } = useTeacherForm({ initialData });
+
+  const isTeacherSaved = savedTeacherId !== null;
 
   return (
     <div className="max-w-4xl mx-auto">
       {/* Back Button */}
       <button
-        onClick={() => navigate('/')}
+        onClick={() => navigate("/teachers")}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
       >
         <ChevronRight className="w-4 h-4 rotate-180" />
-        <span className="font-medium">Back to Dashboard</span>
+        <span className="font-medium">Back to Teachers</span>
       </button>
 
       <div className="bg-white rounded-2xl shadow-lg border border-gray-200">
@@ -123,36 +128,56 @@ const AddTeacherForm: React.FC = () => {
               message="After adding the teacher, you can assign subjects and set their availability."
             />
           </div>
-
           {/* Action Buttons */}
-          <div className="flex gap-4 mt-8 pt-6 border-t border-gray-200">
-            <Button
-              variant="primary"
-              onClick={handleSubmit}
-              disabled={isSubmitting}
-              loading={isSubmitting}
-              fullWidth
-              icon={Save}
-            >
-              {isSubmitting ? 'Saving...' : 'Save Teacher'}
-            </Button>
+          {!isTeacherSaved ? (
+            <div className="flex gap-4 mt-8 pt-6 border-t border-gray-200">
+              <Button
+                variant="primary"
+                onClick={handleSubmit}
+                disabled={isSubmitting}
+                loading={isSubmitting}
+                fullWidth
+                icon={Save}
+              >
+                {isSubmitting ? "Saving..." : "Save Teacher"}
+              </Button>
 
-            <Button
-              variant="outline"
-              onClick={() => navigate('/')}
-              disabled={isSubmitting}
-              icon={X}
-            >
-              Cancel
-            </Button>
-          </div>
+              <Button
+                variant="outline"
+                onClick={() => navigate("/")}
+                disabled={isSubmitting}
+                icon={X}
+              >
+                Cancel
+              </Button>
+            </div>
+          ) : (
+            <div className="flex gap-4 mt-8 pt-6 border-t border-gray-200">
+              <Button
+                variant="primary"
+                onClick={() => setShowAssignModal(true)}
+                fullWidth
+                icon={BookOpen}
+              >
+                Manage Subjects
+              </Button>
+
+              <Button
+                variant="outline"
+                onClick={() => setShowAssignModal(false)}
+                icon={ChevronRight}
+              >
+                Done
+              </Button>
+            </div>
+          )}
         </div>
       </div>
       {showAssignModal && (
         <AssignSubjectToTeacher
-          teacherId={1}
-          teacherName={'teacherName'}
-          onSuccess={() => console.log('Subjects assigned!')}
+          teacherId={savedTeacherId!}
+          teacherName={savedTeacherName}
+          onSuccess={() => setShowAssignModal(false)}
           onClose={() => setShowAssignModal(false)}
         />
       )}

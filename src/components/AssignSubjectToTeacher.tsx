@@ -23,7 +23,6 @@ interface SubjectCard {
   id: number;
   name: string;
   code?: string;
-  hoursPerWeek: number;
   assigned: boolean;
   selectedHours?: number;
 }
@@ -44,23 +43,12 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
     },
   ];
   const subjectsLoading = false;
-  const {
-    teacherSubjects,
-    loading,
-    error,
-    assignSubject,
-    unassignSubject,
-    isSubjectAssigned,
-    getMaxHoursForSubject,
-    getTotalMaxHours,
-  } = useTeacherSubject(teacherId);
+  const { loading, error, assignSubject, unassignSubject, isSubjectAssigned } =
+    useTeacherSubject(teacherId);
 
   const [subjectCards, setSubjectCards] = useState<SubjectCard[]>([]);
   const [editingSubjectId, setEditingSubjectId] = useState<number | null>(null);
-  const [editingHours, setEditingHours] = useState<number>(20);
-  const [selectedHours, setSelectedHours] = useState<{ [key: number]: number }>(
-    {},
-  );
+
   const [showSuccess, setShowSuccess] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [filterTab, setFilterTab] = useState<"all" | "assigned" | "available">(
@@ -74,28 +62,17 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
         id: subject.id,
         name: subject.name,
         code: subject.code,
-        hoursPerWeek: subject.hoursPerWeek,
-        assigned: isSubjectAssigned(subject.id),
-        selectedHours: getMaxHoursForSubject(subject.id) || 20,
+        assigned: false,
       }));
       setSubjectCards(cards);
-
-      // Initialize selected hours
-      const hoursMap: { [key: number]: number } = {};
-      cards.forEach((card) => {
-        hoursMap[card.id] = card.selectedHours || 20;
-      });
-      setSelectedHours(hoursMap);
     }
-  }, [subjects, isSubjectAssigned, getMaxHoursForSubject]);
+  }, []);
 
   const handleAssignSubject = async (subjectId: number) => {
-    const maxHours = selectedHours[subjectId] || 20;
-
+    console.log(teacherId, subjectId);
     const result = await assignSubject({
       teacherId,
       subjectId,
-      maxHoursPerWeek: maxHours,
     });
 
     if (result.success) {
@@ -105,7 +82,7 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
         ),
       );
 
-      setSuccessMessage(`Subject assigned successfully (${maxHours}h/week)`);
+      setSuccessMessage(`Subject assigned successfully )`);
       setShowSuccess(true);
       setTimeout(() => setShowSuccess(false), 3000);
     }
@@ -122,34 +99,6 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
       );
 
       setSuccessMessage("Subject unassigned");
-      setShowSuccess(true);
-      setTimeout(() => setShowSuccess(false), 3000);
-    }
-  };
-
-  const handleUpdateHours = async (subjectId: number) => {
-    const result = await assignSubject({
-      teacherId,
-      subjectId,
-      maxHoursPerWeek: editingHours,
-    });
-
-    if (result.success) {
-      setSelectedHours((prev) => ({
-        ...prev,
-        [subjectId]: editingHours,
-      }));
-
-      setSubjectCards((prev) =>
-        prev.map((card) =>
-          card.id === subjectId
-            ? { ...card, selectedHours: editingHours }
-            : card,
-        ),
-      );
-
-      setEditingSubjectId(null);
-      setSuccessMessage("Max hours updated");
       setShowSuccess(true);
       setTimeout(() => setShowSuccess(false), 3000);
     }
@@ -290,56 +239,6 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
                         </div>
                       )}
                     </div>
-
-                    {/* Hours Display/Edit */}
-                    {card.assigned && editingSubjectId !== card.id ? (
-                      <div className="flex items-center gap-2 mb-3">
-                        <Clock className="w-4 h-4 text-gray-500" />
-                        <span className="text-sm font-medium text-gray-700">
-                          {selectedHours[card.id] || card.selectedHours || 20}
-                          h/week
-                        </span>
-                      </div>
-                    ) : card.assigned && editingSubjectId === card.id ? (
-                      <div className="flex items-center gap-2 mb-3">
-                        <input
-                          type="number"
-                          min="1"
-                          max="40"
-                          value={editingHours}
-                          onChange={(e) =>
-                            setEditingHours(parseInt(e.target.value))
-                          }
-                          className="w-16 px-2 py-1 border border-gray-300 rounded text-sm"
-                        />
-                        <span className="text-sm text-gray-600">h/week</span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2 mb-3">
-                        <Clock className="w-4 h-4 text-gray-500" />
-                        <select
-                          value={selectedHours[card.id] || 20}
-                          onChange={(e) =>
-                            setSelectedHours((prev) => ({
-                              ...prev,
-                              [card.id]: parseInt(e.target.value),
-                            }))
-                          }
-                          className="text-sm font-medium text-gray-700 border border-gray-300 rounded px-2 py-1"
-                        >
-                          {[1, 2, 3, 4, 5, 10, 15, 20, 25, 30].map((h) => (
-                            <option key={h} value={h}>
-                              {h}h/week
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
-
-                    {/* Subject Hours Info */}
-                    <p className="text-xs text-gray-500">
-                      Course: {card.hoursPerWeek}h/week
-                    </p>
                   </div>
 
                   {/* Action Buttons */}
@@ -348,23 +247,6 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
                       <>
                         {editingSubjectId === card.id ? (
                           <>
-                            <button
-                              onClick={() => handleUpdateHours(card.id)}
-                              disabled={loading}
-                              className="flex-1 bg-indigo-600 text-white px-3 py-2 rounded font-medium text-sm hover:bg-indigo-700 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
-                            >
-                              {loading ? (
-                                <>
-                                  <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                                  Saving...
-                                </>
-                              ) : (
-                                <>
-                                  <CheckCircle2 className="w-4 h-4" />
-                                  Save
-                                </>
-                              )}
-                            </button>
                             <button
                               onClick={() => setEditingSubjectId(null)}
                               className="px-3 py-2 text-gray-700 hover:bg-gray-100 rounded font-medium text-sm transition-colors"
@@ -377,7 +259,6 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
                             <button
                               onClick={() => {
                                 setEditingSubjectId(card.id);
-                                setEditingHours(selectedHours[card.id] || 20);
                               }}
                               className="flex-1 bg-indigo-100 text-indigo-700 px-3 py-2 rounded font-medium text-sm hover:bg-indigo-200 transition-colors flex items-center justify-center gap-2"
                             >
@@ -428,25 +309,6 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
                 </p>
                 <p className="text-2xl font-bold text-indigo-900 mt-1">
                   {assignedCount}
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-indigo-600 font-medium">
-                  Total Max Hours
-                </p>
-                <p className="text-2xl font-bold text-indigo-900 mt-1">
-                  {getTotalMaxHours()}h
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-indigo-600 font-medium">
-                  Avg Hours/Subject
-                </p>
-                <p className="text-2xl font-bold text-indigo-900 mt-1">
-                  {assignedCount > 0
-                    ? (getTotalMaxHours() / assignedCount).toFixed(1)
-                    : 0}
-                  h
                 </p>
               </div>
             </div>

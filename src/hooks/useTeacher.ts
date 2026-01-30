@@ -1,314 +1,125 @@
-// hooks/useTeacherForm.ts
-import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { GetTeachersResult, TeacherFormData } from '../types/teacherType';
-import { FormErrors } from '../types/types';
-import { teacherSchema } from '../utils/validationSchema';
+import { useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import { TeacherFormData } from "../types/teacherType";
+import { FormErrors } from "../types/types";
+import { teacherSchema } from "../utils/validationSchema";
+import { useAppDispatch, useAppSelector } from "../redux/hooks";
+import {
+  createTeacher,
+  deleteTeacher,
+  fetchTeachers,
+  updateTeacher,
+} from "../api/teacher";
 
-interface UseTeacherFormProps {
-  initialData?: TeacherFormData & { id: number };
-  pageSize?: number;
-}
-
-interface UseTeacherFormReturn {
-  // Form state
-  formData: TeacherFormData;
-  errors: FormErrors<TeacherFormData>;
-  isSubmitting: boolean;
-  showSuccess: boolean;
-  isDirty: boolean;
-
-  // Modal state
-  showAssignModal: boolean;
-  setShowAssignModal: (show: boolean) => void;
-
-  // Form handlers
-  handleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  handleBlur: (e: React.FocusEvent<HTMLInputElement>) => void;
-  handleSubmit: (e?: React.FormEvent) => Promise<void>;
-  handleDelete: (id: number) => Promise<void>;
-  resetForm: () => void;
-
-  // List state
-  teachers: any[];
-  loading: boolean;
-  apiError: string | null;
-
-  // Pagination
-  pagination: {
-    currentPage: number;
-    totalPages: number;
-    totalItems: number;
-    setCurrentPage: (page: number) => void;
-    hasNext: boolean;
-    hasPrev: boolean;
-  };
-
-  // Actions
-  refreshList: () => Promise<void>;
-  clearError: () => void;
-}
-
-const INITIAL_FORM_DATA: TeacherFormData = {
-  name: '',
-  email: '',
-  phone: '',
-  status: 'Active',
-};
-
-export const useTeacherForm = ({
-  initialData,
-  pageSize = 10,
-}: UseTeacherFormProps = {}): UseTeacherFormReturn => {
+export const useTeacherForm = ({ initialData, pageSize, search }: any = {}) => {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
 
-  // Form state
+  // Fix: Ensure selector matches your slice name (usually 'teacher' not 'teachers')
+  const {
+    teachers,
+    loading,
+    pagination: reduxPagination,
+    error: apiError,
+  } = useAppSelector((state) => state.teachers);
+  console.log(apiError, "<==============>");
   const [formData, setFormData] = useState<TeacherFormData>(
-    initialData || INITIAL_FORM_DATA,
+    initialData || { name: "", email: "", phone: "", status: "Active" },
   );
   const [errors, setErrors] = useState<FormErrors<TeacherFormData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [showAssignModal, setShowAssignModal] = useState(false);
-  const [isDirty, setIsDirty] = useState(false);
-
-  // List state
-  const [teachers, setTeachers] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalItems, setTotalItems] = useState(0);
-  const [apiError, setApiError] = useState<string | null>(null);
-
-  // Memoized pagination info
-  const pagination = useMemo(
-    () => ({
-      currentPage,
-      totalPages,
-      totalItems, // <-- Property is here
-      setCurrentPage,
-      hasNext: currentPage < totalPages,
-      hasPrev: currentPage > 1,
-    }),
-    [currentPage, totalPages, totalItems, setCurrentPage], // <-- Added dependency
+  const [showAssignModal, setShowAssignModal] = useState(false); // Added missing state
+  const [savedTeacherId, setSavedTeacherId] = useState<number | null>(null);
+  const [savedTeacherName, setSavedTeacherName] = useState<string>(
+    initialData?.name || "",
   );
 
-  // Fetch teachers with error handling and loading states
-  const fetchTeachers = useCallback(async () => {
-    if (!window.api?.getAllTeachers) {
-      setApiError('API not available');
-      setLoading(false);
-      return;
-    }
+  const refreshList = useCallback(
+    (page = reduxPagination.currentPage) => {
+      dispatch(fetchTeachers({ page, pageSize, search }));
+    },
+    [dispatch, pageSize, search],
+  );
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name as keyof TeacherFormData])
+      setErrors((prev) => ({ ...prev, [name]: undefined }));
+  };
 
-    setLoading(true);
-    setApiError(null);
-
+  // Added for field-level validation on blur
+  const handleBlur = async (e: React.FocusEvent<HTMLInputElement>) => {
+    const { name } = e.target;
     try {
-      const result: GetTeachersResult = await window.api.getAllTeachers({
-        page: currentPage,
-        pageSize,
-      });
-      console.log(result, 'hook');
-      if (result.success) {
-        setTeachers(result.data || []);
-        setTotalPages(result.pagination?.totalPages || 1);
-        setTotalItems(result.pagination?.totalItems);
-      } else {
-        setApiError(result.error || 'Failed to fetch teachers');
-        setTeachers([]);
-      }
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : 'Unknown error occurred';
-      setApiError(errorMessage);
-      setTeachers([]);
-    } finally {
-      setLoading(false);
+      await teacherSchema.validateAt(name, formData);
+      setErrors((prev) => ({ ...prev, [name]: undefined }));
+    } catch (err: any) {
+      setErrors((prev) => ({ ...prev, [name]: err.message }));
     }
-  }, [currentPage, pageSize]);
+  };
 
-  // Auto-fetch on mount and page change
-  useEffect(() => {
-    fetchTeachers();
-  }, [fetchTeachers]);
-
-  // Input change handler with dirty state tracking
-  const handleChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const { name, value } = e.target;
-      setFormData((prev) => ({ ...prev, [name]: value }));
-      setIsDirty(true);
-
-      // Clear error for this field on change
-      if (errors[name as keyof TeacherFormData]) {
-        setErrors((prev) => ({ ...prev, [name]: undefined }));
-      }
-    },
-    [errors],
-  );
-
-  // Field-level validation on blur
-  const handleBlur = useCallback(
-    async (e: React.FocusEvent<HTMLInputElement>) => {
-      const { name } = e.target;
-
-      try {
-        await teacherSchema.validateAt(name, formData);
-        setErrors((prev) => ({ ...prev, [name]: undefined }));
-      } catch (err: any) {
-        setErrors((prev) => ({ ...prev, [name]: err.message }));
-      }
-    },
-    [formData],
-  );
-
-  // Form-level validation
-  const validateForm = useCallback(async (): Promise<boolean> => {
+  const handleSubmit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    setIsSubmitting(true);
     try {
       await teacherSchema.validate(formData, { abortEarly: false });
-      setErrors({});
-      return true;
+
+      const action = initialData?.id
+        ? updateTeacher({ id: initialData.id, ...formData })
+        : createTeacher(formData);
+
+      const result = await dispatch(action).unwrap();
+      console.log(result);
+      if (result?.id) {
+        setSavedTeacherId(result?.id);
+        setSavedTeacherName(result.name);
+      }
+      setShowSuccess(true);
+      refreshList();
+      // setTimeout(() => navigate("/teachers"), 1500);
     } catch (err: any) {
-      const validationErrors: FormErrors<TeacherFormData> = {};
-
-      err.inner?.forEach((error: any) => {
-        if (error.path) {
-          validationErrors[error.path as keyof TeacherFormData] = error.message;
-        }
-      });
-
-      setErrors(validationErrors);
-      return false;
+      if (err.inner) {
+        // Yup Validation Errors
+        const validationErrors: any = {};
+        err.inner.forEach((error: any) => {
+          validationErrors[error.path] = error.message;
+        });
+        setErrors(validationErrors);
+      }
+      console.error("Submit failed", err);
+    } finally {
+      setIsSubmitting(false);
     }
-  }, [formData]);
+  };
 
-  // Submit handler
-  const handleSubmit = useCallback(
-    async (e?: React.FormEvent) => {
-      e?.preventDefault();
-
-      const isValid = await validateForm();
-      if (!isValid) return;
-
-      setIsSubmitting(true);
-      setApiError(null);
-
-      try {
-        let result;
-        if (initialData?.id) {
-          // Update existing teacher
-          result = await window.api.updateTeacher({
-            id: initialData.id,
-            ...formData,
-          });
-        } else {
-          // Create new teacher
-          result = await window.api.createTeacher(formData);
-        }
-        if (result.success) {
-          setShowSuccess(true);
-          setIsDirty(false);
-          // Refresh list
-          await fetchTeachers();
-          // Reset form if creating new teacher
-          if (!initialData) {
-            setFormData(INITIAL_FORM_DATA);
-          }
-          // Navigate after delay
-          setTimeout(() => {
-            setShowSuccess(false);
-            navigate('/teachers');
-          }, 1500);
-        } else {
-          setApiError(result.error || 'Failed to save teacher');
-        }
-      } catch (error: any) {
-        setApiError(error.message || 'An unexpected error occurred');
-      } finally {
-        setIsSubmitting(false);
-      }
-    },
-    [formData, initialData, validateForm, fetchTeachers, navigate],
-  );
-  //handle delete
-  const handleDelete = useCallback(
-    async (id: number) => {
-      // Optional: Add a confirmation dialog
-      if (!window.confirm('Are you sure you want to delete this teacher?')) {
-        return;
-      }
-
-      setLoading(true);
-      setApiError(null);
-
-      try {
-        const result = await window.api.deleteTeacher(id);
-
-        if (result.success) {
-          // If the deleted teacher was the last one on the current page (and not page 1),
-          // go back one page.
-          if (teachers.length === 1 && currentPage > 1) {
-            setCurrentPage((prev) => prev - 1);
-          } else {
-            // Otherwise, just refresh the current page
-            await fetchTeachers();
-          }
-        } else {
-          setApiError(result.error || 'Failed to delete teacher');
-        }
-      } catch (error: any) {
-        setApiError(
-          error.message || 'An unexpected error occurred during deletion',
-        );
-      } finally {
-        setLoading(false);
-      }
-    },
-    [teachers.length, currentPage, fetchTeachers],
-  );
-  // Reset form
-  const resetForm = useCallback(() => {
-    setFormData(initialData || INITIAL_FORM_DATA);
-    setErrors({});
-    setIsDirty(false);
-    setApiError(null);
-  }, [initialData]);
-
-  // Clear error
-  const clearError = useCallback(() => {
-    setApiError(null);
-  }, []);
+  const handleDelete = async (id: number) => {
+    if (!window.confirm("Delete this teacher?")) return;
+    await dispatch(deleteTeacher(id)).unwrap();
+  };
 
   return {
-    // Form state
     formData,
     errors,
     isSubmitting,
     showSuccess,
-    isDirty,
-
-    // Modal state
-    showAssignModal,
-    setShowAssignModal,
-
-    // Form handlers
-    handleChange,
-    handleBlur,
-    handleSubmit,
-    resetForm,
-    handleDelete,
-
-    // List state
+    showAssignModal, // Now returned
+    setShowAssignModal, // Now returned
     teachers,
+    savedTeacherId,
+    savedTeacherName,
     loading,
     apiError,
-
-    // Pagination
-    pagination,
-
-    // Actions
-    refreshList: fetchTeachers,
-    clearError,
+    pagination: {
+      ...reduxPagination,
+      hasNext: reduxPagination.currentPage < reduxPagination.totalPages,
+      hasPrev: reduxPagination.currentPage > 1,
+      setCurrentPage: (page: number) => refreshList(page),
+    },
+    handleChange,
+    handleBlur, // Now returned
+    handleSubmit,
+    handleDelete,
+    refreshList,
   };
 };

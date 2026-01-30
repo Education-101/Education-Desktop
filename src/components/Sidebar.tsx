@@ -60,7 +60,7 @@ const Sidebar: React.FC = () => {
               onClick={() => navigate(item.path)}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                 isActive
-                  ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg"
+                  ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg border border-gold"
                   : "text-gray-300 hover:bg-gray-700/50 hover:text-white"
               }`}
             >

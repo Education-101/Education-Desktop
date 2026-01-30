@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { GetTeachersResult, Teacher } from '../types/teacherType';
+import { Search } from 'lucide-react';
 
 const Test: React.FC = () => {
   const [teachers, setTeachers] = useState<any>([]);
@@ -9,7 +10,9 @@ const Test: React.FC = () => {
   // Pagination States
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const pageSize = 2;
+    const [searchQuery, setSearchQuery] = useState('');
+  
+  const pageSize = 5;
 
   useEffect(() => {
     const fetchTeachers = async () => {
@@ -18,6 +21,7 @@ const Test: React.FC = () => {
         const result: GetTeachersResult = await window.api.getAllTeachers({
           page: currentPage,
           pageSize: pageSize,
+          search: searchQuery,
         });
 
         if (result.success) {
@@ -38,7 +42,7 @@ const Test: React.FC = () => {
     };
 
     fetchTeachers();
-  }, [currentPage, pageSize]); // Add pageSize as a dependency if it can change
+  }, [currentPage, pageSize, searchQuery]); // Add pageSize as a dependency if it can change
 
   console.log(
     teachers,
@@ -47,12 +51,23 @@ const Test: React.FC = () => {
     loading,
     'error: ',
     error,
+    'searchQuery: ',
+    searchQuery,
   );
 
   return (
     <div className="flex h-screen bg-gray-50 overflow-hidden">
       {/* Sidebar */}
-
+      <div className="relative flex-1 w-full sm:max-w-md">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+        <input
+          type="text"
+          placeholder="Search by name, email, or subject..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+        />
+      </div>
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
