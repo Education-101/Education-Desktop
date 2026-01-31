@@ -1,12 +1,13 @@
 import type { Action, ThunkAction } from "@reduxjs/toolkit";
 import { combineSlices, configureStore } from "@reduxjs/toolkit";
 import { setupListeners } from "@reduxjs/toolkit/query";
-import {subjectReducer,teacherReducer} from "./slices"
+import {subjectReducer,teacherReducer,LevelSlice} from "./slices"
 // `combineSlices` automatically combines the reducers using
 // their `reducerPath`s, therefore we no longer need to call `combineReducers`.
 const rootReducer = combineSlices({
   teachers: teacherReducer,
   subjects: subjectReducer,
+  levels: LevelSlice,
   // ...other reducers
 });
 // Infer the `RootState` type from the root reducer

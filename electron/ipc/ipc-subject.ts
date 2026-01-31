@@ -27,7 +27,7 @@ export const setUpSubject = () => {
             take: pageSize,
             orderBy: { name: 'asc' },
           }),
-          prisma.subject.count({ where }),
+          prisma.subject.count(),
         ]);
 
         return {

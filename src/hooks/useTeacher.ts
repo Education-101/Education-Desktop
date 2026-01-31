@@ -1,5 +1,4 @@
 import { useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { TeacherFormData } from '../types/teacherType';
 import { FormErrors } from '../types/types';
 import { teacherSchema } from '../utils/validationSchema';
@@ -17,8 +16,8 @@ interface UseTeacherFormProps {
 }
 export const useTeacherForm = ({
   initialData,
-  pageSize=10,
-  search='',
+  pageSize = 10,
+  search = '',
 }: UseTeacherFormProps) => {
   const dispatch = useAppDispatch();
 
@@ -31,7 +30,13 @@ export const useTeacherForm = ({
   } = useAppSelector((state) => state.teachers);
   // console.log(apiError, '<==============>');
   const [formData, setFormData] = useState<TeacherFormData>(
-    initialData || { name: '', email: '', phone: '', status: 'Active' },
+    initialData || {
+      name: '',
+      email: '',
+      phone: '',
+      status: 'Active',
+      maxHoursPerWeek: 20,
+    },
   );
   const [errors, setErrors] = useState<FormErrors<TeacherFormData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,7 +51,16 @@ export const useTeacherForm = ({
   );
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({
+      ...prev,
+      [name]:
+        name === 'maxHoursPerWeek'
+          ? // If empty string, set as '' so Yup optional works
+            value === ''
+            ? ''
+            : Number(value) // convert to number
+          : value,
+    }));
     if (errors[name as keyof TeacherFormData])
       setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
@@ -85,8 +99,6 @@ export const useTeacherForm = ({
     if (!isValid) return; // Stop if there are errors
     setIsSubmitting(true);
     try {
-      await teacherSchema.validate(formData, { abortEarly: false });
-
       const action = initialData?.id
         ? updateTeacher({ id: initialData.id, ...formData })
         : createTeacher(formData);

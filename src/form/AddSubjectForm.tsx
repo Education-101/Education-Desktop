@@ -15,11 +15,11 @@ interface AddSubjectFormProps {
 
 const AddSubjectForm: React.FC<AddSubjectFormProps> = () => {
   const navigate = useNavigate();
-    const location = useLocation();
+  const location = useLocation();
 
-   const initialData = location.state as
-     | (SubjectFormData & { id: number })
-     | undefined;
+  const initialData = location.state as
+    | (SubjectFormData & { id: number })
+    | undefined;
   const {
     formData,
     errors,

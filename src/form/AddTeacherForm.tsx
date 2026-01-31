@@ -7,6 +7,7 @@ import {
   Save,
   X,
   ChevronRight,
+  Clock,
 } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import SuccessMessage from '../components/SuccessMessage';
@@ -114,6 +115,18 @@ const AddTeacherForm: React.FC = () => {
               placeholder="+1 (555) 000-0000"
               optional
               icon={Phone}
+            />
+            <FormInput
+              label="max Hours Per Week"
+              name="maxHoursPerWeek"
+              type="text"
+              value={formData.maxHoursPerWeek}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              error={errors.maxHoursPerWeek}
+              placeholder="20"
+              optional
+              icon={Clock}
             />
 
             {/* Info Box */}

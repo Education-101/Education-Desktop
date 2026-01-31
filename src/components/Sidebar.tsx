@@ -28,7 +28,12 @@ const Sidebar: React.FC = () => {
     { id: 'teachers', path: '/teachers', icon: Users, label: 'Teachers' },
     { id: 'subjects', path: '/subjects', icon: BookMarked, label: 'Subjects' },
     { id: 'levels', path: '/levels', icon: School, label: 'Levels' },
-    { id: 'classes', path: '/classes', icon: GraduationCap, label: 'Classes' },
+    {
+      id: 'classeroom',
+      path: '/classeroom',
+      icon: GraduationCap,
+      label: 'Classes Room',
+    },
     { id: 'timetable', path: '/timetable', icon: Calendar, label: 'Timetable' },
     { id: 'settings', path: '/settings', icon: Settings, label: 'Settings' },
     { id: 'Test', path: '/Test', icon: Settings, label: 'Test' },
@@ -60,8 +65,8 @@ const Sidebar: React.FC = () => {
               onClick={() => navigate(item.path)}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                 isActive
-                  ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg border border-gold"
-                  : "text-gray-300 hover:bg-gray-700/50 hover:text-white"
+                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg border border-[#FFD700]'
+                  : 'text-gray-300 hover:bg-gray-700/50 hover:text-white'
               }`}
             >
               <Icon className="w-5 h-5" />

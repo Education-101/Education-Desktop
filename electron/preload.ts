@@ -35,6 +35,7 @@ const api = {
     email: string;
     phone: string;
     status: string;
+    maxHoursPerWeek: number;
   }) => ipcRenderer.invoke('teacher:create', data),
 
   // Update existing teacher
@@ -44,10 +45,35 @@ const api = {
     email: string;
     phone: string;
     status: string;
+    maxHoursPerWeek: number;
   }) => ipcRenderer.invoke('teacher:update', data),
 
   // Delete teacher by ID
   deleteTeacher: (id: number) => ipcRenderer.invoke('teacher:delete', id),
+  // level
+  getAllLevels: (data: { page: number; pageSize: number; search: string }) =>
+    ipcRenderer.invoke('level:getAll', data),
+  // Create level
+  createLevel: (data: {
+    levelNumber: number;
+    branch: string;
+    minStudents: number;
+    maxStudents: number;
+    totalStudents: number;
+  }) => ipcRenderer.invoke('level:create', data),
+
+  // Update existing level
+  updateLevel: (data: {
+    id: number;
+    levelNumber: number;
+    branch: string;
+    minStudents: number;
+    maxStudents: number;
+    totalStudents: number;
+  }) => ipcRenderer.invoke('level:update', data),
+
+  // Delete level by ID
+  deleteLevel: (id: number) => ipcRenderer.invoke('level:delete', id),
 
   // Subjects
   getAllSubjects: (data: { page: number; pageSize: number; search: string }) =>

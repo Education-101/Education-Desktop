@@ -6,8 +6,19 @@ import FormInput from '../components/FormInput';
 import InfoBox from '../components/InfoBox';
 import Button from '../components/Button';
 import { useLevelForm } from '../hooks/useLevel';
+import { branchType, LevelFormData } from '../types/levelTypes';
+import { useLocation, useNavigate } from 'react-router-dom';
+import FormSelect from '../components/FormSelect';
+interface AddLevelFormProps {
+  initialData?: { id: number } & AddLevelFormProps; // Optional, for edit mode
+}
+const AddLevelForm: React.FC<AddLevelFormProps> = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
 
-const AddLevelForm: React.FC = () => {
+  const initialData = location.state as
+    | (LevelFormData & { id: number })
+    | undefined;
   const {
     formData,
     errors,
@@ -16,17 +27,17 @@ const AddLevelForm: React.FC = () => {
     handleChange,
     handleBlur,
     handleSubmit,
-  } = useLevelForm();
+  } = useLevelForm({ initialData });
 
   return (
     <div className="max-w-4xl mx-auto">
       {/* Back Button */}
       <button
-        onClick={() => window.history.back()}
+        onClick={() => navigate('/levels')}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
       >
         <ChevronRight className="w-4 h-4 rotate-180" />
-        <span className="font-medium">Back to Dashboard</span>
+        <span className="font-medium">Back to Levels</span>
       </button>
 
       <div className="bg-white rounded-2xl shadow-lg border border-gray-200">
@@ -36,17 +47,23 @@ const AddLevelForm: React.FC = () => {
           subtitle="Create a new educational level"
           gradient="from-purple-600 to-violet-600"
         />
-
-        <SuccessMessage
-          show={showSuccess}
-          message="Level added successfully!"
-        />
-
+        {/* Success Message */}
+        {initialData ? (
+          <SuccessMessage
+            show={showSuccess}
+            message="Level Updated successfully!"
+          />
+        ) : (
+          <SuccessMessage
+            show={showSuccess}
+            message="Teacher added successfully!"
+          />
+        )}
         <div className="p-8 space-y-6">
           <FormInput
             label="Level Number"
             name="levelNumber"
-            type="number"
+            type="text"
             value={formData.levelNumber}
             onChange={handleChange}
             onBlur={handleBlur}
@@ -57,15 +74,56 @@ const AddLevelForm: React.FC = () => {
             required
           />
 
-          <FormInput
+          <FormSelect
             label="Branch"
             name="branch"
-            type="text"
-            value={formData.branch}
+            value={formData.branch} // allow empty string placeholder
             onChange={handleChange}
             onBlur={handleBlur}
             error={errors.branch}
-            placeholder="e.g., Science, Arts, Commerce"
+            required
+            options={Object.values(branchType).map((b) => ({
+              value: b,
+              label: b
+                .replace(/_/g, ' ')
+                .toLowerCase()
+                .replace(/^\w/, (c) => c.toUpperCase()),
+            }))}
+          />
+
+          <FormInput
+            label="minStudents"
+            name="minStudents"
+            type="text"
+            value={formData.minStudents}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            error={errors.minStudents}
+            placeholder="e.g., 30 ....."
+            required
+          />
+
+          <FormInput
+            label="maxStudents"
+            name="maxStudents"
+            type="text"
+            value={formData.maxStudents}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            error={errors.maxStudents}
+            placeholder="e.g., 20 ....."
+            required
+          />
+
+          <FormInput
+            label="totalStudents"
+            name="totalStudents"
+            type="text"
+            value={formData.totalStudents}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            error={errors.totalStudents}
+            placeholder="e.g., 25 ....."
             optional
           />
 

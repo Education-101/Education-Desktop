@@ -24,7 +24,7 @@ const SubjectPage: React.FC = () => {
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
   const { loading, subjects, pagination, refreshList, apiError, handleDelete } =
-    useSubjectForm({ pageSize: 1, search: searchQuery });
+    useSubjectForm({ search: searchQuery });
   useEffect(() => {
     refreshList(1); // Fetch the first page on mount
   }, [refreshList]);
@@ -71,7 +71,7 @@ const SubjectPage: React.FC = () => {
       {/* Sub-Header */}
       <SubHeader
         title="Subjects Management"
-        message={`Manage your subjects - ${pagination.totalItems} total`}
+        message={`Manage your subjects`}
         onClick={() => navigate('/subjects/add')}
         buttonName="Add New Subject"
         Icon={BookMarked}

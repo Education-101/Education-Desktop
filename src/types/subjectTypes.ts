@@ -14,7 +14,7 @@ export interface SubjectFormData {
 }
 export interface GetSubjectsResult {
   success: boolean;
-  data: any[];
+  data: Subject[];
   error?: string;
   pagination: {
     totalItems: number;

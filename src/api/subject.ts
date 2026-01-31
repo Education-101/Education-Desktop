@@ -1,19 +1,13 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { GetSubjectsResult, Subject, SubjectFormData } from '../types/subjectTypes';
+import { FetchArgs } from '../types/types';
 
 
-interface FetchSubjectsArgs {
-  page: number;
-  pageSize: number;
-  search: string;
-}
+
 
 export const fetchSubjects = createAsyncThunk(
   'subjects/fetchSubjects',
-  async (
-    { page, pageSize, search }: FetchSubjectsArgs,
-    { rejectWithValue },
-  ) => {
+  async ({ page, pageSize, search }: FetchArgs, { rejectWithValue }) => {
     try {
       const result: GetSubjectsResult = await window.api.getAllSubjects({
         page,
@@ -33,7 +27,7 @@ export const fetchSubjects = createAsyncThunk(
 );
 
 export const createSubject = createAsyncThunk(
-  'subjects/createSubjects',
+  'subjects/createSubject',
   async (data: SubjectFormData, { rejectWithValue }) => {
     try {
       console.log(data);
@@ -50,7 +44,7 @@ export const createSubject = createAsyncThunk(
 );
 
 export const updateSubject = createAsyncThunk(
-  'subjects/updateSubjects',
+  'subjects/updateSubject',
   async (
     { id, ...data }: { id: number } & SubjectFormData,
     { rejectWithValue },
@@ -68,7 +62,7 @@ export const updateSubject = createAsyncThunk(
 );
 
 export const deleteSubject = createAsyncThunk(
-  'subjects/deleteSubjects',
+  'subjects/deleteSubject',
   async (id: number, { rejectWithValue }) => {
     try {
       const result = await window.api.deleteSubject(id);

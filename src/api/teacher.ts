@@ -4,19 +4,12 @@ import {
   GetTeachersResult,
   Teacher,
 } from '../types/teacherType';
+import { FetchArgs } from '../types/types';
 
-interface FetchTeachersArgs {
-  page: number;
-  pageSize: number;
-  search: string;
-}
 
 export const fetchTeachers = createAsyncThunk(
   'teachers/fetchTeachers',
-  async (
-    { page, pageSize, search }: FetchTeachersArgs,
-    { rejectWithValue },
-  ) => {
+  async ({ page, pageSize, search }: FetchArgs, { rejectWithValue }) => {
     try {
       const result: GetTeachersResult = await window.api.getAllTeachers({
         page,

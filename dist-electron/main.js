@@ -9217,13 +9217,15 @@ const PrismaClient = getPrismaClientClass();
 const connectionString = `${process.env.DATABASE_URL}`;
 const adapter = new PrismaPgAdapterFactory({ connectionString });
 const prisma = new PrismaClient({ adapter });
-const serialize = (data) => {
-  var _a4, _b2;
-  return {
-    ...data,
-    createdAt: (_a4 = data.createdAt) == null ? void 0 : _a4.toISOString(),
-    updatedAt: (_b2 = data.updatedAt) == null ? void 0 : _b2.toISOString()
-  };
+const serialize = (obj) => {
+  if (obj instanceof Date) return obj.toISOString();
+  if (Array.isArray(obj)) return obj.map(serialize);
+  if (obj && typeof obj === "object") {
+    return Object.fromEntries(
+      Object.entries(obj).map(([k2, v2]) => [k2, serialize(v2)])
+    );
+  }
+  return obj;
 };
 const setUpTeacher = () => {
   ipcMain.handle(
@@ -9261,7 +9263,7 @@ const setUpTeacher = () => {
             },
             orderBy: { name: "asc" }
           }),
-          prisma.teacher.count({ where })
+          prisma.teacher.count()
         ]);
         return {
           success: true,
@@ -9291,8 +9293,9 @@ const setUpTeacher = () => {
             name: data.name,
             email: data.email,
             phone: data.phone,
-            status: data.status || "Active"
+            status: data.status || "Active",
             // Default to Active if not provided
+            maxHoursPerWeek: data.maxHoursPerWeek
           }
         });
         return {
@@ -9318,10 +9321,18 @@ const setUpTeacher = () => {
             name: data.name,
             email: data.email,
             phone: data.phone,
-            status: data.status
+            status: data.status,
+            maxHoursPerWeek: data.maxHoursPerWeek
           }
         });
-        return { success: true, data: updatedTeacher };
+        return {
+          success: true,
+          data: {
+            ...updatedTeacher,
+            createdAt: updatedTeacher.createdAt.toISOString(),
+            updatedAt: updatedTeacher.updatedAt.toISOString()
+          }
+        };
       } catch (error) {
         return { success: false, error: error.message };
       }
@@ -10094,7 +10105,7 @@ const setUpSubject = () => {
             take: pageSize,
             orderBy: { name: "asc" }
           }),
-          prisma.subject.count({ where })
+          prisma.subject.count()
         ]);
         return {
           success: true,
@@ -10173,6 +10184,126 @@ const setUpSubject = () => {
     }
   });
 };
+const setUpLevel = () => {
+  ipcMain.handle(
+    "level:getAll",
+    async (event, { page = 1, pageSize = 10, search = "" } = {}) => {
+      try {
+        const skip = (page - 1) * pageSize;
+        const numericSearch = Number(search);
+        const where = search ? {
+          OR: [
+            // numeric exact match if valid
+            !isNaN(numericSearch) && { levelNumber: numericSearch },
+            // branch partial (case-insensitive)
+            {
+              branch: {
+                contains: search,
+                mode: "insensitive"
+              }
+            }
+          ].filter(Boolean)
+          // remove false entries
+        } : {};
+        const [levels, totalCount] = await Promise.all([
+          prisma.level.findMany({
+            where,
+            skip,
+            take: pageSize,
+            include: {
+              levelSubjects: {
+                include: {
+                  subject: true
+                }
+              }
+            },
+            orderBy: { totalStudents: "asc" }
+          }),
+          prisma.level.count()
+        ]);
+        return {
+          success: true,
+          data: levels.map(serialize),
+          pagination: {
+            totalItems: totalCount,
+            totalPages: Math.ceil(totalCount / pageSize),
+            currentPage: page,
+            pageSize
+          }
+        };
+      } catch (error) {
+        console.error("Prisma Fetch Error:", error);
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : "Unknown database error"
+        };
+      }
+    }
+  );
+  ipcMain.handle(
+    "level:create",
+    async (event, data) => {
+      try {
+        const newLevel = await prisma.level.create({
+          data: {
+            levelNumber: data.levelNumber,
+            branch: data.branch,
+            minStudents: data.minStudents,
+            maxStudents: data.maxStudents,
+            totalStudents: data.totalStudents
+          }
+        });
+        return {
+          success: true,
+          data: {
+            ...newLevel,
+            createdAt: newLevel.createdAt.toISOString(),
+            updatedAt: newLevel.updatedAt.toISOString()
+          }
+        };
+      } catch (error) {
+        return { success: false, error: error.message };
+      }
+    }
+  );
+  ipcMain.handle(
+    "level:update",
+    async (event, data) => {
+      try {
+        const updatedLevel = await prisma.level.update({
+          where: { id: data.id },
+          data: {
+            levelNumber: data.levelNumber,
+            branch: data.branch,
+            minStudents: data.minStudents,
+            maxStudents: data.maxStudents,
+            totalStudents: data.totalStudents
+          }
+        });
+        return {
+          success: true,
+          data: {
+            ...updatedLevel,
+            createdAt: updatedLevel.createdAt.toISOString(),
+            updatedAt: updatedLevel.updatedAt.toISOString()
+          }
+        };
+      } catch (error) {
+        return { success: false, error: error.message };
+      }
+    }
+  );
+  ipcMain.handle("level:delete", async (event, id2) => {
+    try {
+      await prisma.level.delete({
+        where: { id: id2 }
+      });
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  });
+};
 createRequire(import.meta.url);
 const __dirname$1 = path__default.dirname(fileURLToPath(import.meta.url));
 process.env.APP_ROOT = path__default.join(__dirname$1, "..");
@@ -10199,6 +10330,7 @@ function createWindow() {
   Menu.setApplicationMenu(menu);
   setUpTeacher();
   setUpSubject();
+  setUpLevel();
   setupIpcTeacherSubjectsHandlers();
   setupIpcLevelSubjectsHandlers();
   setupIpcTeacherAvailabilityHandlers();

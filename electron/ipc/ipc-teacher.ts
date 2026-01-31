@@ -44,7 +44,7 @@ export const setUpTeacher = () => {
             },
             orderBy: { name: 'asc' },
           }),
-          prisma.teacher.count({ where }),
+          prisma.teacher.count(),
         ]);
 
         return {
@@ -72,7 +72,13 @@ export const setUpTeacher = () => {
     'teacher:create',
     async (
       event,
-      data: { name: string; email: string; phone: string; status: string },
+      data: {
+        name: string;
+        email: string;
+        phone: string;
+        status: string;
+        maxHoursPerWeek: number;
+      },
     ) => {
       try {
         const newTeacher = await prisma.teacher.create({
@@ -81,6 +87,7 @@ export const setUpTeacher = () => {
             email: data.email,
             phone: data.phone,
             status: data.status || 'Active', // Default to Active if not provided
+            maxHoursPerWeek: data.maxHoursPerWeek,
           },
         });
         return {
@@ -107,6 +114,7 @@ export const setUpTeacher = () => {
         email: string;
         phone: string;
         status: string;
+        maxHoursPerWeek: number;
       },
     ) => {
       try {
@@ -117,6 +125,7 @@ export const setUpTeacher = () => {
             email: data.email,
             phone: data.phone,
             status: data.status,
+            maxHoursPerWeek: data.maxHoursPerWeek,
           },
         });
         return {

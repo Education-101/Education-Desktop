@@ -26,7 +26,7 @@ const TeachersPage: React.FC = () => {
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
   const { loading, teachers, pagination, refreshList, apiError, handleDelete } =
-    useTeacherForm({ pageSize: 1, search: searchQuery });
+    useTeacherForm({ search: searchQuery });
   useEffect(() => {
     refreshList(1); // Fetch the first page on mount
   }, [refreshList]);
@@ -71,7 +71,9 @@ const TeachersPage: React.FC = () => {
     );
   }
 
-  const activeTeachers = teachers.filter((t:Teacher) => t.status === 'Active').length;
+  const activeTeachers = teachers.filter(
+    (t: Teacher) => t.status === 'Active',
+  ).length;
   const inactiveTeachers = teachers.filter(
     (t: Teacher) => t.status === 'Inactive',
   ).length;
@@ -81,7 +83,7 @@ const TeachersPage: React.FC = () => {
       {/* Sub-Header */}
       <SubHeader
         title="Teachers Management"
-        message={`Manage your teaching staff - ${pagination.totalItems} total`}
+        message={`Manage your teaching staff`}
         onClick={() => navigate('/teachers/add')}
         buttonName="Add New Teacher"
         Icon={Users}
@@ -247,7 +249,7 @@ const TeachersPage: React.FC = () => {
 
           {/* Mobile Card View */}
           <div className="lg:hidden divide-y divide-slate-100">
-            {filteredTeachers.map((teacher: Teacher, index:number) => (
+            {filteredTeachers.map((teacher: Teacher, index: number) => (
               <div
                 key={teacher.id}
                 className="p-4 hover:bg-slate-50 transition-colors"

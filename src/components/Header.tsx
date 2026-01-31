@@ -1,15 +1,15 @@
-import React from "react";
-import { Search, Bell } from "lucide-react";
+import React from 'react';
+import { Bell } from 'lucide-react';
 const today = new Date();
 
-const dayName = today.toLocaleDateString("en-US", {
-  weekday: "long",
+const dayName = today.toLocaleDateString('en-US', {
+  weekday: 'long',
 });
 
-const fullDate = today.toLocaleDateString("en-US", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
+const fullDate = today.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
 });
 
 const Header: React.FC = () => {
@@ -18,13 +18,14 @@ const Header: React.FC = () => {
       <div className="flex items-center justify-between">
         {/* Search Section */}
         <div className="flex items-center gap-4 flex-1">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search teachers, students, classes..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
+          <div className="hidden md:flex items-center gap-3 ml-4">
+            <div className="px-3 py-1 bg-green-50 text-green-700 rounded-full text-xs font-medium flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+              System Active
+            </div>
+            <div className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-xs font-medium">
+              Semester 1
+            </div>
           </div>
         </div>
 

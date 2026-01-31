@@ -13,7 +13,7 @@ interface UseSubjectFormProps {
 
 export const useSubjectForm = ({
   initialData,
-  pageSize=1,
+  pageSize=10,
   search='',
 }: UseSubjectFormProps) => {
   const dispatch = useAppDispatch();
@@ -78,15 +78,13 @@ export const useSubjectForm = ({
 
   // Submit handler
   const handleSubmit = async (e?: React.FormEvent) => {
-    console.log('working ....', initialData?.id);
+    // console.log('working ....', initialData?.id);
     e?.preventDefault();
     const isValid = await validateForm();
-    console.log(isValid, 'isValid');
+    // console.log(isValid, 'isValid');
     if (!isValid) return; // Stop if there are errors
     setIsSubmitting(true);
     try {
-      await subjectSchema.validate(formData, { abortEarly: false });
-
       const action = initialData?.id
         ? updateSubject({ id: initialData.id, ...formData })
         : createSubject(formData);

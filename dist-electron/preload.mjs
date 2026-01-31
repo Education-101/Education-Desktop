@@ -32,6 +32,14 @@ const api = {
   updateTeacher: (data) => electron.ipcRenderer.invoke("teacher:update", data),
   // Delete teacher by ID
   deleteTeacher: (id) => electron.ipcRenderer.invoke("teacher:delete", id),
+  // level
+  getAllLevels: (data) => electron.ipcRenderer.invoke("level:getAll", data),
+  // Create level
+  createLevel: (data) => electron.ipcRenderer.invoke("level:create", data),
+  // Update existing level
+  updateLevel: (data) => electron.ipcRenderer.invoke("level:update", data),
+  // Delete level by ID
+  deleteLevel: (id) => electron.ipcRenderer.invoke("level:delete", id),
   // Subjects
   getAllSubjects: (data) => electron.ipcRenderer.invoke("subject:getAll", data),
   // Creat Subjects

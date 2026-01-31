@@ -1,4 +1,5 @@
-import { Subject } from "./subjectTypes";
+import { TeacherAvailability } from './teacherAvailabilityTypes';
+import { TeacherSubject } from './teacherSubjectType';
 
 // Teacher Types
 export interface Teacher {
@@ -7,13 +8,16 @@ export interface Teacher {
   email: string;
   phone: string;
   status: string;
-  subjects?: Subject[];
-  availability?: any[];
+  maxHoursPerWeek: number;
+  createdAt: string;
+  updatedAt: string;
+  subjects?: TeacherSubject[];
+  availability?: TeacherAvailability[];
 }
 //
 export interface GetTeachersResult {
   success: boolean;
-  data: any[];
+  data: Teacher[];
   error?: string;
   pagination: {
     totalItems: number;
@@ -27,4 +31,5 @@ export interface TeacherFormData {
   email: string;
   phone: string;
   status: string;
+  maxHoursPerWeek: number;
 }
