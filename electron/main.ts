@@ -7,7 +7,7 @@ import { setupIpcTeacherSubjectsHandlers } from "./ipc/ipc-teacherSubject";
 import { setupIpcLevelSubjectsHandlers } from "./ipc/ipc-levelSubject";
 import { setupIpcTeacherAvailabilityHandlers } from "./ipc/ipc-teacherAvailability";
 import { setupTeacherClassHandlers } from "./ipc/ipc-teacherClass";
-import { setupIpcSubjectHandlers } from "./ipc/ipc-subject";
+import { setUpSubject } from "./ipc/ipc-subject";
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -49,11 +49,11 @@ function createWindow() {
   Menu.setApplicationMenu(menu);
   //apis
   setUpTeacher();
+  setUpSubject();
   setupIpcTeacherSubjectsHandlers();
   setupIpcLevelSubjectsHandlers();
   setupIpcTeacherAvailabilityHandlers();
   setupTeacherClassHandlers();
-  setupIpcSubjectHandlers();
   // Test active push message to Renderer-process.
   win.webContents.on("did-finish-load", () => {
     win?.webContents.send("main-process-message", new Date().toLocaleString());

@@ -1,12 +1,8 @@
 import { ipcMain } from 'electron';
 import { prisma } from '../prisma';
+import { serialize } from './serialize';
 
 export const setUpTeacher = () => {
-  const serializeTeacher = (teacher: any) => ({
-    ...teacher,
-    createdAt: teacher.createdAt?.toISOString(),
-    updatedAt: teacher.updatedAt?.toISOString(),
-  });
   // Get Teachers
   ipcMain.handle(
     'teacher:getAll',
@@ -53,7 +49,7 @@ export const setUpTeacher = () => {
 
         return {
           success: true,
-          data: teachers.map(serializeTeacher),
+          data: teachers.map(serialize),
           pagination: {
             totalItems: totalCount,
             totalPages: Math.ceil(totalCount / pageSize),
@@ -87,7 +83,14 @@ export const setUpTeacher = () => {
             status: data.status || 'Active', // Default to Active if not provided
           },
         });
-        return { success: true, data: newTeacher };
+        return {
+          success: true,
+          data: {
+            ...newTeacher,
+            createdAt: newTeacher.createdAt.toISOString(),
+            updatedAt: newTeacher.updatedAt.toISOString(),
+          },
+        };
       } catch (error) {
         return { success: false, error: (error as Error).message };
       }
@@ -116,7 +119,14 @@ export const setUpTeacher = () => {
             status: data.status,
           },
         });
-        return { success: true, data: updatedTeacher };
+        return {
+          success: true,
+          data: {
+            ...updatedTeacher,
+            createdAt: updatedTeacher.createdAt.toISOString(),
+            updatedAt: updatedTeacher.updatedAt.toISOString(),
+          },
+        };
       } catch (error) {
         return { success: false, error: (error as Error).message };
       }

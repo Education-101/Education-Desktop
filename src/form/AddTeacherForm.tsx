@@ -178,7 +178,10 @@ const AddTeacherForm: React.FC = () => {
           teacherId={savedTeacherId!}
           teacherName={savedTeacherName}
           onSuccess={() => setShowAssignModal(false)}
-          onClose={() => setShowAssignModal(false)}
+          onClose={() => {
+            setShowAssignModal(false);
+            //navigate("/teachers");
+          }}
         />
       )}
     </div>

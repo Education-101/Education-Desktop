@@ -7,12 +7,19 @@ import InfoBox from '../components/InfoBox';
 import Button from '../components/Button';
 import { useSubjectForm } from '../hooks/useSubject';
 import { SubjectFormData } from '../types/subjectTypes';
+import { useLocation, useNavigate } from 'react-router-dom';
 // Define props
 interface AddSubjectFormProps {
-  initialData?: SubjectFormData; // Optional, for edit mode
+  initialData?: { id: number } & SubjectFormData; // Optional, for edit mode
 }
 
-const AddSubjectForm: React.FC<AddSubjectFormProps> = ({ initialData }) => {
+const AddSubjectForm: React.FC<AddSubjectFormProps> = () => {
+  const navigate = useNavigate();
+    const location = useLocation();
+
+   const initialData = location.state as
+     | (SubjectFormData & { id: number })
+     | undefined;
   const {
     formData,
     errors,
@@ -27,7 +34,7 @@ const AddSubjectForm: React.FC<AddSubjectFormProps> = ({ initialData }) => {
     <div className="max-w-4xl mx-auto">
       {/* Back Button */}
       <button
-        onClick={() => window.history.back()}
+        onClick={() => navigate('/subjects')}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
       >
         <ChevronRight className="w-4 h-4 rotate-180" />
@@ -72,19 +79,6 @@ const AddSubjectForm: React.FC<AddSubjectFormProps> = ({ initialData }) => {
             error={errors.code}
             optional
           />
-          <FormInput
-            label="Hours Per Week"
-            name="hoursPerWeek"
-            type="number"
-            value={formData.hoursPerWeek}
-            onChange={handleChange}
-            onBlur={handleBlur}
-            error={errors.hoursPerWeek}
-            min={1}
-            max={20}
-            required
-          />
-
           <InfoBox
             variant="green"
             title="Next Steps"
@@ -105,7 +99,7 @@ const AddSubjectForm: React.FC<AddSubjectFormProps> = ({ initialData }) => {
 
             <Button
               variant="outline"
-              onClick={() => window.history.back()}
+              onClick={() => navigate('/subjects')}
               disabled={isSubmitting}
               icon={X}
             >

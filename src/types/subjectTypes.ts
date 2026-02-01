@@ -1,17 +1,25 @@
 // Subject Types
 
 export interface Subject {
-  id?: number;
+  id: number;
   name: string;
-  code?: string;
-  hoursPerWeek?: number;
-  teachers?: number;
-  classes?: number;
-  hours?: number;
+  code: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface SubjectFormData {
   name: string;
   code: string;
-  hoursPerWeek: number;
+}
+export interface GetSubjectsResult {
+  success: boolean;
+  data: any[];
+  error?: string;
+  pagination: {
+    totalItems: number;
+    totalPages: number;
+    currentPage: number;
+    pageSize: number;
+  };
 }

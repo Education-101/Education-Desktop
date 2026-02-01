@@ -26,11 +26,20 @@ electron.contextBridge.exposeInMainWorld("ipcRenderer", {
 const api = {
   // Teacher
   getAllTeachers: (data) => electron.ipcRenderer.invoke("teacher:getAll", data),
+  // Create Teacher
   createTeacher: (data) => electron.ipcRenderer.invoke("teacher:create", data),
   // Update existing teacher
   updateTeacher: (data) => electron.ipcRenderer.invoke("teacher:update", data),
   // Delete teacher by ID
   deleteTeacher: (id) => electron.ipcRenderer.invoke("teacher:delete", id),
+  // Subjects
+  getAllSubjects: (data) => electron.ipcRenderer.invoke("subject:getAll", data),
+  // Creat Subjects
+  createSubject: (data) => electron.ipcRenderer.invoke("subject:create", data),
+  // Update existing Subject
+  updateSubject: (data) => electron.ipcRenderer.invoke("subject:update", data),
+  // Delete subject by ID
+  deleteSubject: (id) => electron.ipcRenderer.invoke("subject:delete", id),
   // Teacher Subjects
   assignSubjectToTeacher: (data) => electron.ipcRenderer.invoke("teacherSubject:assign", data),
   unassignSubjectFromTeacher: (teacherId, subjectId) => electron.ipcRenderer.invoke("teacherSubject:unassign", teacherId, subjectId),

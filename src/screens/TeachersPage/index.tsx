@@ -12,14 +12,14 @@ import {
   Trash2,
   UserCircle2,
 } from 'lucide-react';
-import SubHeader from '../components/sub-component/SubHeader';
-import StatsCards from '../components/sub-component/StatsCards';
-import { Teacher } from '../types/teacherType';
-import { useTeacherForm } from '../hooks/useTeacher';
-import Pagination from '../components/Pagination';
-import LoadingScreen from '../components/LoadingScreen';
-import ErrorAleart from '../components/ErrorAleart';
-import FilterInput from '../components/sub-component/FilterInput';
+import SubHeader from '../../components/sub-component/SubHeader';
+import StatsCards from '../../components/sub-component/StatsCards';
+import { Teacher } from '../../types/teacherType';
+import { useTeacherForm } from '../../hooks/useTeacher';
+import Pagination from '../../components/Pagination';
+import LoadingScreen from '../../components/LoadingScreen';
+import ErrorAleart from '../../components/ErrorAleart';
+import FilterInput from '../../components/sub-component/FilterInput';
 
 const TeachersPage: React.FC = () => {
   const navigate = useNavigate();

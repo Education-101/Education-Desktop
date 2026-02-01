@@ -1,30 +1,111 @@
-import { createAppSlice } from "../createAppSlice";
-import type { Subject } from "../types";
-import type { PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { Subject } from '../../types/subjectTypes';
+import { createSubject, deleteSubject, fetchSubjects, updateSubject } from '../../api/subject';
+
 
 interface SubjectState {
-  items: Subject[];
+  subjects: Subject[];
+  pagination: {
+    currentPage: number;
+    totalPages: number;
+    totalItems: number;
+    pageSize?: number;
+  };
   loading: boolean;
   error: string | null;
-  selectedSubjectId: number | null;
+  pickedSubject: Subject | null;
 }
 
 const initialState: SubjectState = {
-  items: [],
+  subjects: [],
+  pagination: { currentPage: 1, totalPages: 1, totalItems: 0 },
   loading: false,
   error: null,
-  selectedSubjectId: null,
+  pickedSubject: null,
 };
 
-export const subjectSlice = createAppSlice({
-  name: "classes",
+const SubjectSlice = createSlice({
+  name: 'subjects',
   initialState,
+  reducers: {
+    pickSubject: (state, action: PayloadAction<Subject | null>) => {
+      state.pickedSubject = action.payload;
+    },
+    clearPickedSubject: (state) => {
+      state.pickedSubject = null;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      /** fetchSubjects **/
+      .addCase(fetchSubjects.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchSubjects.fulfilled, (state, action) => {
+        state.loading = false;
+        state.subjects = action.payload.data || [];
+        state.pagination = action.payload.pagination || initialState.pagination;
+      })
+      .addCase(fetchSubjects.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Fetch failed';
+      })
 
-  reducers: (create) => ({
-    // ---------- Async Thunks ----------
-  }),
+      /** createSubject **/
+      .addCase(createSubject.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(createSubject.fulfilled, (state) => {
+        state.loading = false;
+      })
+      .addCase(createSubject.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Create failed';
+      })
+
+      /** updateSubject **/
+      .addCase(updateSubject.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(updateSubject.fulfilled, (state) => {
+        state.loading = false;
+      })
+      .addCase(updateSubject.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Update failed';
+      })
+
+      /** deleteSubject **/
+      .addCase(deleteSubject.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(deleteSubject.fulfilled, (state, action) => {
+        state.loading = false;
+        state.subjects = state.subjects.filter((t) => t.id !== action.payload);
+        // Optionally update totalItems & totalPages
+        state.pagination.totalItems = Math.max(
+          0,
+          state.pagination.totalItems - 1,
+        );
+        state.pagination.totalPages = Math.max(
+          1,
+          Math.ceil(
+            state.pagination.totalItems / (state.pagination.pageSize || 1),
+          ),
+        );
+      })
+      .addCase(deleteSubject.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Delete failed';
+      });
+  },
 });
 
-export const {} = subjectSlice.actions;
+export const { pickSubject, clearPickedSubject } =
+  SubjectSlice.actions;
 
-export default subjectSlice.reducer;
+export default SubjectSlice.reducer;

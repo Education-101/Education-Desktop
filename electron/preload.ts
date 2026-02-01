@@ -29,6 +29,7 @@ const api = {
   // Teacher
   getAllTeachers: (data: { page: number; pageSize: number; search: string }) =>
     ipcRenderer.invoke("teacher:getAll", data),
+  // Create Teacher
   createTeacher: (data: {
     name: string;
     email: string;
@@ -47,6 +48,21 @@ const api = {
 
   // Delete teacher by ID
   deleteTeacher: (id: number) => ipcRenderer.invoke("teacher:delete", id),
+
+  // Subjects
+  getAllSubjects: (data: { page: number; pageSize: number; search: string }) =>
+    ipcRenderer.invoke("subject:getAll", data),
+  // Creat Subjects
+  createSubject: (data: { name: string; code: string }) =>
+    ipcRenderer.invoke("subject:create", data),
+
+  // Update existing Subject
+  updateSubject: (data: { id: number; name: string; code: string }) =>
+    ipcRenderer.invoke("subject:update", data),
+
+  // Delete subject by ID
+  deleteSubject: (id: number) => ipcRenderer.invoke("subject:delete", id),
+
   // Teacher Subjects
   assignSubjectToTeacher: (data: any) =>
     ipcRenderer.invoke("teacherSubject:assign", data),

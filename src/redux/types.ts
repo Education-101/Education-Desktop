@@ -27,16 +27,6 @@ export interface Teacher {
   subjects?: TeacherSubject[];
   availability?: TeacherAvailability[];
 }
-
-// Subject Types
-export interface Subject {
-  id: number;
-  name: string;
-  code?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
 // Level Types
 export interface LevelSubject {
   id: number;
