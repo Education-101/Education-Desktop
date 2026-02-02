@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { levelSchema } from '../utils/validationSchema';
-import { branchType, LevelFormData } from '../types/levelTypes';
+import { branchType, Level, LevelFormData } from '../types/levelTypes';
 import { FormErrors } from '../types/types';
 import {
   createLevel,
@@ -10,6 +9,7 @@ import {
   updateLevel,
 } from '../api/level';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
+import { pickLevel } from '../redux/slices/LevelSlice';
 interface UseLevelFormProps {
   initialData?: { id: number } & LevelFormData; // For edit mode
   pageSize?: number;
@@ -46,6 +46,9 @@ export const useLevelForm = ({
     },
     [dispatch, pageSize, search],
   );
+    const pickLevlState = async (level: Level) => {
+      dispatch(pickLevel(level));
+    };
   // Validate entire form
   const validateForm = async (): Promise<boolean> => {
     try {
@@ -119,6 +122,7 @@ export const useLevelForm = ({
       setIsSubmitting(false);
     }
   };
+
   // handle delete
   const handleDelete = async (id: number) => {
     if (!window.confirm('Delete this level?')) return;
@@ -143,5 +147,6 @@ export const useLevelForm = ({
     handleSubmit,
     handleDelete,
     refreshList,
+    pickNavigationLevl: pickLevlState,
   };
 };

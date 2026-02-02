@@ -2,7 +2,7 @@ import { app, BrowserWindow, Menu } from "electron";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { setUpTeacher}from "./ipc/ipc-teacher";
+import { setUpTeacher } from "./ipc/ipc-teacher";
 import { setupIpcTeacherSubjectsHandlers } from "./ipc/ipc-teacherSubject";
 import { setupIpcLevelSubjectsHandlers } from "./ipc/ipc-levelSubject";
 import { setupIpcTeacherAvailabilityHandlers } from "./ipc/ipc-teacherAvailability";

@@ -1,20 +1,20 @@
-import { ipcMain } from 'electron';
-import { prisma } from '../prisma';
-import { serialize } from './serialize';
+import { ipcMain } from "electron";
+import { prisma } from "../prisma";
+import { serialize } from "./serialize";
 
 export const setUpSubject = () => {
   // Get Subject
   ipcMain.handle(
-    'subject:getAll',
-    async (event, { page = 1, pageSize = 10, search = '' } = {}) => {
+    "subject:getAll",
+    async (event, { page = 1, pageSize = 10, search = "" } = {}) => {
       try {
         const skip = (page - 1) * pageSize;
         // Build a dynamic where clause for search
         const where: any = search
           ? {
               OR: [
-                { name: { contains: search, mode: 'insensitive' } },
-                { code: { contains: search, mode: 'insensitive' } },
+                { name: { contains: search, mode: "insensitive" } },
+                { code: { contains: search, mode: "insensitive" } },
               ],
             }
           : {};
@@ -25,7 +25,7 @@ export const setUpSubject = () => {
             where,
             skip: skip,
             take: pageSize,
-            orderBy: { name: 'asc' },
+            orderBy: { name: "asc" },
           }),
           prisma.subject.count(),
         ]);
@@ -41,22 +41,19 @@ export const setUpSubject = () => {
           },
         };
       } catch (error) {
-        console.error('Prisma Fetch Error:', error);
+        console.error("Prisma Fetch Error:", error);
         return {
           success: false,
           error:
-            error instanceof Error ? error.message : 'Unknown database error',
+            error instanceof Error ? error.message : "Unknown database error",
         };
       }
     },
   );
   // CREATE Subject
-  ipcMain.handle( 
-    'subject:create',
-    async (
-      event,
-      data: { name: string; code: string},
-    ) => {
+  ipcMain.handle(
+    "subject:create",
+    async (event, data: { name: string; code: string }) => {
       try {
         const newSubject = await prisma.subject.create({
           data: {
@@ -79,7 +76,7 @@ export const setUpSubject = () => {
   );
   // UPDATE Subject
   ipcMain.handle(
-    'subject:update',
+    "subject:update",
     async (
       event,
       data: {
@@ -110,7 +107,7 @@ export const setUpSubject = () => {
     },
   );
   // DELETE Subject
-  ipcMain.handle('subject:delete', async (event, id: number) => {
+  ipcMain.handle("subject:delete", async (event, id: number) => {
     try {
       // If you have an explicit join table (TeacherSubject),
       // Prisma usually deletes relations automatically if set to cascade,

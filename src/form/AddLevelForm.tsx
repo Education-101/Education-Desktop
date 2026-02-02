@@ -9,13 +9,15 @@ import { useLevelForm } from '../hooks/useLevel';
 import { branchType, LevelFormData } from '../types/levelTypes';
 import { useLocation, useNavigate } from 'react-router-dom';
 import FormSelect from '../components/FormSelect';
+import { useAppSelector } from '../redux/hooks';
 interface AddLevelFormProps {
   initialData?: { id: number } & AddLevelFormProps; // Optional, for edit mode
 }
 const AddLevelForm: React.FC<AddLevelFormProps> = () => {
   const location = useLocation();
   const navigate = useNavigate();
-
+  // const { pickedLevel } = useAppSelector((state) => state.levels);
+  // console.log(pickedLevel);
   const initialData = location.state as
     | (LevelFormData & { id: number })
     | undefined;

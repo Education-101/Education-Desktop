@@ -15,6 +15,9 @@ export const SettingsPage = lazyLoad(() => import('../screens/SettingsPage'));
 export const TeachersPage = lazyLoad(() => import('../screens/TeachersPage'));
 export const SubjectPage = lazyLoad(() => import('../screens/SubjectPage'));
 export const LevelPage = lazyLoad(() => import('../screens/LevelPage'));
+export const AssignSubjectsPage = lazyLoad(
+  () => import('../screens/AssingSubjectPage'),
+);
 
 // Forms
 export const AddTeacherForm = lazyLoad(() => import('../form/AddTeacherForm'));
@@ -64,6 +67,7 @@ export const routes: AppRoute[] = [
         children: [
           { path: 'add', element: AddLevelForm }, // /levels/add
           { path: 'edit/:id', element: AddLevelForm }, // /levels/edit/:id
+          { path: 'assign-subjects/:id', element: AssignSubjectsPage }, // /levels/edit/:id
         ],
       },
       { path: 'classeroom', element: AddClassForm },

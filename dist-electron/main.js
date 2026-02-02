@@ -9359,14 +9359,11 @@ const setupIpcTeacherSubjectsHandlers = () => {
             subjectId: data.subjectId
           }
         },
-        update: {
-          maxHoursPerWeek: data.maxHoursPerWeek || 20
-        },
         create: {
           teacherId: data.teacherId,
-          subjectId: data.subjectId,
-          maxHoursPerWeek: data.maxHoursPerWeek || 20
+          subjectId: data.subjectId
         },
+        update: {},
         include: {
           subject: true,
           teacher: true
@@ -9423,8 +9420,7 @@ const setupIpcTeacherSubjectsHandlers = () => {
               select: {
                 id: true,
                 name: true,
-                code: true,
-                hoursPerWeek: true
+                code: true
               }
             }
           },
@@ -9439,12 +9435,10 @@ const setupIpcTeacherSubjectsHandlers = () => {
           id: ts2.id,
           teacherId: ts2.teacherId,
           subjectId: ts2.subjectId,
-          maxHoursPerWeek: ts2.maxHoursPerWeek,
           subject: {
             id: ts2.subject.id,
             name: ts2.subject.name,
-            code: ts2.subject.code,
-            hoursPerWeek: ts2.subject.hoursPerWeek
+            code: ts2.subject.code
           }
         }));
         return {

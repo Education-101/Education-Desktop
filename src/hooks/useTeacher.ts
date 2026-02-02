@@ -8,7 +8,7 @@ import {
   deleteTeacher,
   fetchTeachers,
   updateTeacher,
-} from '../api/teacher';
+} from "../api/teacher";
 interface UseTeacherFormProps {
   initialData?: { id: number } & TeacherFormData; // For edit mode
   pageSize?: number;
@@ -17,7 +17,7 @@ interface UseTeacherFormProps {
 export const useTeacherForm = ({
   initialData,
   pageSize = 10,
-  search = '',
+  search = "",
 }: UseTeacherFormProps) => {
   const dispatch = useAppDispatch();
 
@@ -42,6 +42,10 @@ export const useTeacherForm = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [showAssignModal, setShowAssignModal] = useState(false); // Added missing state
+  const [savedTeacherId, setSavedTeacherId] = useState<number | null>(null);
+  const [savedTeacherName, setSavedTeacherName] = useState<string>(
+    initialData?.name || "",
+  );
 
   const refreshList = useCallback(
     (page = reduxPagination.currentPage) => {
@@ -103,19 +107,23 @@ export const useTeacherForm = ({
         ? updateTeacher({ id: initialData.id, ...formData })
         : createTeacher(formData);
 
-      await dispatch(action).unwrap();
-
+      const result = await dispatch(action).unwrap();
+      console.log(result);
+      if (result?.id) {
+        setSavedTeacherId(result?.id);
+        setSavedTeacherName(result.name);
+      }
       setShowSuccess(true);
       refreshList();
     } catch (err: any) {
-      console.error('API Submit failed', err);
+      console.error("API Submit failed", err);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm('Delete this teacher?')) return;
+    if (!window.confirm("Delete this teacher?")) return;
     await dispatch(deleteTeacher(id)).unwrap();
   };
 
@@ -127,6 +135,8 @@ export const useTeacherForm = ({
     showAssignModal, // Now returned
     setShowAssignModal, // Now returned
     teachers,
+    savedTeacherId,
+    savedTeacherName,
     loading,
     apiError,
     pagination: {

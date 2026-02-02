@@ -13,7 +13,6 @@ import {
   ChevronDown,
   ChevronUp,
   BookOpen,
-
 } from 'lucide-react';
 import SubHeader from '../../components/sub-component/SubHeader';
 import StatsCards from '../../components/sub-component/StatsCards';
@@ -29,8 +28,15 @@ const LevelPage: React.FC = () => {
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedLevels, setExpandedLevels] = useState<Set<number>>(new Set());
-  const { loading, levels, pagination, refreshList, apiError, handleDelete } =
-    useLevelForm({ search: searchQuery });
+  const {
+    loading,
+    levels,
+    pagination,
+    refreshList,
+    apiError,
+    handleDelete,
+    pickNavigationLevl,
+  } = useLevelForm({ search: searchQuery });
 
   useEffect(() => {
     refreshList(1); // Fetch the first page on mount
@@ -39,7 +45,7 @@ const LevelPage: React.FC = () => {
   // Check if we're on the main levels list page or a sub-route
   const isListView = location.pathname === '/levels';
 
-  // If we're on a sub-route (add/edit), show the child component
+  // If we're on a sub-route (add/edit/assign-subjects), show the child component
   if (!isListView) {
     return <Outlet />;
   }
@@ -55,7 +61,14 @@ const LevelPage: React.FC = () => {
   );
 
   const handleEdit = (level: Level) => {
-    navigate(`/levels/edit/${level.id}`, { state: level });
+    pickNavigationLevl(level);
+    navigate(`/levels/edit/${level.id}`);
+  };
+
+  // NEW: Handle assign subjects
+  const handleAssignSubjects = (level: Level) => {
+    pickNavigationLevl(level);
+    navigate(`/levels/assign-subjects/${level.id}`);
   };
 
   // Toggle level expansion
@@ -222,7 +235,7 @@ const LevelPage: React.FC = () => {
       <FilterInput
         loading={loading}
         onChange={setSearchQuery}
-        placeholder="Search by level number, or branch..."
+        placeholder="Search by level number, branch, or subject..."
         refresh={refreshList}
         searchQuery={searchQuery}
       />
@@ -329,13 +342,26 @@ const LevelPage: React.FC = () => {
                           onClick={() => handleEdit(level)}
                           className="p-2.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                           aria-label={`Edit Level ${level.levelNumber}`}
+                          title="Edit Level"
                         >
                           <Edit className="w-4 h-4" />
                         </button>
+
+                        {/* NEW: Assign Subjects Button */}
+                        <button
+                          onClick={() => handleAssignSubjects(level)}
+                          className="p-2.5 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                          aria-label={`Assign subjects to Level ${level.levelNumber}`}
+                          title="Assign Subjects"
+                        >
+                          <BookOpen className="w-4 h-4" />
+                        </button>
+
                         <button
                           onClick={() => handleDelete(level.id)}
                           className="p-2.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                           aria-label={`Delete Level ${level.levelNumber}`}
+                          title="Delete Level"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -363,11 +389,21 @@ const LevelPage: React.FC = () => {
                     <div className="border-t border-slate-200 bg-slate-50">
                       {level.levelSubjects && level.levelSubjects.length > 0 ? (
                         <div className="p-5">
-                          <div className="flex items-center gap-2 mb-4">
-                            <BookOpen className="w-4 h-4 text-slate-600" />
-                            <h4 className="font-semibold text-slate-900">
-                              Subjects ({level.levelSubjects.length})
-                            </h4>
+                          <div className="flex items-center justify-between mb-4">
+                            <div className="flex items-center gap-2">
+                              <BookOpen className="w-4 h-4 text-slate-600" />
+                              <h4 className="font-semibold text-slate-900">
+                                Subjects ({level.levelSubjects.length})
+                              </h4>
+                            </div>
+                            {/* NEW: Manage Subjects Button */}
+                            <button
+                              onClick={() => handleAssignSubjects(level)}
+                              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                            >
+                              <Plus className="w-4 h-4" />
+                              Manage Subjects
+                            </button>
                           </div>
                           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                             {level.levelSubjects.map((levelSubject: any) => (
@@ -401,9 +437,17 @@ const LevelPage: React.FC = () => {
                       ) : (
                         <div className="p-8 text-center">
                           <BookOpen className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                          <p className="text-sm text-slate-500">
+                          <p className="text-sm text-slate-500 mb-3">
                             No subjects assigned to this level yet
                           </p>
+                          {/* NEW: Assign First Subject Button */}
+                          <button
+                            onClick={() => handleAssignSubjects(level)}
+                            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                          >
+                            <Plus className="w-4 h-4" />
+                            Assign Subjects
+                          </button>
                         </div>
                       )}
                     </div>
@@ -531,20 +575,30 @@ const LevelPage: React.FC = () => {
                     </div>
 
                     {/* Actions */}
-                    <div className="flex gap-2 pt-3 border-t border-slate-100">
+                    <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100">
                       <button
                         onClick={() => handleEdit(level)}
-                        className="flex-1 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center justify-center gap-2"
+                        className="px-3 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex flex-col items-center justify-center gap-1"
                       >
                         <Edit className="w-4 h-4" />
-                        Edit
+                        <span className="text-xs">Edit</span>
                       </button>
+
+                      {/* NEW: Assign Button for Mobile */}
+                      <button
+                        onClick={() => handleAssignSubjects(level)}
+                        className="px-3 py-2 text-sm font-medium text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors flex flex-col items-center justify-center gap-1"
+                      >
+                        <BookOpen className="w-4 h-4" />
+                        <span className="text-xs">Assign</span>
+                      </button>
+
                       <button
                         onClick={() => handleDelete(level.id)}
-                        className="flex-1 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center justify-center gap-2"
+                        className="px-3 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex flex-col items-center justify-center gap-1"
                       >
                         <Trash2 className="w-4 h-4" />
-                        Delete
+                        <span className="text-xs">Delete</span>
                       </button>
                     </div>
                   </div>
@@ -554,11 +608,20 @@ const LevelPage: React.FC = () => {
                     <div className="border-t border-slate-200 bg-slate-50 p-4">
                       {level.levelSubjects && level.levelSubjects.length > 0 ? (
                         <>
-                          <div className="flex items-center gap-2 mb-3">
-                            <BookOpen className="w-4 h-4 text-slate-600" />
-                            <h4 className="font-semibold text-slate-900 text-sm">
-                              Subjects ({level.levelSubjects.length})
-                            </h4>
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center gap-2">
+                              <BookOpen className="w-4 h-4 text-slate-600" />
+                              <h4 className="font-semibold text-slate-900 text-sm">
+                                Subjects ({level.levelSubjects.length})
+                              </h4>
+                            </div>
+                            {/* NEW: Manage Button for Mobile */}
+                            <button
+                              onClick={() => handleAssignSubjects(level)}
+                              className="text-sm font-medium text-blue-600 hover:text-blue-700"
+                            >
+                              Manage
+                            </button>
                           </div>
                           <div className="space-y-2">
                             {level.levelSubjects.map((levelSubject: any) => (
@@ -590,9 +653,16 @@ const LevelPage: React.FC = () => {
                       ) : (
                         <div className="py-6 text-center">
                           <BookOpen className="w-6 h-6 text-slate-300 mx-auto mb-2" />
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-slate-500 mb-3">
                             No subjects assigned yet
                           </p>
+                          {/* NEW: Assign Button for Mobile Empty State */}
+                          <button
+                            onClick={() => handleAssignSubjects(level)}
+                            className="text-sm font-medium text-blue-600 hover:text-blue-700"
+                          >
+                            Assign Subjects
+                          </button>
                         </div>
                       )}
                     </div>

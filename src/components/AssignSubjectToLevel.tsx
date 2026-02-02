@@ -1,0 +1,414 @@
+import React, { useState, useEffect } from 'react';
+import {
+  BookOpen,
+  Search,
+  X,
+  Plus,
+  Check,
+  ChevronLeft,
+  Save,
+  AlertCircle,
+  Loader2,
+} from 'lucide-react';
+import { Level } from '../types/levelTypes';
+import { Subject } from '../types/subjectTypes';
+
+interface AssignSubjectsToLevelProps {
+  level: Level;
+  availableSubjects: Subject[];
+  onSave: (levelId: number, subjectIds: number[]) => Promise<void>;
+  onCancel: () => void;
+  isLoading?: boolean;
+}
+
+const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
+  level,
+  availableSubjects,
+  onSave,
+  onCancel,
+  isLoading = false,
+}) => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedSubjects, setSelectedSubjects] = useState<Set<number>>(
+    new Set(),
+  );
+  const [isSaving, setIsSaving] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  // Initialize selected subjects from level data
+  useEffect(() => {
+    if (level?.levelSubjects) {
+      const subjectIds = level.levelSubjects.map((ls: any) => ls.subject.id);
+      setSelectedSubjects(new Set(subjectIds));
+    }
+  }, [level]);
+
+  // Filter subjects based on search
+  const filteredSubjects = availableSubjects.filter(
+    (subject) =>
+      subject.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      subject.code.toLowerCase().includes(searchQuery.toLowerCase()),
+  );
+
+  // Toggle subject selection
+  const toggleSubject = (subjectId: number) => {
+    setSelectedSubjects((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(subjectId)) {
+        newSet.delete(subjectId);
+      } else {
+        newSet.add(subjectId);
+      }
+      return newSet;
+    });
+  };
+
+  // Handle save
+  const handleSave = async () => {
+    if (!level?.id) return;
+
+    setIsSaving(true);
+    try {
+      await onSave(level.id, Array.from(selectedSubjects));
+      setShowSuccess(true);
+      setTimeout(() => {
+        onCancel();
+      }, 1500);
+    } catch (error) {
+      console.error('Failed to assign subjects:', error);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Get branch style
+  const getBranchStyle = (branch?: string) => {
+    const styles = {
+      informatique: 'from-blue-500 to-blue-600',
+      science: 'from-green-500 to-green-600',
+      economic: 'from-yellow-500 to-yellow-600',
+      sport: 'from-orange-500 to-orange-600',
+      physic: 'from-purple-500 to-purple-600',
+      technique: 'from-red-500 to-red-600',
+      default: 'from-slate-500 to-slate-600',
+    };
+    return (
+      styles[branch?.toLowerCase() as keyof typeof styles] || styles.default
+    );
+  };
+
+  const formatBranch = (branch?: string) => {
+    if (!branch) return 'General';
+    return branch.charAt(0).toUpperCase() + branch.slice(1);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50 flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="relative inline-flex">
+            <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+            <BookOpen className="w-8 h-8 text-blue-600 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-lg font-semibold text-slate-900">
+              Loading data...
+            </h3>
+            <p className="text-sm text-slate-600">
+              Please wait while we fetch the information
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50 p-6">
+      <div className="max-w-6xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <div className="flex items-center justify-between mb-4">
+            <button
+              onClick={onCancel}
+              className="flex items-center gap-2 text-slate-600 hover:text-slate-900 transition-colors"
+            >
+              <ChevronLeft className="w-5 h-5" />
+              <span className="font-medium">Back to Levels</span>
+            </button>
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-slate-500">
+                {selectedSubjects.size} subject
+                {selectedSubjects.size !== 1 ? 's' : ''} selected
+              </span>
+              <button
+                onClick={handleSave}
+                disabled={isSaving}
+                className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-md hover:shadow-lg"
+              >
+                {isSaving ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-4 h-4" />
+                    Save Changes
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Level Info */}
+          <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-slate-50 to-blue-50 rounded-lg border border-slate-200">
+            <div
+              className={`w-16 h-16 rounded-xl bg-gradient-to-br ${getBranchStyle(
+                level?.branch,
+              )} flex items-center justify-center text-white font-bold text-2xl shadow-lg`}
+            >
+              {level?.levelNumber}
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900">
+                Assign Subjects to Level {level?.levelNumber}
+              </h1>
+              <p className="text-sm text-slate-600 mt-1">
+                Branch: {formatBranch(level?.branch)} • Capacity:{' '}
+                {level?.minStudents || 0} - {level?.maxStudents || 0} students
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Success Message */}
+        {showSuccess && (
+          <div className="bg-green-50 border-l-4 border-green-500 rounded-lg p-4 shadow-sm animate-in slide-in-from-top-2">
+            <div className="flex items-center gap-3">
+              <Check className="w-5 h-5 text-green-600 flex-shrink-0" />
+              <div>
+                <h3 className="text-sm font-semibold text-green-900">
+                  Subjects Assigned Successfully!
+                </h3>
+                <p className="text-sm text-green-700 mt-1">
+                  Redirecting back to levels list...
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Available Subjects */}
+          <div className="lg:col-span-2">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+              {/* Search Bar */}
+              <div className="p-4 border-b border-slate-200 bg-slate-50">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                  <input
+                    type="text"
+                    placeholder="Search subjects by name or code..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  />
+                </div>
+              </div>
+
+              {/* Subjects Grid */}
+              <div className="p-4">
+                <div className="mb-4">
+                  <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
+                    <BookOpen className="w-5 h-5 text-slate-600" />
+                    Available Subjects ({filteredSubjects.length})
+                  </h2>
+                  <p className="text-sm text-slate-500 mt-1">
+                    Click on subjects to add or remove them from this level
+                  </p>
+                </div>
+
+                {filteredSubjects.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[600px] overflow-y-auto pr-2">
+                    {filteredSubjects.map((subject) => {
+                      const isSelected = selectedSubjects.has(subject.id);
+                      return (
+                        <button
+                          key={subject.id}
+                          onClick={() => toggleSubject(subject.id)}
+                          className={`group relative p-4 rounded-lg border-2 transition-all text-left ${
+                            isSelected
+                              ? 'border-blue-500 bg-blue-50 shadow-md'
+                              : 'border-slate-200 bg-white hover:border-blue-300 hover:shadow-sm'
+                          }`}
+                        >
+                          {/* Selection Indicator */}
+                          <div
+                            className={`absolute top-3 right-3 w-6 h-6 rounded-full flex items-center justify-center transition-all ${
+                              isSelected
+                                ? 'bg-blue-600 scale-100'
+                                : 'bg-slate-200 scale-0 group-hover:scale-100'
+                            }`}
+                          >
+                            {isSelected ? (
+                              <Check className="w-4 h-4 text-white" />
+                            ) : (
+                              <Plus className="w-4 h-4 text-slate-600" />
+                            )}
+                          </div>
+
+                          {/* Subject Info */}
+                          <div className="flex items-start gap-3 pr-8">
+                            <div
+                              className={`w-12 h-12 rounded-lg bg-gradient-to-br ${getBranchStyle(
+                                level?.branch,
+                              )} flex items-center justify-center text-white font-bold text-sm shadow-sm flex-shrink-0`}
+                            >
+                              {subject.code.slice(0, 2).toUpperCase()}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <h3
+                                className={`font-semibold text-sm mb-1 transition-colors ${
+                                  isSelected
+                                    ? 'text-blue-900'
+                                    : 'text-slate-900'
+                                }`}
+                              >
+                                {subject.name}
+                              </h3>
+                              <p className="text-xs text-slate-500">
+                                Code: {subject.code}
+                              </p>
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="text-center py-12">
+                    <BookOpen className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+                    <p className="text-slate-500">
+                      {searchQuery
+                        ? 'No subjects match your search'
+                        : 'No subjects available'}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Selected Subjects Summary */}
+          <div className="lg:col-span-1">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 sticky top-6">
+              <div className="p-4 border-b border-slate-200 bg-gradient-to-r from-blue-50 to-indigo-50">
+                <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
+                  <Check className="w-5 h-5 text-blue-600" />
+                  Selected Subjects
+                </h2>
+                <p className="text-sm text-slate-600 mt-1">
+                  {selectedSubjects.size} subject
+                  {selectedSubjects.size !== 1 ? 's' : ''} assigned to this
+                  level
+                </p>
+              </div>
+
+              <div className="p-4 max-h-[600px] overflow-y-auto">
+                {selectedSubjects.size > 0 ? (
+                  <div className="space-y-2">
+                    {availableSubjects
+                      .filter((subject) => selectedSubjects.has(subject.id))
+                      .map((subject, index) => (
+                        <div
+                          key={subject.id}
+                          className="group flex items-center justify-between p-3 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
+                          style={{
+                            animation: `fadeIn 0.2s ease-in-out ${
+                              index * 0.05
+                            }s backwards`,
+                          }}
+                        >
+                          <div className="flex items-center gap-3 flex-1 min-w-0">
+                            <div
+                              className={`w-10 h-10 rounded-lg bg-gradient-to-br ${getBranchStyle(
+                                level?.branch,
+                              )} flex items-center justify-center text-white font-bold text-xs shadow-sm flex-shrink-0`}
+                            >
+                              {subject.code.slice(0, 2).toUpperCase()}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="font-semibold text-sm text-slate-900 truncate">
+                                {subject.name}
+                              </p>
+                              <p className="text-xs text-slate-500">
+                                {subject.code}
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => toggleSubject(subject.id)}
+                            className="p-1.5 text-red-600 hover:bg-red-100 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
+                            aria-label={`Remove ${subject.name}`}
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-12">
+                    <AlertCircle className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+                    <p className="text-sm text-slate-500">
+                      No subjects selected yet
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1">
+                      Click on subjects from the left to add them
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Quick Stats */}
+              {selectedSubjects.size > 0 && (
+                <div className="p-4 border-t border-slate-200 bg-slate-50">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="text-center p-3 bg-white rounded-lg border border-slate-200">
+                      <p className="text-2xl font-bold text-blue-600">
+                        {selectedSubjects.size}
+                      </p>
+                      <p className="text-xs text-slate-600 mt-1">Total</p>
+                    </div>
+                    <div className="text-center p-3 bg-white rounded-lg border border-slate-200">
+                      <p className="text-2xl font-bold text-green-600">
+                        {availableSubjects.length - selectedSubjects.size}
+                      </p>
+                      <p className="text-xs text-slate-600 mt-1">Available</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* CSS for animations */}
+      <style>{`
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(10px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default AssignSubjectsToLevel;

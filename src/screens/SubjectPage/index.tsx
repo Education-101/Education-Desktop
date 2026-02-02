@@ -43,7 +43,8 @@ const SubjectPage: React.FC = () => {
   );
 
   const handleEdit = (subject: Subject) => {
-    navigate(`/subjects/edit/${subject.id}`, { state: subject });
+    // { state: subject }
+    navigate(`/subjects/edit/${subject.id}`);
   };
 
   const getInitials = (name: string): string => {

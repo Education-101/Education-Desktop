@@ -11,14 +11,12 @@ export interface TeacherSubject {
   id: number;
   teacherId: number;
   subjectId: number;
-  maxHoursPerWeek: number;
   subject: Subject;
 }
 
 export interface TeacherSubjectData {
   teacherId: number;
   subjectId: number;
-  maxHoursPerWeek?: number;
 }
 
 export const useTeacherSubject = (teacherId?: number) => {
@@ -41,15 +39,6 @@ export const useTeacherSubject = (teacherId?: number) => {
           return {
             success: false,
             error: "Teacher ID and Subject ID are required",
-          };
-        }
-
-        // Validate max hours if provided
-        if (data.maxHoursPerWeek && data.maxHoursPerWeek < 0) {
-          setError("Max hours per week must be positive");
-          return {
-            success: false,
-            error: "Max hours per week must be positive",
           };
         }
 
@@ -153,7 +142,6 @@ export const useTeacherSubject = (teacherId?: number) => {
       }
 
       const result = await window.api.getTeacherSubjects(id);
-
       if (result.success) {
         setTeacherSubjects(result.data);
         return { success: true, data: result.data };
@@ -191,26 +179,6 @@ export const useTeacherSubject = (teacherId?: number) => {
   );
 
   /**
-   * Get max hours for a specific subject
-   */
-  const getMaxHoursForSubject = useCallback(
-    (subjectId: number): number => {
-      const assignment = teacherSubjects.find(
-        (ts) => ts.subjectId === subjectId,
-      );
-      return assignment?.maxHoursPerWeek || 0;
-    },
-    [teacherSubjects],
-  );
-
-  /**
-   * Get total max hours across all subjects
-   */
-  const getTotalMaxHours = useCallback((): number => {
-    return teacherSubjects.reduce((total, ts) => total + ts.maxHoursPerWeek, 0);
-  }, [teacherSubjects]);
-
-  /**
    * Get count of assigned subjects
    */
   const getAssignedSubjectsCount = useCallback((): number => {
@@ -223,47 +191,6 @@ export const useTeacherSubject = (teacherId?: number) => {
   const getAssignedSubjectIds = useCallback((): number[] => {
     return teacherSubjects.map((ts) => ts.subjectId);
   }, [teacherSubjects]);
-
-  /**
-   * Update max hours for a specific subject
-   */
-  const updateMaxHours = useCallback(
-    async (teacherId: number, subjectId: number, maxHours: number) => {
-      try {
-        setLoading(true);
-        setError(null);
-
-        // Validate data
-        if (!teacherId || !subjectId) {
-          setError("Teacher ID and Subject ID are required");
-          return {
-            success: false,
-            error: "Teacher ID and Subject ID are required",
-          };
-        }
-
-        if (maxHours < 0) {
-          setError("Max hours must be positive");
-          return { success: false, error: "Max hours must be positive" };
-        }
-
-        const result = await assignSubject({
-          teacherId,
-          subjectId,
-          maxHoursPerWeek: maxHours,
-        });
-
-        return result;
-      } catch (err) {
-        const errorMsg = (err as Error).message;
-        setError(errorMsg);
-        return { success: false, error: errorMsg };
-      } finally {
-        setLoading(false);
-      }
-    },
-    [assignSubject],
-  );
 
   /**
    * Unassign all subjects from a teacher
@@ -373,14 +300,11 @@ export const useTeacherSubject = (teacherId?: number) => {
     assignSubject,
     unassignSubject,
     getTeacherSubjects,
-    updateMaxHours,
     toggleSubject,
 
     // Query methods
     isSubjectAssigned,
     getSubjectAssignment,
-    getMaxHoursForSubject,
-    getTotalMaxHours,
     getAssignedSubjectsCount,
     getAssignedSubjectIds,
     getUnassignedSubjects,
