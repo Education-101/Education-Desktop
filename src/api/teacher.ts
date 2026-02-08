@@ -16,7 +16,6 @@ export const fetchTeachers = createAsyncThunk(
         pageSize,
         search,
       });
-
       if (!result.success) {
         return rejectWithValue(result.error || 'Failed to fetch teachers');
       }

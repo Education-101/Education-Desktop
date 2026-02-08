@@ -11,6 +11,7 @@ import {
   Edit,
   Trash2,
   UserCircle2,
+  Calendar,
 } from 'lucide-react';
 import SubHeader from '../../components/sub-component/SubHeader';
 import StatsCards from '../../components/sub-component/StatsCards';
@@ -27,12 +28,15 @@ const TeachersPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const { loading, teachers, pagination, refreshList, apiError, handleDelete } =
     useTeacherForm({ search: searchQuery });
+
   useEffect(() => {
     refreshList(1); // Fetch the first page on mount
   }, [refreshList]);
+
   // Check if we're on the main teachers list page or a sub-route
   const isListView = location.pathname === '/teachers';
-  // If we're on a sub-route (add/edit), show the child component
+
+  // If we're on a sub-route (add/edit/availability), show the child component
   if (!isListView) {
     return <Outlet />;
   }
@@ -49,6 +53,11 @@ const TeachersPage: React.FC = () => {
 
   const handleEdit = (teacher: Teacher) => {
     navigate(`/teachers/edit/${teacher.id}`, { state: teacher });
+  };
+
+  // NEW: Handle manage availability
+  const handleManageAvailability = (teacher: Teacher) => {
+    navigate(`/teachers/availability/${teacher.id}`);
   };
 
   const getInitials = (name: string): string => {
@@ -114,7 +123,6 @@ const TeachersPage: React.FC = () => {
           Icon={Dot}
           variant
         />
-        {/* <StatsCards title="New This Month" number={0} Icon={Plus} variant /> */}
       </div>
 
       {/* Search and Filter Bar */}
@@ -229,13 +237,26 @@ const TeachersPage: React.FC = () => {
                           onClick={() => handleEdit(teacher)}
                           className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                           aria-label={`Edit ${teacher.name}`}
+                          title="Edit Teacher"
                         >
                           <Edit className="w-4 h-4" />
                         </button>
+
+                        {/* NEW: Availability Button */}
+                        <button
+                          onClick={() => handleManageAvailability(teacher)}
+                          className="p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                          aria-label={`Manage availability for ${teacher.name}`}
+                          title="Manage Availability"
+                        >
+                          <Calendar className="w-4 h-4" />
+                        </button>
+
                         <button
                           onClick={() => handleDelete(teacher.id)}
                           className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                           aria-label={`Delete ${teacher.name}`}
+                          title="Delete Teacher"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -317,20 +338,30 @@ const TeachersPage: React.FC = () => {
                 </div>
 
                 {/* Actions */}
-                <div className="flex gap-2 pt-3 border-t border-slate-100">
+                <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100">
                   <button
                     onClick={() => handleEdit(teacher)}
-                    className="flex-1 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center justify-center gap-2"
+                    className="px-3 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex flex-col items-center justify-center gap-1"
                   >
                     <Edit className="w-4 h-4" />
-                    Edit
+                    <span className="text-xs">Edit</span>
                   </button>
+
+                  {/* NEW: Availability Button for Mobile */}
+                  <button
+                    onClick={() => handleManageAvailability(teacher)}
+                    className="px-3 py-2 text-sm font-medium text-purple-600 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors flex flex-col items-center justify-center gap-1"
+                  >
+                    <Calendar className="w-4 h-4" />
+                    <span className="text-xs">Schedule</span>
+                  </button>
+
                   <button
                     onClick={() => handleDelete(teacher.id)}
-                    className="flex-1 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center justify-center gap-2"
+                    className="px-3 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex flex-col items-center justify-center gap-1"
                   >
                     <Trash2 className="w-4 h-4" />
-                    Delete
+                    <span className="text-xs">Delete</span>
                   </button>
                 </div>
               </div>
@@ -376,6 +407,20 @@ const TeachersPage: React.FC = () => {
           />
         </div>
       )}
+
+      {/* CSS for animations */}
+      <style>{`
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(10px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+      `}</style>
     </div>
   );
 };

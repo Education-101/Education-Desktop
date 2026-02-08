@@ -10313,7 +10313,7 @@ function createWindow() {
       preload: path__default.join(__dirname$1, "preload.mjs")
     },
     title: "Education-101",
-    width: 1200,
+    width: 1400,
     height: 800,
     minWidth: 1e3,
     // minimum width

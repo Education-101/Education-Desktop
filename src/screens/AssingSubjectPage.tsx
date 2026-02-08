@@ -5,7 +5,7 @@ import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { Level } from '../types/levelTypes';
 import { Subject } from '../types/subjectTypes';
 import { fetchLevels } from '../api/level';
-import AssignSubjectsToLevel from '../components/AssignSubjectToLevel';
+import AssignSubjectsToLevel from '../components/assign/AssignSubjectToLevel';
 
 // TODO: Import your actual API functions
 // import { fetchAllSubjects, assignSubjectsToLevel } from '../../api/subject';
