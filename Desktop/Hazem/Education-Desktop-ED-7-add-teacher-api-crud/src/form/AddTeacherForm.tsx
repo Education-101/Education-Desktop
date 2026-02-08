@@ -17,12 +17,11 @@ import InfoBox from "../components/InfoBox";
 import Button from "../components/Button";
 import AssignSubjectToTeacher from "../components/AssignSubjectToTeacher";
 import { useTeacherForm } from "../hooks/useTeacher";
-import { useLocation, useNavigate } from "react-router-dom";
+import {  useNavigate } from "react-router-dom";
 import { useAppSelector } from "../redux/hooks";
 
 const AddTeacherForm: React.FC = () => {
   const navigate = useNavigate();
-  const location = useLocation();
   const { pickedTeacher } = useAppSelector((state) => state.teachers);
 
 
