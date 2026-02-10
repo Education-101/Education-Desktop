@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { Subject,SubjectFormData } from '../../types/subjectTypes';
+import { Subject } from '../../types/subjectTypes';
 import { createSubject, deleteSubject, fetchSubjects, updateSubject } from '../../api/subject';
 
 
@@ -13,7 +13,7 @@ interface SubjectState {
   };
   loading: boolean;
   error: string | null;
-  pickedSubject: SubjectFormData |  null;
+  pickedSubject: Subject |  null;
 }
 
 const initialState: SubjectState = {

@@ -23,8 +23,15 @@ const SubjectPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
-  const { loading, subjects, pagination, refreshList, apiError, handleDelete } =
-    useSubjectForm({ search: searchQuery });
+  const {
+    loading,
+    subjects,
+    pagination,
+    refreshList,
+    apiError,
+    handleDelete,
+    pickNavigationToSubject,
+  } = useSubjectForm({ search: searchQuery });
   useEffect(() => {
     refreshList(1); // Fetch the first page on mount
   }, [refreshList]);
@@ -44,6 +51,7 @@ const SubjectPage: React.FC = () => {
 
   const handleEdit = (subject: Subject) => {
     // { state: subject }
+    pickNavigationToSubject(subject);
     navigate(`/subjects/edit/${subject.id}`);
   };
 

@@ -6,20 +6,16 @@ import FormInput from '../components/FormInput';
 import InfoBox from '../components/InfoBox';
 import Button from '../components/Button';
 import { useSubjectForm } from '../hooks/useSubject';
-import { SubjectFormData } from '../types/subjectTypes';
-import { useLocation, useNavigate } from 'react-router-dom';
+import {  useNavigate } from 'react-router-dom';
+import { useAppSelector } from '../redux/hooks';
 // Define props
-interface AddSubjectFormProps {
-  initialData?: { id: number } & SubjectFormData; // Optional, for edit mode
-}
 
-const AddSubjectForm: React.FC<AddSubjectFormProps> = () => {
+
+const AddSubjectForm: React.FC = () => {
   const navigate = useNavigate();
-  const location = useLocation();
+  const { pickedSubject } = useAppSelector((state) => state.subjects);
 
-  const initialData = location.state as
-    | (SubjectFormData & { id: number })
-    | undefined;
+
   const {
     formData,
     errors,
@@ -28,7 +24,7 @@ const AddSubjectForm: React.FC<AddSubjectFormProps> = () => {
     handleChange,
     handleBlur,
     handleSubmit,
-  } = useSubjectForm({ initialData });
+  } = useSubjectForm({ initialData: pickedSubject });
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -44,7 +40,7 @@ const AddSubjectForm: React.FC<AddSubjectFormProps> = () => {
       <div className="bg-white rounded-2xl shadow-lg border border-gray-200">
         <PageHeader
           icon={BookMarked}
-          title={initialData ? 'Edit Subject' : 'Add New Subject'}
+          title={pickedSubject ? 'Edit Subject' : 'Add New Subject'}
           subtitle="Manage your subjects"
           gradient="from-green-600 to-emerald-600"
         />
@@ -52,7 +48,7 @@ const AddSubjectForm: React.FC<AddSubjectFormProps> = () => {
         <SuccessMessage
           show={showSuccess}
           message={
-            initialData
+            pickedSubject
               ? 'Subject updated successfully!'
               : 'Subject added successfully!'
           }

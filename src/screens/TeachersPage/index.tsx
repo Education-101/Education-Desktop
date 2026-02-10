@@ -26,8 +26,15 @@ const TeachersPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
-  const { loading, teachers, pagination, refreshList, apiError, handleDelete } =
-    useTeacherForm({ search: searchQuery });
+  const {
+    loading,
+    teachers,
+    pagination,
+    refreshList,
+    apiError,
+    handleDelete,
+    pickNavigationToTeacher,
+  } = useTeacherForm({ search: searchQuery });
 
   useEffect(() => {
     refreshList(1); // Fetch the first page on mount
@@ -52,11 +59,12 @@ const TeachersPage: React.FC = () => {
   );
 
   const handleEdit = (teacher: Teacher) => {
-    navigate(`/teachers/edit/${teacher.id}`, { state: teacher });
+    pickNavigationToTeacher(teacher);
+    navigate(`/teachers/edit/${teacher.id}`);
   };
 
-  // NEW: Handle manage availability
   const handleManageAvailability = (teacher: Teacher) => {
+    pickNavigationToTeacher(teacher);
     navigate(`/teachers/availability/${teacher.id}`);
   };
 
@@ -242,7 +250,6 @@ const TeachersPage: React.FC = () => {
                           <Edit className="w-4 h-4" />
                         </button>
 
-                        {/* NEW: Availability Button */}
                         <button
                           onClick={() => handleManageAvailability(teacher)}
                           className="p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
@@ -347,7 +354,6 @@ const TeachersPage: React.FC = () => {
                     <span className="text-xs">Edit</span>
                   </button>
 
-                  {/* NEW: Availability Button for Mobile */}
                   <button
                     onClick={() => handleManageAvailability(teacher)}
                     className="px-3 py-2 text-sm font-medium text-purple-600 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors flex flex-col items-center justify-center gap-1"

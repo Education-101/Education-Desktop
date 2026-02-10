@@ -1,12 +1,13 @@
 import { useCallback, useState } from 'react';
 import { subjectSchema } from '../utils/validationSchema';
-import { SubjectFormData } from '../types/subjectTypes';
+import { Subject, SubjectFormData } from '../types/subjectTypes';
 import { FormErrors } from '../types/types';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { createSubject, deleteSubject, fetchSubjects, updateSubject } from '../api/subject';
+import { pickSubject } from '../redux/slices/SubjectSlice';
 
 interface UseSubjectFormProps {
-  initialData?: { id: number } & SubjectFormData; // For edit mode
+  initialData?: Subject |null;// For edit mode
   pageSize?: number;
   search?: string;
 }
@@ -103,7 +104,9 @@ export const useSubjectForm = ({
     if (!window.confirm('Delete this subject?')) return;
     await dispatch(deleteSubject(id)).unwrap();
   };
-
+ const pickSubjectState = async (subject: Subject) => {
+   dispatch(pickSubject(subject));
+ };
   return {
     formData,
     errors,
@@ -123,5 +126,6 @@ export const useSubjectForm = ({
     handleSubmit,
     handleDelete,
     refreshList,
+    pickNavigationToSubject: pickSubjectState,
   };
 };

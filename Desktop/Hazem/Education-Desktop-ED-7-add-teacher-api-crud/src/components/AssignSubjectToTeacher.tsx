@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   BookOpen,
   Plus,
@@ -7,10 +7,10 @@ import {
   AlertCircle,
   CheckCircle2,
   Loader,
-} from "lucide-react";
-import { useTeacherSubject } from "../hooks/useTeacherSubject";
-import { useAppDispatch, useAppSelector } from "../redux/hooks";
-import { fetchSubjects } from "../api/subject";
+} from 'lucide-react';
+import { useTeacherSubject } from '../hooks/useTeacherSubject';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
+import { fetchSubjects } from '../api/subject';
 
 interface AssignSubjectToTeacherProps {
   teacherId: number;
@@ -46,16 +46,16 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
 
   const [subjectCards, setSubjectCards] = useState<SubjectCard[]>([]);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [successMessage, setSuccessMessage] = useState("");
-  const [filterTab, setFilterTab] = useState<"all" | "assigned" | "available">(
-    "all",
+  const [successMessage, setSuccessMessage] = useState('');
+  const [filterTab, setFilterTab] = useState<'all' | 'assigned' | 'available'>(
+    'all',
   );
 
   const isMountedRef = useRef(true);
   const successTimeoutRef = useRef<NodeJS.Timeout>();
 
   useEffect(() => {
-    dispatch(fetchSubjects({ page: 1, pageSize: 100, search: "" }));
+    dispatch(fetchSubjects({ page: 1, pageSize: 100, search: '' }));
 
     return () => {
       isMountedRef.current = false;
@@ -100,7 +100,7 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
           );
         }
       } catch (error) {
-        console.error("Failed to fetch assigned subjects:", error);
+        console.error('Failed to fetch assigned subjects:', error);
       }
     };
 
@@ -108,7 +108,7 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
   }, [teacherId]);
 
   const getSubjectName = (subjectId: number): string => {
-    return subjectCards.find((s) => s.id === subjectId)?.name || "Subject";
+    return subjectCards.find((s) => s.id === subjectId)?.name || 'Subject';
   };
 
   /**
@@ -192,7 +192,7 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
    */
   const handleUnassignSubject = useCallback(
     async (subjectId: number) => {
-      if (!window.confirm("Are you sure you want to unassign this subject?")) {
+      if (!window.confirm('Are you sure you want to unassign this subject?')) {
         return;
       }
 
@@ -265,8 +265,8 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
 
   const getFilteredSubjects = useCallback(() => {
     return subjectCards.filter((subject) => {
-      if (filterTab === "assigned") return subject.assigned;
-      if (filterTab === "available") return !subject.assigned;
+      if (filterTab === 'assigned') return subject.assigned;
+      if (filterTab === 'available') return !subject.assigned;
       return true;
     });
   }, [subjectCards, filterTab]);
@@ -290,7 +290,7 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
                 </h2>
                 <p className="text-blue-100 text-sm mt-1">
                   {teacherName} • {assignedCount} subject
-                  {assignedCount !== 1 ? "s" : ""} assigned
+                  {assignedCount !== 1 ? 's' : ''} assigned
                 </p>
               </div>
             </div>
@@ -320,30 +320,30 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
 
           {!subjectsLoading && subjectCards.length > 0 && (
             <div className="flex gap-2 mb-6 border-b border-gray-200">
-              {["all", "assigned", "available"].map((tab) => (
+              {['all', 'assigned', 'available'].map((tab) => (
                 <button
                   key={tab}
                   onClick={() =>
-                    setFilterTab(tab as "all" | "assigned" | "available")
+                    setFilterTab(tab as 'all' | 'assigned' | 'available')
                   }
                   className={`pb-3 px-4 font-medium text-sm transition-colors border-b-2 ${
                     filterTab === tab
-                      ? "border-indigo-600 text-indigo-600"
-                      : "border-transparent text-gray-600 hover:text-gray-900"
+                      ? 'border-indigo-600 text-indigo-600'
+                      : 'border-transparent text-gray-600 hover:text-gray-900'
                   }`}
                 >
                   {tab.charAt(0).toUpperCase() + tab.slice(1)}
-                  {tab === "assigned" && (
+                  {tab === 'assigned' && (
                     <span className="ml-2 bg-indigo-100 text-indigo-700 text-xs px-2 py-1 rounded-full">
                       {assignedCount}
                     </span>
                   )}
-                  {tab === "available" && (
+                  {tab === 'available' && (
                     <span className="ml-2 bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full">
                       {availableCount}
                     </span>
                   )}
-                  {tab === "all" && (
+                  {tab === 'all' && (
                     <span className="ml-2 bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full">
                       {subjectCards.length}
                     </span>
@@ -367,9 +367,9 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
             <div className="text-center py-12">
               <BookOpen className="w-8 h-8 text-gray-400 mx-auto mb-4" />
               <p className="text-gray-600">
-                {filterTab === "assigned"
-                  ? "No subjects assigned yet"
-                  : "All subjects are assigned"}
+                {filterTab === 'assigned'
+                  ? 'No subjects assigned yet'
+                  : 'All subjects are assigned'}
               </p>
             </div>
           ) : (
@@ -379,8 +379,8 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
                   key={subject.id}
                   className={`rounded-lg border-2 transition-all ${
                     subject.assigned
-                      ? "border-green-300 bg-green-50 hover:border-green-400"
-                      : "border-gray-200 bg-white hover:border-indigo-300"
+                      ? 'border-green-300 bg-green-50 hover:border-green-400'
+                      : 'border-gray-200 bg-white hover:border-indigo-300'
                   }`}
                 >
                   <div className="p-4">
@@ -502,7 +502,7 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
             className="px-6 py-2 bg-indigo-600 text-white font-medium hover:bg-indigo-700 rounded-lg transition-colors flex items-center gap-2"
           >
             <CheckCircle2 className="w-4 h-4" />
-            Complete
+            hello
           </button>
         </div>
       </div>

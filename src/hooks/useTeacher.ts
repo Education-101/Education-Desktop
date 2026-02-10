@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { TeacherFormData } from '../types/teacherType';
+import { Teacher, TeacherFormData } from '../types/teacherType';
 import { FormErrors } from '../types/types';
 import { teacherSchema } from '../utils/validationSchema';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
@@ -9,8 +9,9 @@ import {
   fetchTeachers,
   updateTeacher,
 } from "../api/teacher";
+import { pickTeacher } from '../redux/slices/TeacherSlice';
 interface UseTeacherFormProps {
-  initialData?: { id: number } & TeacherFormData; // For edit mode
+  initialData?:Teacher |null; // For edit mode // For edit mode
   pageSize?: number;
   search?: string;
 }
@@ -126,6 +127,9 @@ export const useTeacherForm = ({
     if (!window.confirm("Delete this teacher?")) return;
     await dispatch(deleteTeacher(id)).unwrap();
   };
+  const pickTeacherState = async (teacher: Teacher) => {
+    dispatch(pickTeacher(teacher));
+  };
 
   return {
     formData,
@@ -150,5 +154,6 @@ export const useTeacherForm = ({
     handleSubmit,
     handleDelete,
     refreshList,
+    pickNavigationToTeacher: pickTeacherState,
   };
 };

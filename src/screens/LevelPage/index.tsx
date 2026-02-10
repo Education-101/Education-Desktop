@@ -22,14 +22,12 @@ import ErrorAleart from '../../components/ErrorAleart';
 import FilterInput from '../../components/sub-component/FilterInput';
 import { useLevelForm } from '../../hooks/useLevel';
 import { Level } from '../../types/levelTypes';
-import { useSubjectForm } from '../../hooks/useSubject';
 
 const LevelPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedLevels, setExpandedLevels] = useState<Set<number>>(new Set());
-  const { refreshList: fetchSubject } = useSubjectForm({});
   const {
     loading,
     levels,
@@ -42,8 +40,7 @@ const LevelPage: React.FC = () => {
 
   useEffect(() => {
     refreshList(1); // Fetch the first page on mount
-    fetchSubject(1);
-  }, [refreshList, fetchSubject]);
+  }, [refreshList]);
   // Check if we're on the main levels list page or a sub-route
   const isListView = location.pathname === '/levels';
 

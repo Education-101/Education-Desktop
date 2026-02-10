@@ -1,18 +1,6 @@
-import { useState, useCallback, useEffect } from "react";
-
-export interface Subject {
-  id: number;
-  name: string;
-  code?: string;
-  hoursPerWeek: number;
-}
-
-export interface TeacherSubject {
-  id: number;
-  teacherId: number;
-  subjectId: number;
-  subject: Subject;
-}
+import { useState, useCallback, useEffect } from 'react';
+import { Subject } from '../types/subjectTypes';
+import { TeacherSubject } from '../types/teacherSubjectType';
 
 export interface TeacherSubjectData {
   teacherId: number;
@@ -35,10 +23,10 @@ export const useTeacherSubject = (teacherId?: number) => {
 
         // Validate data
         if (!data.teacherId || !data.subjectId) {
-          setError("Teacher ID and Subject ID are required");
+          setError('Teacher ID and Subject ID are required');
           return {
             success: false,
-            error: "Teacher ID and Subject ID are required",
+            error: 'Teacher ID and Subject ID are required',
           };
         }
 
@@ -90,10 +78,10 @@ export const useTeacherSubject = (teacherId?: number) => {
 
         // Validate data
         if (!teacherId || !subjectId) {
-          setError("Teacher ID and Subject ID are required");
+          setError('Teacher ID and Subject ID are required');
           return {
             success: false,
-            error: "Teacher ID and Subject ID are required",
+            error: 'Teacher ID and Subject ID are required',
           };
         }
 
@@ -137,8 +125,8 @@ export const useTeacherSubject = (teacherId?: number) => {
       setError(null);
 
       if (!id) {
-        setError("Teacher ID is required");
-        return { success: false, error: "Teacher ID is required" };
+        setError('Teacher ID is required');
+        return { success: false, error: 'Teacher ID is required' };
       }
 
       const result = await window.api.getTeacherSubjects(id);
@@ -206,7 +194,7 @@ export const useTeacherSubject = (teacherId?: number) => {
         );
 
         if (subjectsToRemove.length === 0) {
-          return { success: true, message: "No subjects to remove" };
+          return { success: true, message: 'No subjects to remove' };
         }
 
         // Unassign all subjects
@@ -228,8 +216,8 @@ export const useTeacherSubject = (teacherId?: number) => {
           };
         } else {
           const errors = results.filter((r) => !r.success).map((r) => r.error);
-          setError(errors.join(", "));
-          return { success: false, error: errors.join(", ") };
+          setError(errors.join(', '));
+          return { success: false, error: errors.join(', ') };
         }
       } catch (err) {
         const errorMsg = (err as Error).message;

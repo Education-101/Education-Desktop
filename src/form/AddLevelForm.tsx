@@ -14,13 +14,10 @@ interface AddLevelFormProps {
   initialData?: { id: number } & AddLevelFormProps; // Optional, for edit mode
 }
 const AddLevelForm: React.FC<AddLevelFormProps> = () => {
-  const location = useLocation();
   const navigate = useNavigate();
-  // const { pickedLevel } = useAppSelector((state) => state.levels);
+  const { pickedLevel } = useAppSelector((state) => state.levels);
   // console.log(pickedLevel);
-  const initialData = location.state as
-    | (LevelFormData & { id: number })
-    | undefined;
+
   const {
     formData,
     errors,
@@ -29,7 +26,7 @@ const AddLevelForm: React.FC<AddLevelFormProps> = () => {
     handleChange,
     handleBlur,
     handleSubmit,
-  } = useLevelForm({ initialData });
+  } = useLevelForm({ initialData: pickedLevel });
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -50,7 +47,7 @@ const AddLevelForm: React.FC<AddLevelFormProps> = () => {
           gradient="from-purple-600 to-violet-600"
         />
         {/* Success Message */}
-        {initialData ? (
+        {pickedLevel ? (
           <SuccessMessage
             show={showSuccess}
             message="Level Updated successfully!"

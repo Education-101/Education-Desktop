@@ -25,9 +25,7 @@ export const AddTeacherForm = lazyLoad(() => import('../form/AddTeacherForm'));
 export const AddSubjectForm = lazyLoad(() => import('../form/AddSubjectForm'));
 export const AddLevelForm = lazyLoad(() => import('../form/AddLevelForm'));
 export const AddClassForm = lazyLoad(() => import('../form/AddClassForm'));
-export const EditTeacherForm = lazyLoad(
-  () => import('../form/EditTeacherForm'),
-);
+
 
 //test
 export const Test = lazyLoad(() => import('../screens/Test'));

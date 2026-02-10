@@ -25,8 +25,15 @@ const TeachersPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
-  const { loading, teachers, pagination, refreshList, apiError, handleDelete ,pickNavigationToTeacher} =
-    useTeacherForm({ search: searchQuery });
+  const {
+    loading,
+    teachers,
+    pagination,
+    refreshList,
+    apiError,
+    handleDelete,
+    pickNavigationToTeacher,
+  } = useTeacherForm({ search: searchQuery });
   useEffect(() => {
     refreshList(1); // Fetch the first page on mount
   }, [refreshList]);
@@ -48,8 +55,8 @@ const TeachersPage: React.FC = () => {
   );
 
   const handleEdit = (teacher: Teacher) => {
-    pickNavigationToTeacher(teacher)
-    navigate(`/teachers/edit/${teacher.id}`);
+    pickNavigationToTeacher(teacher);
+    navigate(`/teachers/add/${teacher.id}`);
   };
 
   const getInitials = (name: string): string => {

@@ -11,7 +11,7 @@ import {
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { pickLevel } from '../redux/slices/LevelSlice';
 interface UseLevelFormProps {
-  initialData?: { id: number } & LevelFormData; // For edit mode
+  initialData?: Level |null // For edit mode
   pageSize?: number;
   search?: string;
 }
@@ -27,15 +27,26 @@ export const useLevelForm = ({
     pagination: reduxPagination,
     error: apiError,
   } = useAppSelector((state) => state.levels);
-  const [formData, setFormData] = useState<LevelFormData>(
-    initialData ?? {
+  const [formData, setFormData] = useState<LevelFormData>(() => {
+    if (initialData) {
+      // Map Level to LevelFormData, providing defaults for missing optional fields
+      return {
+        levelNumber: initialData.levelNumber,
+        branch: initialData.branch ?? branchType.INFORMATIQUE, // provide default if undefined
+        minStudents: initialData.minStudents ?? 10,
+        maxStudents: initialData.maxStudents ?? 30,
+        totalStudents: initialData.totalStudents ?? 0,
+      };
+    }
+    // default form for create mode
+    return {
       levelNumber: 1,
       branch: branchType.INFORMATIQUE,
       minStudents: 10,
       maxStudents: 30,
       totalStudents: 0,
-    },
-  );
+    };
+  });
   const [errors, setErrors] = useState<FormErrors<LevelFormData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
