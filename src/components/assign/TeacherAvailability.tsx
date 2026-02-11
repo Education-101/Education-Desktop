@@ -5,10 +5,11 @@ import {
   Plus,
   Trash2,
   Save,
-  X,
   AlertCircle,
   Check,
 } from 'lucide-react';
+import { useTeacherForm } from '../../hooks/useTeacher';
+import { Teacher } from '../../types/teacherType';
 
 interface TimeSlot {
   id?: number;
@@ -21,9 +22,8 @@ interface TeacherAvailabilityProps {
   teacherId?: number;
   teacherName?: string;
   existingAvailability?: TimeSlot[];
-  onSave: (availability: TimeSlot[]) => Promise<void>;
   onCancel: () => void;
-  isLoading?: boolean;
+  teacher: Teacher;
 }
 
 const DAYS = [
@@ -54,17 +54,17 @@ const TeacherAvailability: React.FC<TeacherAvailabilityProps> = ({
   teacherId,
   teacherName,
   existingAvailability = [],
-  onSave,
   onCancel,
-  isLoading = false,
+  teacher,
 }) => {
   const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [startTime, setStartTime] = useState('08:00');
-  const [endTime, setEndTime] = useState('17:00');
+  const [endTime, setEndTime] = useState('12:00');
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const { handleTeacherAvailability } = useTeacherForm({});
 
   useEffect(() => {
     if (existingAvailability.length > 0) {
@@ -111,29 +111,60 @@ const TeacherAvailability: React.FC<TeacherAvailabilityProps> = ({
 
     setTimeSlots([...timeSlots, newSlot]);
     setError(null);
-    setSelectedDay(null);
+    // setSelectedDay(null);
     setStartTime('08:00');
-    setEndTime('17:00');
+    setEndTime('12:00');
   };
 
   // Remove time slot
   const handleRemoveSlot = (index: number) => {
     setTimeSlots(timeSlots.filter((_, i) => i !== index));
   };
+  const handleWorkHourByWeek = (slots: TimeSlot[]) => {
+    // Calculate total hours as a number
+    const totalHours = slots.reduce((total, slot) => {
+      const [startH, startM] = slot.startTime.split(':').map(Number);
+      const [endH, endM] = slot.endTime.split(':').map(Number);
 
+      // Handle cases where endTime < startTime (overnight)
+      let hours = endH - startH + (endM - startM) / 60;
+      if (hours < 0) hours += 24;
+
+      return total + hours;
+    }, 0);
+
+    // Return total hours as a number
+    return Number(totalHours.toFixed(1));
+  };
   // Save availability
   const handleSave = async () => {
     if (timeSlots.length === 0) {
       setError('Please add at least one time slot');
       return;
     }
+    if (!teacherId) {
+      setError('Please choose the teacher');
+      return;
+    }
 
     setIsSaving(true);
     setError(null);
 
+    const totalHours = handleWorkHourByWeek(timeSlots);
+
+    // Block save if exceeds max hours
+    if (totalHours > teacher.maxHoursPerWeek) {
+      setError(
+        `Teacher can't work more than ${teacher.maxHoursPerWeek} hours per week`,
+      );
+      setIsSaving(false);
+      return;
+    }
+
     try {
-      await onSave(timeSlots);
+      await handleTeacherAvailability({ teacherId, slots: timeSlots });
       setShowSuccess(true);
+
       setTimeout(() => {
         onCancel();
       }, 1500);
@@ -144,6 +175,11 @@ const TeacherAvailability: React.FC<TeacherAvailabilityProps> = ({
     }
   };
 
+  console.log(timeSlots, '=======');
+  const hasMultipleSlotsPerDay = (slotsByDay: Record<string, TimeSlot[]>) => {
+    // Check if any day has 2 or more slots
+    return Object.values(slotsByDay).some((slots) => slots.length >= 2) ? 1 : 0;
+  };
   // Group slots by day for display
   const slotsByDay = timeSlots.reduce(
     (acc, slot, index) => {
@@ -422,22 +458,13 @@ const TeacherAvailability: React.FC<TeacherAvailabilityProps> = ({
             </div>
             <div className="text-center p-4 bg-purple-50 rounded-lg border border-purple-100">
               <p className="text-3xl font-bold text-purple-600">
-                {Math.max(...Object.values(slotsByDay).map((s) => s.length), 0)}
+                {hasMultipleSlotsPerDay(slotsByDay)}
               </p>
               <p className="text-sm text-slate-600 mt-1">Max/Day</p>
             </div>
             <div className="text-center p-4 bg-orange-50 rounded-lg border border-orange-100">
               <p className="text-3xl font-bold text-orange-600">
-                {timeSlots
-                  .reduce((total, slot) => {
-                    const [startH, startM] = slot.startTime
-                      .split(':')
-                      .map(Number);
-                    const [endH, endM] = slot.endTime.split(':').map(Number);
-                    const hours = endH - startH + (endM - startM) / 60;
-                    return total + hours;
-                  }, 0)
-                  .toFixed(1)}
+                {handleWorkHourByWeek(timeSlots).toFixed(1)}
               </p>
               <p className="text-sm text-slate-600 mt-1">Total Hours</p>
             </div>

@@ -5,6 +5,7 @@ import {
   Teacher,
 } from '../types/teacherType';
 import { FetchArgs } from '../types/types';
+import { CreateTeacherAvailability, TeacherAvailability } from '../types/teacherAvailabilityTypes';
 
 
 export const fetchTeachers = createAsyncThunk(
@@ -71,6 +72,26 @@ export const deleteTeacher = createAsyncThunk(
       return id;
     } catch (err: any) {
       return rejectWithValue(err.message || 'Delete teacher failed');
+    }
+  },
+);
+export const teacherAvailability = createAsyncThunk(
+  'teachers/teacherAvailability',
+  async (data: CreateTeacherAvailability, { rejectWithValue }) => {
+    try {
+      const result = await window.api.addAvailability(data);
+      if (!result.success) {
+        return rejectWithValue(
+          result.error || 'Create teacher Availability failed',
+        );
+      }
+      // result.data might now be an array of created slots
+      return result.data as TeacherAvailability[];
+    } catch (err: any) {
+      console.error(err);
+      return rejectWithValue(
+        err.message || 'Create teacher Availability failed',
+      );
     }
   },
 );

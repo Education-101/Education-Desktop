@@ -9738,15 +9738,28 @@ const setupIpcLevelSubjectsHandlers = () => {
 const setupIpcTeacherAvailabilityHandlers = () => {
   ipcMain.handle("availability:add", async (event, data) => {
     try {
-      const availability = await prisma.teacherAvailability.create({
-        data: {
-          teacherId: data.teacherId,
-          dayOfWeek: data.dayOfWeek,
-          startTime: data.startTime,
-          endTime: data.endTime
-        }
+      const { teacherId, slots } = data;
+      await prisma.$transaction([
+        // 1️⃣ Delete all existing availability for this teacher
+        prisma.teacherAvailability.deleteMany({
+          where: { teacherId }
+        }),
+        // 2️⃣ Insert new slots, skipping duplicates if any
+        prisma.teacherAvailability.createMany({
+          data: slots.map((slot) => ({
+            teacherId,
+            dayOfWeek: slot.dayOfWeek,
+            startTime: slot.startTime,
+            endTime: slot.endTime
+          })),
+          skipDuplicates: true
+          // avoids inserting duplicates
+        })
+      ]);
+      const updatedSlots = await prisma.teacherAvailability.findMany({
+        where: { teacherId }
       });
-      return { success: true, data: availability };
+      return { success: true, data: updatedSlots.map(serialize) };
     } catch (error) {
       return { success: false, error: error.message };
     }

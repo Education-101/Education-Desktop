@@ -6,3 +6,11 @@ export interface TeacherAvailability {
   endTime: string; // HH:MM
   createdAt: string;
 }
+export interface CreateTeacherAvailability {
+  teacherId: number;
+  slots: {
+    dayOfWeek: number; // 0 = Monday, 6 = Sunday
+    startTime: string; // format: "HH:MM"
+    endTime: string; // format: "HH:MM"
+  }[];
+}

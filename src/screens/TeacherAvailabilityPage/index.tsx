@@ -17,58 +17,50 @@ interface TimeSlot {
 
 const TeacherAvailabilityPage: React.FC = () => {
   const navigate = useNavigate();
-  const { id } = useParams<{ id: string }>();
 
-  const { teachers,pickedTeacher } = useAppSelector((state) => state.teachers);
-
-  const [teacher, setTeacher] = useState<Teacher | null>(null);
-  const [existingAvailability, setExistingAvailability] = useState<TimeSlot[]>(
-    [],
-  );
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { pickedTeacher } = useAppSelector((state) => state.teachers);
 
   // Fetch teacher data and existing availability
-  useEffect(() => {
-    const loadData = async () => {
-      setLoading(true);
-      setError(null);
+  // useEffect(() => {
+  //   const loadData = async () => {
+  //     setLoading(true);
+  //     setError(null);
 
-      try {
-        // 1. Get teacher data
-        const foundTeacher = teachers.find((t) => t.id === Number(id));
-        if (foundTeacher) {
-          setTeacher(foundTeacher);
-        } else {
-          // TODO: Fetch from API if not in Redux
-          // const teacherData = await fetchTeacherById(Number(id));
-          // setTeacher(teacherData);
-          throw new Error('Teacher not found');
-        }
+  //     try {
+  //       // 1. Get teacher data
+  //       const foundTeacher = teachers.find((t) => t.id === Number(id));
+  //       if (foundTeacher) {
+  //         setTeacher(foundTeacher);
+  //       } else {
+  //         // TODO: Fetch from API if not in Redux
+  //         // const teacherData = await fetchTeacherById(Number(id));
+  //         // setTeacher(teacherData);
+  //         throw new Error('Teacher not found');
+  //       }
 
-        // 2. Fetch existing availability
-        // TODO: Replace with actual API call
-        // const availabilityData = await fetchTeacherAvailability(Number(id));
-        // setExistingAvailability(availabilityData);
+  //       // 2. Fetch existing availability
+  //       // TODO: Replace with actual API call
+  //       // const availabilityData = await fetchTeacherAvailability(Number(id));
+  //       // setExistingAvailability(availabilityData);
 
-        // Mock data for demonstration
-        setExistingAvailability([
-          { id: 1, dayOfWeek: 0, startTime: '08:00', endTime: '12:00' },
-          { id: 2, dayOfWeek: 0, startTime: '13:00', endTime: '17:00' },
-          { id: 3, dayOfWeek: 2, startTime: '09:00', endTime: '15:00' },
-        ]);
-      } catch (err: any) {
-        console.error('Failed to load data:', err);
-        setError(err.message || 'Failed to load teacher data');
-      } finally {
-        setLoading(false);
-      }
-    };
+  //       // Mock data for demonstration
+  //       setExistingAvailability([
+  //         { id: 1, dayOfWeek: 0, startTime: '08:00', endTime: '12:00' },
+  //         { id: 2, dayOfWeek: 0, startTime: '13:00', endTime: '17:00' },
+  //         { id: 3, dayOfWeek: 2, startTime: '09:00', endTime: '15:00' },
+  //       ]);
+  //     } catch (err: any) {
+  //       console.error('Failed to load data:', err);
+  //       setError(err.message || 'Failed to load teacher data');
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
 
-    if (id) {
-      loadData();
-    }
-  }, [id, teachers]);
+  //   if (id) {
+  //     loadData();
+  //   }
+  // }, [id, teachers]);
 
   // Save availability
   const handleSaveAvailability = async (availability: TimeSlot[]) => {
@@ -77,7 +69,10 @@ const TeacherAvailabilityPage: React.FC = () => {
       // await saveTeacherAvailability(Number(id), availability);
 
       // Mock implementation
-      console.log('Saving availability:', { teacherId: id, availability });
+      console.log('Saving availability:', {
+        availability,
+        teacherId: pickedTeacher?.id,
+      });
 
       // Simulate API delay
       await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -93,31 +88,8 @@ const TeacherAvailabilityPage: React.FC = () => {
   const handleCancel = () => {
     navigate('/teachers');
   };
-
-  // Loading State
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="relative inline-flex">
-            <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-            <Calendar className="w-8 h-8 text-blue-600 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
-          </div>
-          <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-slate-900">
-              Loading availability data...
-            </h3>
-            <p className="text-sm text-slate-600">
-              Please wait while we fetch the information
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   // Error State
-  if (error || !pickedTeacher) {
+  if (!pickedTeacher) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50 flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-white rounded-xl shadow-lg border border-slate-200 p-8">
@@ -130,7 +102,7 @@ const TeacherAvailabilityPage: React.FC = () => {
                 Failed to Load Data
               </h3>
               <p className="text-sm text-slate-600">
-                {error || 'Teacher not found. Please try again.'}
+                {'Teacher not found. Please try again.'}
               </p>
             </div>
             <button
@@ -152,10 +124,9 @@ const TeacherAvailabilityPage: React.FC = () => {
         <TeacherAvailability
           teacherId={pickedTeacher.id}
           teacherName={pickedTeacher.name}
-          existingAvailability={existingAvailability}
-          onSave={handleSaveAvailability}
+          existingAvailability={pickedTeacher.availability}
           onCancel={handleCancel}
-          isLoading={loading}
+          teacher={pickedTeacher}
         />
       </div>
     </div>

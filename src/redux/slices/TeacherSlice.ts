@@ -4,6 +4,7 @@ import {
   createTeacher,
   updateTeacher,
   deleteTeacher,
+  teacherAvailability,
 } from "../../api/teacher"
 import { Teacher } from '../../types/teacherType';
 
@@ -105,7 +106,21 @@ const teacherSlice = createSlice({
       .addCase(deleteTeacher.rejected, (state, action) => {
         state.loading = false;
         state.error = action.error.message || 'Delete failed';
+      })
+      /** teacherAvailability **/
+      .addCase(teacherAvailability.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(teacherAvailability.fulfilled, (state) => {
+        state.loading = false;
+      })
+      .addCase(teacherAvailability.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Create failed';
       });
+    
+    
   },
 });
 

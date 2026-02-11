@@ -15,7 +15,6 @@ const FilterInput: React.FC<FilterInputProps> = ({
   placeholder,
   loading,
 }) => {
-  console.log(loading,"  <===>   loading fetch and filtring ")
   return (
     <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
       <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">

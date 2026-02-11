@@ -7,18 +7,20 @@ import {
   createTeacher,
   deleteTeacher,
   fetchTeachers,
+  teacherAvailability,
   updateTeacher,
-} from "../api/teacher";
+} from '../api/teacher';
 import { pickTeacher } from '../redux/slices/TeacherSlice';
+import { CreateTeacherAvailability, TeacherAvailability } from '../types/teacherAvailabilityTypes';
 interface UseTeacherFormProps {
-  initialData?:Teacher |null; // For edit mode // For edit mode
+  initialData?: Teacher | null; // For edit mode // For edit mode
   pageSize?: number;
   search?: string;
 }
 export const useTeacherForm = ({
   initialData,
   pageSize = 10,
-  search = "",
+  search = '',
 }: UseTeacherFormProps) => {
   const dispatch = useAppDispatch();
 
@@ -45,7 +47,7 @@ export const useTeacherForm = ({
   const [showAssignModal, setShowAssignModal] = useState(false); // Added missing state
   const [savedTeacherId, setSavedTeacherId] = useState<number | null>(null);
   const [savedTeacherName, setSavedTeacherName] = useState<string>(
-    initialData?.name || "",
+    initialData?.name || '',
   );
 
   const refreshList = useCallback(
@@ -117,15 +119,18 @@ export const useTeacherForm = ({
       setShowSuccess(true);
       refreshList();
     } catch (err: any) {
-      console.error("API Submit failed", err);
+      console.error('API Submit failed', err);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm("Delete this teacher?")) return;
+    if (!window.confirm('Delete this teacher?')) return;
     await dispatch(deleteTeacher(id)).unwrap();
+  };
+  const handleTeacherAvailability = async (data: CreateTeacherAvailability) => {
+    await dispatch(teacherAvailability(data)).unwrap();
   };
   const pickTeacherState = async (teacher: Teacher) => {
     dispatch(pickTeacher(teacher));
@@ -155,5 +160,6 @@ export const useTeacherForm = ({
     handleDelete,
     refreshList,
     pickNavigationToTeacher: pickTeacherState,
+    handleTeacherAvailability,
   };
 };
