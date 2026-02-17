@@ -10,6 +10,7 @@ import {
   Settings,
   BookOpen,
   LucideIcon,
+  SchoolIcon
 } from "lucide-react";
 
 interface MenuItem {
@@ -36,6 +37,7 @@ const Sidebar: React.FC = () => {
     },
     { id: 'timetable', path: '/timetable', icon: Calendar, label: 'Timetable' },
     { id: 'settings', path: '/settings', icon: Settings, label: 'Settings' },
+    { id: 'school', path: '/school', icon: SchoolIcon, label: 'School' },
     { id: 'Test', path: '/Test', icon: Settings, label: 'Test' },
   ];
 

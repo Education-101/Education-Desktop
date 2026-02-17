@@ -15,6 +15,7 @@ export const SettingsPage = lazyLoad(() => import('../screens/SettingsPage'));
 export const TeachersPage = lazyLoad(() => import('../screens/TeachersPage'));
 export const SubjectPage = lazyLoad(() => import('../screens/SubjectPage'));
 export const LevelPage = lazyLoad(() => import('../screens/LevelPage'));
+export const SchoolPage = lazyLoad(() => import('../screens/SchoolPage'));
 export const TeacherAvailabilityPage = lazyLoad(() => import('../screens/TeacherAvailabilityPage'));
 export const AssignSubjectsPage = lazyLoad(
   () => import('../screens/AssingSubjectPage'),
@@ -25,6 +26,7 @@ export const AddTeacherForm = lazyLoad(() => import('../form/AddTeacherForm'));
 export const AddSubjectForm = lazyLoad(() => import('../form/AddSubjectForm'));
 export const AddLevelForm = lazyLoad(() => import('../form/AddLevelForm'));
 export const AddClassForm = lazyLoad(() => import('../form/AddClassForm'));
+export const AddSchoolForm = lazyLoad(() => import('../form/AddSchoolForm'));
 
 
 //test
@@ -50,7 +52,15 @@ export const routes: AppRoute[] = [
         children: [
           { path: 'add', element: AddTeacherForm }, // /teachers/add
           { path: 'edit/:id', element: AddTeacherForm }, // /teachers/edit/:id
-          { path: 'availability/:id', element: TeacherAvailabilityPage  }
+          { path: 'availability/:id', element: TeacherAvailabilityPage },
+        ],
+      },
+      {
+        path: 'school',
+        element: SchoolPage,
+        children: [
+          { path: 'add', element: AddSchoolForm }, // /school/add
+          { path: 'edit/:id', element: AddSchoolForm }, // /school/edit/:id
         ],
       },
       {

@@ -42,7 +42,6 @@ const TeachersPage: React.FC = () => {
 
   // Check if we're on the main teachers list page or a sub-route
   const isListView = location.pathname === '/teachers';
-
   // If we're on a sub-route (add/edit/availability), show the child component
   if (!isListView) {
     return <Outlet />;
@@ -162,6 +161,9 @@ const TeachersPage: React.FC = () => {
                   <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
                     Status
                   </th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                    Availability
+                  </th>
                   <th className="px-6 py-4 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">
                     Actions
                   </th>
@@ -235,6 +237,18 @@ const TeachersPage: React.FC = () => {
                         }`}
                       >
                         {teacher.status}
+                      </span>
+                    </td>
+                    {/* Availability */}
+                    <td className="px-6 py-4">
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
+                          teacher.availability?.length !== 0
+                            ? 'bg-green-100 text-green-700 border border-green-200'
+                            : 'bg-slate-100 text-slate-700 border border-slate-200'
+                        }`}
+                      >
+                        {teacher.availability?.length} Day per Week
                       </span>
                     </td>
 

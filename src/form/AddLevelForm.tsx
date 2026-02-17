@@ -6,8 +6,8 @@ import FormInput from '../components/FormInput';
 import InfoBox from '../components/InfoBox';
 import Button from '../components/Button';
 import { useLevelForm } from '../hooks/useLevel';
-import { branchType, LevelFormData } from '../types/levelTypes';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { branchType } from '../types/levelTypes';
+import { useNavigate } from 'react-router-dom';
 import FormSelect from '../components/FormSelect';
 import { useAppSelector } from '../redux/hooks';
 interface AddLevelFormProps {

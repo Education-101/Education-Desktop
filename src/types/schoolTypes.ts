@@ -8,3 +8,11 @@ export interface School {
   totalTechniqueClassesNumber: number;
   createdAt: string;
 }
+export interface SchoolFormData {
+  totalNormalClassesNumber: number;
+  totalSportClassesNumber: number;
+  totalScienceClassesNumber: number;
+  totalPhysicClassesNumber: number;
+  totalInformatiqueClassesNumber: number;
+  totalTechniqueClassesNumber: number;
+}

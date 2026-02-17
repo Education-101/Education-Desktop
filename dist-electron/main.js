@@ -10311,6 +10311,64 @@ const setUpLevel = () => {
     }
   });
 };
+const setUpSchool = () => {
+  ipcMain.handle("school:get", async () => {
+    try {
+      const schools = await prisma.school.findMany();
+      return {
+        success: true,
+        data: serialize(schools)
+        // always returns School[]
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : "Unknown database error"
+      };
+    }
+  });
+  ipcMain.handle(
+    "school:create",
+    async (_event, data) => {
+      try {
+        const school = await prisma.school.create({ data });
+        return {
+          success: true,
+          data: serialize(school)
+          // single School object, matches createSchool.fulfilled
+        };
+      } catch (error) {
+        return { success: false, error: error.message };
+      }
+    }
+  );
+  ipcMain.handle(
+    "school:update",
+    async (_event, id2, data) => {
+      try {
+        const school = await prisma.school.update({
+          where: { id: id2 },
+          data
+        });
+        return {
+          success: true,
+          data: serialize(school)
+          // single School object, matches updateSchool.fulfilled
+        };
+      } catch (error) {
+        return { success: false, error: error.message };
+      }
+    }
+  );
+  ipcMain.handle("school:delete", async (_event, id2) => {
+    try {
+      await prisma.school.delete({ where: { id: id2 } });
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  });
+};
 createRequire(import.meta.url);
 const __dirname$1 = path__default.dirname(fileURLToPath(import.meta.url));
 process.env.APP_ROOT = path__default.join(__dirname$1, "..");
@@ -10335,6 +10393,7 @@ function createWindow() {
   });
   const menu = Menu.buildFromTemplate(menuTemplate);
   Menu.setApplicationMenu(menu);
+  setUpSchool();
   setUpTeacher();
   setUpSubject();
   setUpLevel();

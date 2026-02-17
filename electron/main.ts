@@ -9,6 +9,7 @@ import { setupIpcTeacherAvailabilityHandlers } from "./ipc/ipc-teacherAvailabili
 import { setupTeacherClassHandlers } from "./ipc/ipc-teacherClass";
 import { setUpSubject } from "./ipc/ipc-subject";
 import { setUpLevel } from "./ipc/ipc-level";
+import { setUpSchool } from "./ipc/ipc-School";
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -49,6 +50,7 @@ function createWindow() {
   const menu = Menu.buildFromTemplate(menuTemplate);
   Menu.setApplicationMenu(menu);
   //apis
+  setUpSchool();
   setUpTeacher();
   setUpSubject();
   setUpLevel();

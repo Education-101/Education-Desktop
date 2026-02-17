@@ -24,6 +24,11 @@ electron.contextBridge.exposeInMainWorld("ipcRenderer", {
   // ...
 });
 const api = {
+  //School
+  createSchool: (data) => electron.ipcRenderer.invoke("school:create", data),
+  updateSchool: (id, data) => electron.ipcRenderer.invoke("school:update", id, data),
+  deleteSchool: (id) => electron.ipcRenderer.invoke("school:delete", id),
+  getSchool: () => electron.ipcRenderer.invoke("school:get"),
   // Teacher
   getAllTeachers: (data) => electron.ipcRenderer.invoke("teacher:getAll", data),
   // Create Teacher
