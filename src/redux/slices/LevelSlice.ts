@@ -1,0 +1,126 @@
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { Level } from '../../types/levelTypes';
+import { assignLevelSubjects, createLevel, deleteLevel, fetchLevels, updateLevel } from '../../api/level';
+
+
+interface LevelState {
+  levels: Level[];
+  pagination: {
+    currentPage: number;
+    totalPages: number;
+    totalItems: number;
+    pageSize?: number;
+  };
+  loading: boolean;
+  error: string | null;
+  pickedLevel: Level | null;
+  subjectsAssignedToLevel:any
+}
+
+const initialState: LevelState = {
+  levels: [],
+  pagination: { currentPage: 1, totalPages: 1, totalItems: 0 },
+  loading: false,
+  error: null,
+  pickedLevel: null,
+  subjectsAssignedToLevel:null
+};
+
+const LevelSlice = createSlice({
+  name: 'subjects',
+  initialState,
+  reducers: {
+    pickLevel: (state, action: PayloadAction<Level | null>) => {
+      state.pickedLevel = action.payload;
+    },
+    clearPickedLevel: (state) => {
+      state.pickedLevel = null;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      /** fetch Levels **/
+      .addCase(fetchLevels.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchLevels.fulfilled, (state, action) => {
+        state.loading = false;
+        state.levels = action.payload.data || [];
+        state.pagination = action.payload.pagination || initialState.pagination;
+      })
+      .addCase(fetchLevels.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Fetch failed';
+      })
+      /** assign Subjects to level **/
+      .addCase(assignLevelSubjects.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(assignLevelSubjects.fulfilled, (state, action) => {
+        state.loading = false;
+        state.subjectsAssignedToLevel = action.payload.data || [];
+      })
+      .addCase(assignLevelSubjects.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'assign subjects to level failed';
+      })
+
+      /** create Level **/
+      .addCase(createLevel.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(createLevel.fulfilled, (state) => {
+        state.loading = false;
+      })
+      .addCase(createLevel.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Create failed';
+      })
+
+      /** update Level **/
+      .addCase(updateLevel.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(updateLevel.fulfilled, (state) => {
+        state.loading = false;
+      })
+      .addCase(updateLevel.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Update failed';
+      })
+
+      /** delete Level **/
+      .addCase(deleteLevel.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(deleteLevel.fulfilled, (state, action) => {
+        state.loading = false;
+        state.levels = state.levels.filter((t) => t.id !== action.payload);
+        // Optionally update totalItems & totalPages
+        state.pagination.totalItems = Math.max(
+          0,
+          state.pagination.totalItems - 1,
+        );
+        state.pagination.totalPages = Math.max(
+          1,
+          Math.ceil(
+            state.pagination.totalItems / (state.pagination.pageSize || 1),
+          ),
+        );
+      })
+      .addCase(deleteLevel.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Delete failed';
+      });
+  },
+});
+
+export const { pickLevel, clearPickedLevel } =
+  LevelSlice.actions;
+
+export default LevelSlice.reducer;
