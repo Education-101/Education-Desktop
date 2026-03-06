@@ -29,6 +29,7 @@ const LevelPage: React.FC = () => {
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedLevels, setExpandedLevels] = useState<Set<number>>(new Set());
+
   const {
     loading,
     levels,
@@ -38,20 +39,14 @@ const LevelPage: React.FC = () => {
     handleDelete,
     pickNavigationLevl,
   } = useLevelForm({ search: searchQuery });
-  console.log("working")
+
   useEffect(() => {
-    refreshList(1); // Fetch the first page on mount
-  }, [refreshList]);
+    refreshList(1);
+  }, [searchQuery]);
 
-  // Check if we're on the main levels list page or a sub-route
   const isListView = location.pathname === '/levels';
+  if (!isListView) return <Outlet />;
 
-  // If we're on a sub-route (add/edit/assign-subjects), show the child component
-  if (!isListView) {
-    return <Outlet />;
-  }
-
-  // Filter levels based on search query
   const filteredLevels = levels.filter(
     (level: Level) =>
       level.levelNumber.toString().includes(searchQuery) ||
@@ -66,13 +61,11 @@ const LevelPage: React.FC = () => {
     navigate(`/levels/edit/${level.id}`);
   };
 
-  // NEW: Handle assign subjects
   const handleAssignSubjects = (level: Level) => {
     pickNavigationLevl(level);
     navigate(`/levels/assign-subjects/${level.id}`);
   };
 
-  // Toggle level expansion
   const toggleLevel = (levelId: number) => {
     setExpandedLevels((prev) => {
       const newSet = new Set(prev);
@@ -85,34 +78,27 @@ const LevelPage: React.FC = () => {
     });
   };
 
-
-
-  // Format branch name
   const formatBranch = (branch?: string) => {
     if (!branch) return 'General';
     return branch.charAt(0).toUpperCase() + branch.slice(1);
   };
 
-  // Calculate capacity percentage
   const getCapacityPercentage = (level: Level) => {
     if (!level.totalStudents || !level.maxStudents) return 0;
     return Math.round((level.totalStudents / level.maxStudents) * 100);
   };
 
-  // Get capacity color
   const getCapacityColor = (percentage: number) => {
     if (percentage >= 90) return 'text-red-600 bg-red-50';
     if (percentage >= 70) return 'text-yellow-600 bg-yellow-50';
     return 'text-green-600 bg-green-50';
   };
 
-  // Calculate total students across all levels
   const totalStudents = levels.reduce(
     (sum, level) => sum + (level.totalStudents || 0),
     0,
   );
 
-  // Calculate average capacity
   const averageCapacity = levels.length
     ? Math.round(
         levels.reduce((sum, level) => sum + getCapacityPercentage(level), 0) /
@@ -120,13 +106,11 @@ const LevelPage: React.FC = () => {
       )
     : 0;
 
-  // Calculate total subjects
   const totalSubjects = levels.reduce(
     (sum, level) => sum + (level.levelSubjects?.length || 0),
     0,
   );
 
-  // Loading State
   if (loading && levels.length === 0) {
     return (
       <LoadingScreen
@@ -142,7 +126,7 @@ const LevelPage: React.FC = () => {
       {/* Sub-Header */}
       <SubHeader
         title="Levels Management"
-        message={`Manage your educational levels`}
+        message="Manage your educational levels"
         onClick={() => navigate('/levels/add')}
         buttonName="Add New Level"
         Icon={School}
@@ -195,7 +179,7 @@ const LevelPage: React.FC = () => {
       {/* Levels List */}
       {filteredLevels.length > 0 ? (
         <div className="space-y-4">
-          {/* Desktop View */}
+          {/* ── Desktop View ─────────────────────────────────────── */}
           <div className="hidden lg:block space-y-3">
             {filteredLevels.map((level: Level, index: number) => {
               const branchStyle = getBranchStyle(level.branch);
@@ -209,35 +193,33 @@ const LevelPage: React.FC = () => {
                   key={level.id}
                   className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden transition-all hover:shadow-md"
                   style={{
-                    animation: `fadeIn 0.3s ease-in-out ${
-                      index * 0.05
-                    }s backwards`,
+                    animation: `fadeIn 0.3s ease-in-out ${index * 0.05}s backwards`,
                   }}
                 >
                   {/* Main Row */}
                   <div className="p-5">
-                    <div className="flex items-center gap-4">
-                      {/* Level Number Badge */}
+                    <div className="flex flex-wrap items-center gap-4">
+                      {/* Level Badge */}
                       <div
-                        className={`w-16 h-16 rounded-xl bg-gradient-to-br ${branchStyle.gradient} flex items-center justify-center text-white font-bold text-2xl shadow-lg flex-shrink-0`}
+                        className={`w-14 h-14 rounded-xl bg-gradient-to-br ${branchStyle.gradient} flex items-center justify-center text-white font-bold text-2xl shadow-lg flex-shrink-0`}
                       >
                         {level.levelNumber}
                       </div>
 
                       {/* Level Info */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-3 mb-2">
-                          <h3 className="text-lg font-bold text-slate-900">
+                      <div className="flex-1 min-w-[160px]">
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <h3 className="text-base font-bold text-slate-900">
                             Level {level.levelNumber}
                           </h3>
                           <span
-                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${branchStyle.bg} ${branchStyle.text} border ${branchStyle.border}`}
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${branchStyle.bg} ${branchStyle.text} border ${branchStyle.border}`}
                           >
-                            <GraduationCap className="w-3.5 h-3.5" />
+                            <GraduationCap className="w-3 h-3" />
                             {formatBranch(level.branch)}
                           </span>
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 border border-indigo-200">
-                            <BookOpen className="w-3.5 h-3.5" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 border border-indigo-200">
+                            <BookOpen className="w-3 h-3" />
                             {subjectCount} Subject
                             {subjectCount !== 1 ? 's' : ''}
                           </span>
@@ -246,27 +228,27 @@ const LevelPage: React.FC = () => {
                       </div>
 
                       {/* Capacity Info */}
-                      <div className="flex items-center gap-6">
-                        {/* Min/Max */}
+                      <div className="flex flex-wrap items-center gap-4 flex-shrink-0">
                         <div className="text-sm">
-                          <div className="text-slate-600 mb-1">Capacity</div>
+                          <div className="text-slate-500 text-xs mb-0.5">
+                            Capacity
+                          </div>
                           <div className="font-semibold text-slate-900">
-                            {level.minStudents || 0} - {level.maxStudents || 0}
+                            {level.minStudents || 0} – {level.maxStudents || 0}
                           </div>
                         </div>
 
-                        {/* Enrollment */}
-                        <div className="w-48">
-                          <div className="flex items-center justify-between text-sm mb-1">
-                            <span className="text-slate-600">Enrollment</span>
+                        <div className="w-36">
+                          <div className="flex items-center justify-between text-xs mb-1">
+                            <span className="text-slate-500">Enrollment</span>
                             <span
-                              className={`px-2 py-0.5 rounded-full text-xs font-semibold ${capacityColor}`}
+                              className={`px-1.5 py-0.5 rounded-full text-xs font-semibold ${capacityColor}`}
                             >
                               {capacityPercentage}%
                             </span>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <div className="flex-1 bg-slate-200 rounded-full h-2 overflow-hidden">
+                          <div className="flex items-center gap-1.5">
+                            <div className="flex-1 bg-slate-200 rounded-full h-1.5 overflow-hidden">
                               <div
                                 className={`h-full rounded-full transition-all duration-300 ${
                                   capacityPercentage >= 90
@@ -280,7 +262,7 @@ const LevelPage: React.FC = () => {
                                 }}
                               />
                             </div>
-                            <span className="text-xs font-medium text-slate-600 whitespace-nowrap">
+                            <span className="text-xs text-slate-500 whitespace-nowrap">
                               {level.totalStudents || 0}/
                               {level.maxStudents || 0}
                             </span>
@@ -289,42 +271,35 @@ const LevelPage: React.FC = () => {
                       </div>
 
                       {/* Actions */}
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1 ml-auto flex-shrink-0">
                         <button
                           onClick={() => handleEdit(level)}
-                          className="p-2.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                          aria-label={`Edit Level ${level.levelNumber}`}
+                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                           title="Edit Level"
                         >
                           <Edit className="w-4 h-4" />
                         </button>
-
-                        {/* NEW: Assign Subjects Button */}
                         <button
                           onClick={() => handleAssignSubjects(level)}
-                          className="p-2.5 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
-                          aria-label={`Assign subjects to Level ${level.levelNumber}`}
+                          className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
                           title="Assign Subjects"
                         >
                           <BookOpen className="w-4 h-4" />
                         </button>
-
                         <button
                           onClick={() => handleDelete(level.id)}
-                          className="p-2.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                          aria-label={`Delete Level ${level.levelNumber}`}
+                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                           title="Delete Level"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => toggleLevel(level.id)}
-                          className={`p-2.5 rounded-lg transition-colors ${
+                          className={`p-2 rounded-lg transition-colors ${
                             isExpanded
                               ? 'bg-slate-100 text-slate-700'
-                              : 'text-slate-600 hover:bg-slate-50'
+                              : 'text-slate-500 hover:bg-slate-50'
                           }`}
-                          aria-label={`${isExpanded ? 'Collapse' : 'Expand'} subjects`}
                         >
                           {isExpanded ? (
                             <ChevronUp className="w-4 h-4" />
@@ -336,7 +311,7 @@ const LevelPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Subjects List (Expandable) */}
+                  {/* Subjects Expandable */}
                   {isExpanded && (
                     <div className="border-t border-slate-200 bg-slate-50">
                       {level.levelSubjects && level.levelSubjects.length > 0 ? (
@@ -348,7 +323,6 @@ const LevelPage: React.FC = () => {
                                 Subjects ({level.levelSubjects.length})
                               </h4>
                             </div>
-                            {/* NEW: Manage Subjects Button */}
                             <button
                               onClick={() => handleAssignSubjects(level)}
                               className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
@@ -363,23 +337,21 @@ const LevelPage: React.FC = () => {
                                 key={levelSubject.id}
                                 className="bg-white rounded-lg p-4 border border-slate-200 hover:border-blue-300 hover:shadow-sm transition-all group"
                               >
-                                <div className="flex items-start justify-between mb-2">
-                                  <div className="flex items-center gap-2">
-                                    <div
-                                      className={`w-8 h-8 rounded-lg bg-gradient-to-br ${branchStyle.gradient} flex items-center justify-center text-white font-bold text-xs shadow-sm`}
-                                    >
-                                      {levelSubject.subject.code
-                                        .slice(0, 2)
-                                        .toUpperCase()}
-                                    </div>
-                                    <div>
-                                      <h5 className="font-semibold text-slate-900 text-sm group-hover:text-blue-600 transition-colors">
-                                        {levelSubject.subject.name}
-                                      </h5>
-                                      <p className="text-xs text-slate-500">
-                                        Code: {levelSubject.subject.code}
-                                      </p>
-                                    </div>
+                                <div className="flex items-center gap-2">
+                                  <div
+                                    className={`w-8 h-8 rounded-lg bg-gradient-to-br ${branchStyle.gradient} flex items-center justify-center text-white font-bold text-xs shadow-sm flex-shrink-0`}
+                                  >
+                                    {levelSubject.subject.code
+                                      .slice(0, 2)
+                                      .toUpperCase()}
+                                  </div>
+                                  <div>
+                                    <h5 className="font-semibold text-slate-900 text-sm group-hover:text-blue-600 transition-colors">
+                                      {levelSubject.subject.name}
+                                    </h5>
+                                    <p className="text-xs text-slate-500">
+                                      Code: {levelSubject.subject.code}
+                                    </p>
                                   </div>
                                 </div>
                               </div>
@@ -392,7 +364,6 @@ const LevelPage: React.FC = () => {
                           <p className="text-sm text-slate-500 mb-3">
                             No subjects assigned to this level yet
                           </p>
-                          {/* NEW: Assign First Subject Button */}
                           <button
                             onClick={() => handleAssignSubjects(level)}
                             className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
@@ -409,7 +380,7 @@ const LevelPage: React.FC = () => {
             })}
           </div>
 
-          {/* Mobile View */}
+          {/* ── Mobile View ───────────────────────────────────────── */}
           <div className="lg:hidden space-y-4">
             {filteredLevels.map((level: Level, index: number) => {
               const branchStyle = getBranchStyle(level.branch);
@@ -423,9 +394,7 @@ const LevelPage: React.FC = () => {
                   key={level.id}
                   className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden"
                   style={{
-                    animation: `fadeIn 0.3s ease-in-out ${
-                      index * 0.05
-                    }s backwards`,
+                    animation: `fadeIn 0.3s ease-in-out ${index * 0.05}s backwards`,
                   }}
                 >
                   <div className="p-4">
@@ -433,7 +402,7 @@ const LevelPage: React.FC = () => {
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center gap-3">
                         <div
-                          className={`w-14 h-14 rounded-xl bg-gradient-to-br ${branchStyle.gradient} flex items-center justify-center text-white font-bold text-xl shadow-md`}
+                          className={`w-14 h-14 rounded-xl bg-gradient-to-br ${branchStyle.gradient} flex items-center justify-center text-white font-bold text-xl shadow-md flex-shrink-0`}
                         >
                           {level.levelNumber}
                         </div>
@@ -448,7 +417,7 @@ const LevelPage: React.FC = () => {
                       </div>
                       <button
                         onClick={() => toggleLevel(level.id)}
-                        className={`p-2 rounded-lg transition-colors ${
+                        className={`p-2 rounded-lg transition-colors flex-shrink-0 ${
                           isExpanded
                             ? 'bg-slate-100 text-slate-700'
                             : 'text-slate-600 hover:bg-slate-50'
@@ -478,7 +447,6 @@ const LevelPage: React.FC = () => {
 
                     {/* Capacity Info */}
                     <div className="space-y-3 mb-4">
-                      {/* Min/Max */}
                       <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
                         <div className="flex items-center gap-2">
                           <Users className="w-4 h-4 text-slate-400" />
@@ -487,11 +455,10 @@ const LevelPage: React.FC = () => {
                           </span>
                         </div>
                         <span className="text-sm font-semibold text-slate-900">
-                          {level.minStudents || 0} - {level.maxStudents || 0}
+                          {level.minStudents || 0} – {level.maxStudents || 0}
                         </span>
                       </div>
 
-                      {/* Enrollment */}
                       <div className="p-3 bg-slate-50 rounded-lg space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="text-sm text-slate-600">
@@ -530,24 +497,21 @@ const LevelPage: React.FC = () => {
                     <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100">
                       <button
                         onClick={() => handleEdit(level)}
-                        className="px-3 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex flex-col items-center justify-center gap-1"
+                        className="py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex flex-col items-center gap-1"
                       >
                         <Edit className="w-4 h-4" />
                         <span className="text-xs">Edit</span>
                       </button>
-
-                      {/* NEW: Assign Button for Mobile */}
                       <button
                         onClick={() => handleAssignSubjects(level)}
-                        className="px-3 py-2 text-sm font-medium text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors flex flex-col items-center justify-center gap-1"
+                        className="py-2 text-sm font-medium text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors flex flex-col items-center gap-1"
                       >
                         <BookOpen className="w-4 h-4" />
                         <span className="text-xs">Assign</span>
                       </button>
-
                       <button
                         onClick={() => handleDelete(level.id)}
-                        className="px-3 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex flex-col items-center justify-center gap-1"
+                        className="py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex flex-col items-center gap-1"
                       >
                         <Trash2 className="w-4 h-4" />
                         <span className="text-xs">Delete</span>
@@ -555,7 +519,7 @@ const LevelPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Subjects List (Expandable) */}
+                  {/* Subjects Expandable */}
                   {isExpanded && (
                     <div className="border-t border-slate-200 bg-slate-50 p-4">
                       {level.levelSubjects && level.levelSubjects.length > 0 ? (
@@ -567,7 +531,6 @@ const LevelPage: React.FC = () => {
                                 Subjects ({level.levelSubjects.length})
                               </h4>
                             </div>
-                            {/* NEW: Manage Button for Mobile */}
                             <button
                               onClick={() => handleAssignSubjects(level)}
                               className="text-sm font-medium text-blue-600 hover:text-blue-700"
@@ -608,7 +571,6 @@ const LevelPage: React.FC = () => {
                           <p className="text-xs text-slate-500 mb-3">
                             No subjects assigned yet
                           </p>
-                          {/* NEW: Assign Button for Mobile Empty State */}
                           <button
                             onClick={() => handleAssignSubjects(level)}
                             className="text-sm font-medium text-blue-600 hover:text-blue-700"
@@ -663,6 +625,13 @@ const LevelPage: React.FC = () => {
           />
         </div>
       )}
+
+      <style>{`
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
     </div>
   );
 };

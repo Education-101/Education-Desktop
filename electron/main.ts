@@ -125,4 +125,3 @@ const menuTemplate: Electron.MenuItemConstructorOptions[] = [
     ],
   },
 ];
-app.whenReady().then(createWindow);

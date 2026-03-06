@@ -10455,7 +10455,6 @@ const menuTemplate = [
     ]
   }
 ];
-app.whenReady().then(createWindow);
 export {
   MAIN_DIST,
   RENDERER_DIST,
