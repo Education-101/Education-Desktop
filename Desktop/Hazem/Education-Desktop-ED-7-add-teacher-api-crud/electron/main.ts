@@ -1,14 +1,15 @@
-import { app, BrowserWindow, Menu } from "electron";
-import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
-import path from "node:path";
-import { setUpTeacher } from "./ipc/ipc-teacher";
-import { setupIpcTeacherSubjectsHandlers } from "./ipc/ipc-teacherSubject";
-import { setupIpcLevelSubjectsHandlers } from "./ipc/ipc-levelSubject";
-import { setupIpcTeacherAvailabilityHandlers } from "./ipc/ipc-teacherAvailability";
-import { setupTeacherClassHandlers } from "./ipc/ipc-teacherClass";
-import { setUpSubject } from "./ipc/ipc-subject";
-import { setUpLevel } from "./ipc/ipc-level";
+import { app, BrowserWindow, Menu } from 'electron';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { setUpTeacher } from './ipc/ipc-teacher';
+import { setupIpcTeacherSubjectsHandlers } from './ipc/ipc-teacherSubject';
+import { setupIpcLevelSubjectsHandlers } from './ipc/ipc-levelSubject';
+import { setupIpcTeacherAvailabilityHandlers } from './ipc/ipc-teacherAvailability';
+import { setupTeacherClassHandlers } from './ipc/ipc-teacherClass';
+import { setUpSubject } from './ipc/ipc-subject';
+import { setUpLevel } from './ipc/ipc-level';
+import { setUpSchool } from './ipc/ipc-School';
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -21,25 +22,25 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // │ │ ├── main.js
 // │ │ └── preload.mjs
 // │
-process.env.APP_ROOT = path.join(__dirname, "..");
+process.env.APP_ROOT = path.join(__dirname, '..');
 
 // 🚧 Use ['ENV_NAME'] avoid vite:define plugin - Vite@2.x
-export const VITE_DEV_SERVER_URL = process.env["VITE_DEV_SERVER_URL"];
-export const MAIN_DIST = path.join(process.env.APP_ROOT, "dist-electron");
-export const RENDERER_DIST = path.join(process.env.APP_ROOT, "dist");
+export const VITE_DEV_SERVER_URL = process.env['VITE_DEV_SERVER_URL'];
+export const MAIN_DIST = path.join(process.env.APP_ROOT, 'dist-electron');
+export const RENDERER_DIST = path.join(process.env.APP_ROOT, 'dist');
 
 process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL
-  ? path.join(process.env.APP_ROOT, "public")
+  ? path.join(process.env.APP_ROOT, 'public')
   : RENDERER_DIST;
 
 let win: BrowserWindow | null;
 function createWindow() {
   win = new BrowserWindow({
-    icon: path.join(process.env.VITE_PUBLIC, "electron-vite.svg"),
+    icon: path.join(process.env.VITE_PUBLIC, 'electron-vite.svg'),
     webPreferences: {
-      preload: path.join(__dirname, "preload.mjs"),
+      preload: path.join(__dirname, 'preload.mjs'),
     },
-    title: "Education-101",
+    title: 'Education-101',
     width: 1200,
     height: 800,
     minWidth: 1000, // minimum width
@@ -48,7 +49,22 @@ function createWindow() {
   // menu
   const menu = Menu.buildFromTemplate(menuTemplate);
   Menu.setApplicationMenu(menu);
-  //apis
+
+  // Test active push message to Renderer-process.
+  win.webContents.on('did-finish-load', () => {
+    win?.webContents.send('main-process-message', new Date().toLocaleString());
+  });
+
+  if (VITE_DEV_SERVER_URL) {
+    win.loadURL(VITE_DEV_SERVER_URL);
+  } else {
+    // win.loadFile('dist/index.html')
+    win.loadFile(path.join(RENDERER_DIST, 'index.html'));
+  }
+}
+app.whenReady().then(() => {
+  // ✅ register all handlers FIRST before creating the window
+  setUpSchool();
   setUpTeacher();
   setUpSubject();
   setUpLevel();
@@ -56,30 +72,21 @@ function createWindow() {
   setupIpcLevelSubjectsHandlers();
   setupIpcTeacherAvailabilityHandlers();
   setupTeacherClassHandlers();
-  // Test active push message to Renderer-process.
-  win.webContents.on("did-finish-load", () => {
-    win?.webContents.send("main-process-message", new Date().toLocaleString());
-  });
 
-  if (VITE_DEV_SERVER_URL) {
-    win.loadURL(VITE_DEV_SERVER_URL);
-  } else {
-    // win.loadFile('dist/index.html')
-    win.loadFile(path.join(RENDERER_DIST, "index.html"));
-  }
-}
-
+  // THEN create the window
+  createWindow();
+});
 // Quit when all windows are closed, except on macOS. There, it's common
 // for applications and their menu bar to stay active until the user quits
 // explicitly with Cmd + Q.
-app.on("window-all-closed", () => {
-  if (process.platform !== "darwin") {
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
     app.quit();
     win = null;
   }
 });
 
-app.on("activate", () => {
+app.on('activate', () => {
   // On OS X it's common to re-create a window in the app when the
   // dock icon is clicked and there are no other windows open.
   if (BrowserWindow.getAllWindows().length === 0) {
@@ -88,31 +95,31 @@ app.on("activate", () => {
 });
 const menuTemplate: Electron.MenuItemConstructorOptions[] = [
   {
-    label: "File",
+    label: 'File',
     submenu: [
       {
-        label: "Reload",
-        accelerator: "CmdOrCtrl+R",
+        label: 'Reload',
+        accelerator: 'CmdOrCtrl+R',
         click: (_, win) => win?.reload(),
       },
       {
-        label: "Close",
-        accelerator: "CmdOrCtrl+Q",
+        label: 'Close',
+        accelerator: 'CmdOrCtrl+Q',
         click: () => app.quit(),
       },
     ],
   },
   {
-    label: "View",
-    submenu: [{ role: "togglefullscreen" }, { role: "toggleDevTools" }],
+    label: 'View',
+    submenu: [{ role: 'togglefullscreen' }, { role: 'toggleDevTools' }],
   },
   {
-    label: "Help",
+    label: 'Help',
     submenu: [
       {
-        label: "About",
+        label: 'About',
         click: () => {
-          console.log("About clicked");
+          console.log('About clicked');
         },
       },
     ],
