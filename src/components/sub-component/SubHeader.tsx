@@ -1,7 +1,7 @@
 import { LucideIcon, Plus } from 'lucide-react';
 
 interface SubHeaderProps {
-  onClick: () => void;
+  onClick?: () => void; // no onClick = no button
   Icon: LucideIcon;
   title: string;
   message?: string;
@@ -25,13 +25,15 @@ const SubHeader: React.FC<SubHeaderProps> = ({
         </h2>
         <p className="text-gray-600 mt-2">{message}</p>
       </div>
-      <button
-        onClick={onClick}
-        className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:from-blue-700 hover:to-indigo-700 shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
-      >
-        <Plus className="w-5 h-5" />
-        {buttonName}
-      </button>
+      {onClick && (
+        <button
+          onClick={onClick}
+          className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:from-blue-700 hover:to-indigo-700 shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
+        >
+          <Plus className="w-5 h-5" />
+          {buttonName}
+        </button>
+      )}
     </div>
   );
 };

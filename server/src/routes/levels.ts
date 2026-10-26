@@ -1,6 +1,8 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 import type { Db } from '../db';
+import { access } from '../lib/auth';
+import { resolvers } from '../lib/resolvers';
 import type { Prisma } from '../../generated/prisma/client';
 import { conflict, notFound } from '../lib/errors';
 import {
@@ -42,7 +44,8 @@ const formatCurriculum = (rows: CurriculumRow[]) =>
 export const levelCollectionRoutes =
   (db: Db): FastifyPluginAsync =>
   async (app) => {
-    app.get('/levels', async (request) => {
+    const r = resolvers(db);
+    app.get('/levels', access({ school: r.school() }), async (request) => {
       const { schoolId } = SchoolParams.parse(request.params);
       const { page, pageSize, search } = ListQuery.parse(request.query);
       const numericSearch = Number(search);
@@ -73,7 +76,7 @@ export const levelCollectionRoutes =
       };
     });
 
-    app.post('/levels', async (request, reply) => {
+    app.post('/levels', access({ school: r.school() }), async (request, reply) => {
       const { schoolId } = SchoolParams.parse(request.params);
       const data = LevelBody.parse(request.body);
       const level = await db.level.create({ data: { ...data, schoolId } });
@@ -81,7 +84,7 @@ export const levelCollectionRoutes =
     });
 
     /** Curriculum by level number + branch instead of id */
-    app.get('/levels/by-number', async (request) => {
+    app.get('/levels/by-number', access({ school: r.school() }), async (request) => {
       const { schoolId } = SchoolParams.parse(request.params);
       const { levelNumber, branch } = z
         .object({ levelNumber: z.coerce.number().int().positive(), branch: optionalText })
@@ -114,24 +117,25 @@ export const levelCollectionRoutes =
 export const levelItemRoutes =
   (db: Db): FastifyPluginAsync =>
   async (app) => {
+    const r = resolvers(db);
     const Params = idParams('id');
     const LevelIdParams = idParams('levelId');
 
-    app.put('/levels/:id', async (request) => {
+    app.put('/levels/:id', access({ school: r.level() }), async (request) => {
       const { id } = Params.parse(request.params);
       const data = LevelBody.partial().parse(request.body);
       const level = await db.level.update({ where: { id }, data });
       return { success: true, data: level };
     });
 
-    app.delete('/levels/:id', async (request) => {
+    app.delete('/levels/:id', access({ school: r.level() }), async (request) => {
       const { id } = Params.parse(request.params);
       await db.level.delete({ where: { id } });
       return { success: true };
     });
 
     // ── Curriculum: subjects + weekly hours for every class of the level ─────
-    app.get('/levels/:levelId/subjects', async (request) => {
+    app.get('/levels/:levelId/subjects', access({ school: r.level('levelId') }), async (request) => {
       const { levelId } = LevelIdParams.parse(request.params);
       const level = await db.level.findUnique({ where: { id: levelId } });
       if (!level) throw notFound(`Level with ID ${levelId}`);
@@ -160,7 +164,7 @@ export const levelItemRoutes =
     });
 
     /** Replace the level's subject list with exactly `subjects`. */
-    app.put('/levels/:levelId/subjects', async (request) => {
+    app.put('/levels/:levelId/subjects', access({ school: r.level('levelId') }), async (request) => {
       const { levelId } = LevelIdParams.parse(request.params);
       const { subjects, hoursPerWeek } = z
         .object({
@@ -210,7 +214,7 @@ export const levelItemRoutes =
       return { success: true, data: result };
     });
 
-    app.delete('/levels/:levelId/subjects/:subjectId', async (request) => {
+    app.delete('/levels/:levelId/subjects/:subjectId', access({ school: r.level('levelId') }), async (request) => {
       const { levelId, subjectId } = idParams('levelId', 'subjectId').parse(
         request.params,
       );
@@ -221,7 +225,7 @@ export const levelItemRoutes =
     });
 
     // ── A class's subjects = its level's curriculum ──────────────────────────
-    app.get('/classes/:classId/subjects', async (request) => {
+    app.get('/classes/:classId/subjects', access({ school: r.class('classId') }), async (request) => {
       const { classId } = idParams('classId').parse(request.params);
       const class_ = await db.class.findUnique({
         where: { id: classId },

@@ -6,6 +6,7 @@ import {
   teacherReducer,
   LevelSlice,
   SchoolSlice,
+  AuthSlice,
 } from './slices';
 // `combineSlices` automatically combines the reducers using
 // their `reducerPath`s, therefore we no longer need to call `combineReducers`.
@@ -14,6 +15,7 @@ const rootReducer = combineSlices({
   subjects: subjectReducer,
   levels: LevelSlice,
   school: SchoolSlice,
+  auth: AuthSlice,
   // ...other reducers
 });
 // Infer the `RootState` type from the root reducer

@@ -9,33 +9,21 @@ import {
   availabilityApi,
   teacherClassApi,
   dashboardApi,
+  authApi,
+  usersApi,
 } from './api';
-// --------- Expose some API to the Renderer process ---------
-contextBridge.exposeInMainWorld("ipcRenderer", {
-  on(...args: Parameters<typeof ipcRenderer.on>) {
-    const [channel, listener] = args;
-    return ipcRenderer.on(channel, (event, ...args) =>
-      listener(event, ...args),
-    );
-  },
-  off(...args: Parameters<typeof ipcRenderer.off>) {
-    const [channel, ...omit] = args;
-    return ipcRenderer.off(channel, ...omit);
-  },
-  send(...args: Parameters<typeof ipcRenderer.send>) {
-    const [channel, ...omit] = args;
-    return ipcRenderer.send(channel, ...omit);
-  },
-  invoke(...args: Parameters<typeof ipcRenderer.invoke>) {
-    const [channel, ...omit] = args;
-    return ipcRenderer.invoke(channel, ...omit);
-  },
-
-  // You can expose other APTs you need here.
-  // ...
-});
+// The page gets window.api (one function per server route) and one event.
+// No raw ipcRenderer: the page cannot reach any other IPC channel.
 
 const api = {
+  /** Called when the server ends the session; returns an unsubscribe function. */
+  onAuthExpired: (callback: () => void) => {
+    const listener = () => callback();
+    ipcRenderer.on("auth:expired", listener);
+    return () => {
+      ipcRenderer.off("auth:expired", listener);
+    };
+  },
   ...schoolApi,
   ...teacherApi,
   ...subjectApi,
@@ -45,6 +33,8 @@ const api = {
   ...availabilityApi,
   ...teacherClassApi,
   ...dashboardApi,
+  ...authApi,
+  ...usersApi,
 };
 contextBridge.exposeInMainWorld("api", api);
 

@@ -11,6 +11,7 @@ import {
   BookMarked,
 } from 'lucide-react';
 import SubHeader from '../../components/sub-component/SubHeader';
+import { useCanManage } from '../../hooks/useCanManage';
 import StatsCards from '../../components/sub-component/StatsCards';
 import Pagination from '../../components/Pagination';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -20,6 +21,7 @@ import { useSubjectForm } from '../../hooks/useSubject';
 import { Subject } from '../../types/subjectTypes';
 
 const SubjectPage: React.FC = () => {
+  const canManage = useCanManage(); // false in view-only schools
   const navigate = useNavigate();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
@@ -73,7 +75,7 @@ const SubjectPage: React.FC = () => {
       <SubHeader
         title="Subjects Management"
         message={`Manage your subjects`}
-        onClick={() => navigate('/subjects/add')}
+        onClick={canManage ? () => navigate('/subjects/add') : undefined}
         buttonName="Add New Subject"
         Icon={BookMarked}
       />
@@ -165,20 +167,24 @@ const SubjectPage: React.FC = () => {
                     {/* Actions */}
                     <td className="px-6 py-4">
                       <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => handleEdit(subject)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                          aria-label={`Edit ${subject.name}`}
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(subject.id)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                          aria-label={`Delete ${subject.name}`}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        {canManage && (
+                          <button
+                            onClick={() => handleEdit(subject)}
+                            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                            aria-label={`Edit ${subject.name}`}
+                          >
+                            <Edit className="w-4 h-4" />
+                          </button>
+                        )}
+                        {canManage && (
+                          <button
+                            onClick={() => handleDelete(subject.id)}
+                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            aria-label={`Delete ${subject.name}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -224,20 +230,24 @@ const SubjectPage: React.FC = () => {
 
                 {/* Actions */}
                 <div className="flex gap-2 pt-3 border-t border-slate-100">
-                  <button
-                    onClick={() => handleEdit(subject)}
-                    className="flex-1 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center justify-center gap-2"
-                  >
-                    <Edit className="w-4 h-4" />
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => handleDelete(subject.id)}
-                    className="flex-1 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center justify-center gap-2"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                    Delete
-                  </button>
+                  {canManage && (
+                    <button
+                      onClick={() => handleEdit(subject)}
+                      className="flex-1 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center justify-center gap-2"
+                    >
+                      <Edit className="w-4 h-4" />
+                      Edit
+                    </button>
+                  )}
+                  {canManage && (
+                    <button
+                      onClick={() => handleDelete(subject.id)}
+                      className="flex-1 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center justify-center gap-2"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      Delete
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -260,7 +270,7 @@ const SubjectPage: React.FC = () => {
                   : 'Get started by adding your first Subject to the system'}
               </p>
             </div>
-            {!searchQuery && (
+            {!searchQuery && canManage && (
               <button
                 onClick={() => navigate('/subjects/add')}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 active:bg-blue-800 transition-colors shadow-md hover:shadow-lg"

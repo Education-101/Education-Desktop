@@ -1,6 +1,8 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 import type { Db } from '../db';
+import { access } from '../lib/auth';
+import { resolvers } from '../lib/resolvers';
 import type { Prisma } from '../../generated/prisma/client';
 import { notFound } from '../lib/errors';
 import { assertSameSchool } from '../lib/scope';
@@ -34,7 +36,8 @@ const AvailabilityBody = z
 export const teacherCollectionRoutes =
   (db: Db): FastifyPluginAsync =>
   async (app) => {
-    app.get('/teachers', async (request) => {
+    const r = resolvers(db);
+    app.get('/teachers', access({ school: r.school() }), async (request) => {
       const { schoolId } = SchoolParams.parse(request.params);
       const { page, pageSize, search } = ListQuery.parse(request.query);
 
@@ -74,7 +77,7 @@ export const teacherCollectionRoutes =
       };
     });
 
-    app.post('/teachers', async (request, reply) => {
+    app.post('/teachers', access({ school: r.school() }), async (request, reply) => {
       const { schoolId } = SchoolParams.parse(request.params);
       const data = TeacherBody.parse(request.body);
       const teacher = await db.teacher.create({ data: { ...data, schoolId } });
@@ -86,24 +89,25 @@ export const teacherCollectionRoutes =
 export const teacherItemRoutes =
   (db: Db): FastifyPluginAsync =>
   async (app) => {
+    const r = resolvers(db);
     const TeacherParams = idParams('id');
     const TeacherIdParams = idParams('teacherId');
 
-    app.put('/teachers/:id', async (request) => {
+    app.put('/teachers/:id', access({ school: r.teacher() }), async (request) => {
       const { id } = TeacherParams.parse(request.params);
       const data = TeacherBody.partial().parse(request.body);
       const teacher = await db.teacher.update({ where: { id }, data });
       return { success: true, data: teacher };
     });
 
-    app.delete('/teachers/:id', async (request) => {
+    app.delete('/teachers/:id', access({ school: r.teacher() }), async (request) => {
       const { id } = TeacherParams.parse(request.params);
       await db.teacher.delete({ where: { id } });
       return { success: true };
     });
 
     // ── Subjects a teacher can teach ─────────────────────────────────────────
-    app.get('/teachers/:teacherId/subjects', async (request) => {
+    app.get('/teachers/:teacherId/subjects', access({ school: r.teacher('teacherId') }), async (request) => {
       const { teacherId } = TeacherIdParams.parse(request.params);
       const teacher = await db.teacher.findUnique({ where: { id: teacherId } });
       if (!teacher) throw notFound(`Teacher with ID ${teacherId}`);
@@ -122,7 +126,7 @@ export const teacherItemRoutes =
       return { success: true, data, count: data.length };
     });
 
-    app.post('/teachers/:teacherId/subjects', async (request) => {
+    app.post('/teachers/:teacherId/subjects', access({ school: r.teacher('teacherId') }), async (request) => {
       const { teacherId } = TeacherIdParams.parse(request.params);
       const { subjectId } = z.object({ subjectId: z.number().int().positive() }).parse(request.body);
 
@@ -141,7 +145,7 @@ export const teacherItemRoutes =
       return { success: true, data: teacherSubject };
     });
 
-    app.delete('/teachers/:teacherId/subjects/:subjectId', async (request) => {
+    app.delete('/teachers/:teacherId/subjects/:subjectId', access({ school: r.teacher('teacherId') }), async (request) => {
       const { teacherId, subjectId } = idParams('teacherId', 'subjectId').parse(
         request.params,
       );
@@ -152,7 +156,7 @@ export const teacherItemRoutes =
     });
 
     // ── Weekly availability ──────────────────────────────────────────────────
-    app.get('/teachers/:teacherId/availability', async (request) => {
+    app.get('/teachers/:teacherId/availability', access({ school: r.teacher('teacherId') }), async (request) => {
       const { teacherId } = TeacherIdParams.parse(request.params);
       const availability = await db.teacherAvailability.findMany({
         where: { teacherId },
@@ -161,7 +165,7 @@ export const teacherItemRoutes =
       return { success: true, data: availability };
     });
 
-    app.post('/teachers/:teacherId/availability', async (request, reply) => {
+    app.post('/teachers/:teacherId/availability', access({ school: r.teacher('teacherId') }), async (request, reply) => {
       const { teacherId } = TeacherIdParams.parse(request.params);
       const data = AvailabilityBody.parse(request.body);
       const teacher = await db.teacher.findUnique({ where: { id: teacherId } });
@@ -172,7 +176,7 @@ export const teacherItemRoutes =
       return reply.status(201).send({ success: true, data: availability });
     });
 
-    app.delete('/availability/:id', async (request) => {
+    app.delete('/availability/:id', access({ school: r.availability() }), async (request) => {
       const { id } = idParams('id').parse(request.params);
       await db.teacherAvailability.delete({ where: { id } });
       return { success: true };

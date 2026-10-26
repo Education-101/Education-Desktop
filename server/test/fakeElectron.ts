@@ -7,6 +7,10 @@ export const ipcMain = {
   handle: (channel: string, handler: Handler) => handlers.set(channel, handler),
 };
 
+// tokenStore.ts imports these; the test uses its in-memory store instead
+export const app = {};
+export const safeStorage = {};
+
 export const ipcRenderer = {
   invoke: async (channel: string, ...args: unknown[]) => {
     const handler = handlers.get(channel);

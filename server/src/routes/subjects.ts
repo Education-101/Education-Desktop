@@ -1,6 +1,8 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 import type { Db } from '../db';
+import { access } from '../lib/auth';
+import { resolvers } from '../lib/resolvers';
 import type { Prisma } from '../../generated/prisma/client';
 import {
   idParams,
@@ -19,7 +21,8 @@ const SubjectBody = z.object({
 export const subjectCollectionRoutes =
   (db: Db): FastifyPluginAsync =>
   async (app) => {
-    app.get('/subjects', async (request) => {
+    const r = resolvers(db);
+    app.get('/subjects', access({ school: r.school() }), async (request) => {
       const { schoolId } = SchoolParams.parse(request.params);
       const { page, pageSize, search } = ListQuery.parse(request.query);
 
@@ -48,7 +51,7 @@ export const subjectCollectionRoutes =
       };
     });
 
-    app.post('/subjects', async (request, reply) => {
+    app.post('/subjects', access({ school: r.school() }), async (request, reply) => {
       const { schoolId } = SchoolParams.parse(request.params);
       const data = SubjectBody.parse(request.body);
       const subject = await db.subject.create({ data: { ...data, schoolId } });
@@ -60,16 +63,17 @@ export const subjectCollectionRoutes =
 export const subjectItemRoutes =
   (db: Db): FastifyPluginAsync =>
   async (app) => {
+    const r = resolvers(db);
     const Params = idParams('id');
 
-    app.put('/subjects/:id', async (request) => {
+    app.put('/subjects/:id', access({ school: r.subject() }), async (request) => {
       const { id } = Params.parse(request.params);
       const data = SubjectBody.partial().parse(request.body);
       const subject = await db.subject.update({ where: { id }, data });
       return { success: true, data: subject };
     });
 
-    app.delete('/subjects/:id', async (request) => {
+    app.delete('/subjects/:id', access({ school: r.subject() }), async (request) => {
       const { id } = Params.parse(request.params);
       await db.subject.delete({ where: { id } });
       return { success: true };

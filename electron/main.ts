@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import 'dotenv/config';
 import { registerApiProxy } from './apiProxy';
+import { keychainTokenStore } from './tokenStore';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -43,11 +44,6 @@ function createWindow() {
   const menu = Menu.buildFromTemplate(menuTemplate);
   Menu.setApplicationMenu(menu);
 
-  // Test active push message to Renderer-process.
-  win.webContents.on('did-finish-load', () => {
-    win?.webContents.send('main-process-message', new Date().toLocaleString());
-  });
-
   if (VITE_DEV_SERVER_URL) {
     win.loadURL(VITE_DEV_SERVER_URL);
   } else {
@@ -56,8 +52,13 @@ function createWindow() {
   }
 }
 app.whenReady().then(() => {
-  // ✅ register all handlers FIRST before creating the window
- registerApiProxy();
+  // register IPC handlers before creating the window
+  registerApiProxy({
+    tokens: keychainTokenStore(),
+    // the server rejected the saved login: send every window to sign-in
+    onSignedOut: () =>
+      BrowserWindow.getAllWindows().forEach((w) => w.webContents.send('auth:expired')),
+  });
 
   // THEN create the window
   createWindow();

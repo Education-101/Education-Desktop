@@ -13,6 +13,7 @@ import {
   UserCircle2,
 } from 'lucide-react';
 import SubHeader from '../../components/sub-component/SubHeader';
+import { useCanManage } from '../../hooks/useCanManage';
 import StatsCards from '../../components/sub-component/StatsCards';
 import { Teacher } from '../../types/teacherType';
 import { useTeacherForm } from '../../hooks/useTeacher';
@@ -22,6 +23,7 @@ import ErrorAleart from '../../components/ErrorAleart';
 import FilterInput from '../../components/sub-component/FilterInput';
 
 const TeachersPage: React.FC = () => {
+  const canManage = useCanManage(); // false in view-only schools
   const navigate = useNavigate();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
@@ -92,7 +94,7 @@ const TeachersPage: React.FC = () => {
       <SubHeader
         title="Teachers Management"
         message={`Manage your teaching staff`}
-        onClick={() => navigate('/teachers/add')}
+        onClick={canManage ? () => navigate('/teachers/add') : undefined}
         buttonName="Add New Teacher"
         Icon={Users}
       />
@@ -233,20 +235,24 @@ const TeachersPage: React.FC = () => {
                     {/* Actions */}
                     <td className="px-6 py-4">
                       <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => handleEdit(teacher)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                          aria-label={`Edit ${teacher.name}`}
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(teacher.id)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                          aria-label={`Delete ${teacher.name}`}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        {canManage && (
+                          <button
+                            onClick={() => handleEdit(teacher)}
+                            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                            aria-label={`Edit ${teacher.name}`}
+                          >
+                            <Edit className="w-4 h-4" />
+                          </button>
+                        )}
+                        {canManage && (
+                          <button
+                            onClick={() => handleDelete(teacher.id)}
+                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            aria-label={`Delete ${teacher.name}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -326,20 +332,24 @@ const TeachersPage: React.FC = () => {
 
                 {/* Actions */}
                 <div className="flex gap-2 pt-3 border-t border-slate-100">
-                  <button
-                    onClick={() => handleEdit(teacher)}
-                    className="flex-1 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center justify-center gap-2"
-                  >
-                    <Edit className="w-4 h-4" />
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => handleDelete(teacher.id)}
-                    className="flex-1 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center justify-center gap-2"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                    Delete
-                  </button>
+                  {canManage && (
+                    <button
+                      onClick={() => handleEdit(teacher)}
+                      className="flex-1 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center justify-center gap-2"
+                    >
+                      <Edit className="w-4 h-4" />
+                      Edit
+                    </button>
+                  )}
+                  {canManage && (
+                    <button
+                      onClick={() => handleDelete(teacher.id)}
+                      className="flex-1 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center justify-center gap-2"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      Delete
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -362,7 +372,7 @@ const TeachersPage: React.FC = () => {
                   : 'Get started by adding your first teacher to the system'}
               </p>
             </div>
-            {!searchQuery && (
+            {!searchQuery && canManage && (
               <button
                 onClick={() => navigate('/teachers/add')}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 active:bg-blue-800 transition-colors shadow-md hover:shadow-lg"

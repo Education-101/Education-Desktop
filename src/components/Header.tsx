@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Bell, School as SchoolIcon } from 'lucide-react';
 import { useSchoolForm } from '../hooks/useSchool';
+import { useCanManage } from '../hooks/useCanManage';
 const today = new Date();
 
 const dayName = today.toLocaleDateString('en-US', {
@@ -16,6 +17,7 @@ const fullDate = today.toLocaleDateString('en-US', {
 const Header: React.FC = () => {
   const { schools, currentSchoolId, selectCurrentSchool, refreshList } =
     useSchoolForm();
+  const canManage = useCanManage();
 
   useEffect(() => {
     refreshList();
@@ -44,6 +46,11 @@ const Header: React.FC = () => {
               ))}
             </select>
           </label>
+          {currentSchoolId && !canManage && (
+            <span className="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-xs font-medium">
+              View only
+            </span>
+          )}
           <div className="hidden md:flex items-center gap-3 ml-4">
             <div className="px-3 py-1 bg-green-50 text-green-700 rounded-full text-xs font-medium flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>

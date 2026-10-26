@@ -18,6 +18,8 @@ export interface School extends SchoolClassCounts {
   createdAt: string;
   updatedAt: string;
   _count?: { teachers: number; classes: number; levels: number };
+  /** What the signed-in user may do here (super admins: always MANAGE) */
+  access: 'VIEW' | 'MANAGE';
 }
 
 export interface SchoolFormData extends SchoolClassCounts {

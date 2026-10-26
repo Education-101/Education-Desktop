@@ -1,6 +1,9 @@
 import Fastify, { type FastifyServerOptions } from 'fastify';
 import type { Db } from './db';
+import { access, installAuth } from './lib/auth';
 import { errorHandler, notFound } from './lib/errors';
+import { authRoutes } from './routes/auth';
+import { userRoutes } from './routes/users';
 import { SchoolParams } from './lib/validation';
 import { schoolRoutes } from './routes/schools';
 import { teacherCollectionRoutes, teacherItemRoutes } from './routes/teachers';
@@ -26,11 +29,16 @@ export const buildApp = (db: Db, opts: FastifyServerOptions = {}) => {
       .send({ success: false, error: `No route ${request.method} ${request.url}` }),
   );
 
-  app.get('/health', async () => {
+  // Before any route: every route must declare an access rule (see lib/auth.ts)
+  installAuth(app, db);
+
+  app.get('/health', access({ public: true }), async () => {
     await db.$queryRaw`SELECT 1`;
     return { success: true, data: { status: 'ok' } };
   });
 
+  app.register(authRoutes(db));
+  app.register(userRoutes(db));
   app.register(schoolRoutes(db));
 
   // Everything inside one school
@@ -43,7 +51,7 @@ export const buildApp = (db: Db, opts: FastifyServerOptions = {}) => {
           select: { id: true },
         });
         if (!school) throw notFound('School');
-        // Phase 3: check the signed-in user may access this school
+        // (who may access it was already checked by the route's access rule)
       });
       scoped.register(teacherCollectionRoutes(db));
       scoped.register(subjectCollectionRoutes(db));

@@ -13,6 +13,7 @@ import StatsCards from '../../components/sub-component/StatsCards';
 import LoadingScreen from '../../components/LoadingScreen';
 import ErrorAleart from '../../components/ErrorAleart';
 import { useSchoolForm } from '../../hooks/useSchool';
+import { useAppSelector } from '../../redux/hooks';
 import { School } from '../../types/schoolTypes';
 
 const SchoolPage: React.FC = () => {
@@ -28,6 +29,8 @@ const SchoolPage: React.FC = () => {
     pickNavigationToSchool,
     startNewSchool,
   } = useSchoolForm();
+  // Only the super admin adds or deletes schools; editing needs MANAGE access
+  const isSuperAdmin = useAppSelector((s) => s.auth.user?.role === 'SUPER_ADMIN');
 
   // Defensive guard — Redux may return null before first fetch resolves
   const schools: School[] = rawSchools ?? [];
@@ -80,10 +83,14 @@ const SchoolPage: React.FC = () => {
       <SubHeader
         title="School Management"
         message="View and manage your schools"
-        onClick={() => {
-          startNewSchool();
-          navigate('/school/add');
-        }}
+        onClick={
+          isSuperAdmin
+            ? () => {
+                startNewSchool();
+                navigate('/school/add');
+              }
+            : undefined
+        }
         buttonName="Add New School"
         Icon={SchoolIcon}
       />
@@ -196,20 +203,24 @@ const SchoolPage: React.FC = () => {
                     {/* Actions */}
                     <td className="px-6 py-4">
                       <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => handleEdit(s)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                          aria-label={`Edit school ${s.name}`}
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(s.id)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                          aria-label={`Delete school ${s.name}`}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        {s.access === 'MANAGE' && (
+                          <button
+                            onClick={() => handleEdit(s)}
+                            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                            aria-label={`Edit school ${s.name}`}
+                          >
+                            <Edit className="w-4 h-4" />
+                          </button>
+                        )}
+                        {isSuperAdmin && (
+                          <button
+                            onClick={() => handleDelete(s.id)}
+                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            aria-label={`Delete school ${s.name}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -269,18 +280,22 @@ const SchoolPage: React.FC = () => {
                 </div>
 
                 <div className="flex gap-2 pt-3 border-t border-slate-100">
-                  <button
-                    onClick={() => handleEdit(s)}
-                    className="flex-1 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center justify-center gap-2"
-                  >
-                    <Edit className="w-4 h-4" /> Edit
-                  </button>
-                  <button
-                    onClick={() => handleDelete(s.id)}
-                    className="flex-1 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center justify-center gap-2"
-                  >
-                    <Trash2 className="w-4 h-4" /> Delete
-                  </button>
+                  {s.access === 'MANAGE' && (
+                    <button
+                      onClick={() => handleEdit(s)}
+                      className="flex-1 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center justify-center gap-2"
+                    >
+                      <Edit className="w-4 h-4" /> Edit
+                    </button>
+                  )}
+                  {isSuperAdmin && (
+                    <button
+                      onClick={() => handleDelete(s.id)}
+                      className="flex-1 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center justify-center gap-2"
+                    >
+                      <Trash2 className="w-4 h-4" /> Delete
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -298,19 +313,23 @@ const SchoolPage: React.FC = () => {
                 No Schools yet
               </h3>
               <p className="text-sm text-slate-600">
-                Get started by adding your first school to the system
+                {isSuperAdmin
+                  ? 'Get started by adding your first school to the system'
+                  : 'No school has been assigned to you yet. Ask the super admin for access.'}
               </p>
             </div>
-            <button
-              onClick={() => {
-                startNewSchool();
-                navigate('/school/add');
-              }}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-violet-600 text-white rounded-lg font-semibold hover:bg-violet-700 active:bg-violet-800 transition-colors shadow-md hover:shadow-lg"
-            >
-              <Plus className="w-5 h-5" />
-              Add Your First School
-            </button>
+            {isSuperAdmin && (
+              <button
+                onClick={() => {
+                  startNewSchool();
+                  navigate('/school/add');
+                }}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-violet-600 text-white rounded-lg font-semibold hover:bg-violet-700 active:bg-violet-800 transition-colors shadow-md hover:shadow-lg"
+              >
+                <Plus className="w-5 h-5" />
+                Add Your First School
+              </button>
+            )}
           </div>
         </div>
       )}

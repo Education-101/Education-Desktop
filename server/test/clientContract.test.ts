@@ -9,6 +9,8 @@ type Result = { success: boolean; error?: string; data?: any; [k: string]: any }
 
 let server: Awaited<ReturnType<typeof startTestServer>>;
 let api: Record<string, (...args: never[]) => Promise<Result>>;
+let tokens: import('../../electron/tokenStore').TokenStore;
+let signedOutEvents = 0;
 
 beforeAll(async () => {
   server = await startTestServer();
@@ -17,10 +19,14 @@ beforeAll(async () => {
   process.env.API_URL = `http://127.0.0.1:${port}`; // read when apiProxy loads
 
   const { registerApiProxy } = await import('../../electron/apiProxy');
-  registerApiProxy();
+  const { memoryTokenStore } = await import('../../electron/tokenStore');
+  tokens = memoryTokenStore();
+  registerApiProxy({ tokens, onSignedOut: () => signedOutEvents++ });
   const mod: Api = await import('../../electron/api/index');
   api = Object.assign(
     {},
+    mod.authApi,
+    mod.usersApi,
     mod.schoolApi,
     mod.teacherApi,
     mod.subjectApi,
@@ -46,6 +52,46 @@ const ok = async (name: string, ...args: unknown[]) => {
 };
 
 describe('window.api contract', () => {
+  it('signs in without ever handing the token to the renderer', async () => {
+    expect((await ok('getAuthStatus')).data.needsSetup).toBe(true);
+    const setup = await ok('setupSuperAdmin', {
+      name: 'Owner',
+      email: 'owner@example.com',
+      password: 'owner-password',
+    });
+    expect(setup.data.user.role).toBe('SUPER_ADMIN');
+    expect(JSON.stringify(setup)).not.toMatch(/token/i);
+    expect(tokens.load()).toBeTruthy(); // kept in the main process
+
+    await ok('logout');
+    expect(tokens.load()).toBeNull();
+    const blocked = await (api.getSchool as () => Promise<Result>)();
+    expect(blocked).toMatchObject({ success: false, error: 'Please sign in' });
+
+    const login = await ok('login', { email: 'owner@example.com', password: 'owner-password' });
+    expect(JSON.stringify(login)).not.toMatch(/token/i);
+    expect((await ok('getMe')).data.email).toBe('owner@example.com');
+  });
+
+  it('manages users and their school access', async () => {
+    const school = (await ok('createSchool', { name: 'Access School' })).data;
+    const user = (
+      await ok('createUser', {
+        name: 'Amal',
+        email: 'amal@example.com',
+        password: 'amal-password',
+        role: 'ADMIN',
+        schools: [],
+      })
+    ).data;
+    await ok('setUserSchools', user.id, [{ schoolId: school.id, access: 'VIEW' }]);
+    await ok('updateUser', user.id, { name: 'Amal B' });
+    const listed = (await ok('getUsers')).data.find((u: { id: number }) => u.id === user.id);
+    expect(listed).toMatchObject({ name: 'Amal B', schools: [{ access: 'VIEW' }] });
+    await ok('deleteUser', user.id);
+    await ok('deleteSchool', school.id);
+  });
+
   it('covers every preload function', async () => {
     const school = (await ok('createSchool', { name: 'Contract School' })).data;
     await ok('updateSchool', school.id, { name: 'Contract School 2' });
@@ -137,6 +183,22 @@ describe('window.api contract', () => {
       path: '//evil.example.com/x',
     })) as Result;
     expect(res).toEqual({ success: false, error: 'Invalid API request' });
+  });
+
+  it('changes the password and tells the app when the session is revoked', async () => {
+    await ok('changePassword', {
+      currentPassword: 'owner-password',
+      newPassword: 'owner-password-2',
+    });
+    expect((await ok('getMe')).success).toBe(true); // this device stays signed in
+
+    // revoke every session behind the app's back (e.g. super admin reset)
+    await server.db.session.deleteMany();
+    const res = await (api.getMe as () => Promise<Result>)();
+    expect(res.success).toBe(false);
+    expect(signedOutEvents).toBe(1);
+    expect(tokens.load()).toBeNull();
+    await ok('login', { email: 'owner@example.com', password: 'owner-password-2' });
   });
 
   it('explains when the server is unreachable', async () => {

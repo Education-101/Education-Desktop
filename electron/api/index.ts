@@ -7,3 +7,5 @@ export * from './Levelsubject.api';
 export * from './Availability.api';
 export * from './Teacherclass.api';
 export * from './Dashboard.api';
+export * from './Auth.api';
+export * from './Users.api';

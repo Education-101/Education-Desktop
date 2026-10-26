@@ -1,21 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestServer } from './testServer';
 
+// Data behaviour, as the super admin. Permissions are covered in auth.test.ts.
 let server: Awaited<ReturnType<typeof startTestServer>>;
+let token: string;
 
-const call = async (method: string, url: string, payload?: unknown) => {
-  const res = await server.app.inject({
-    method: method as 'GET',
-    url,
-    payload: payload as object | undefined,
-  });
-  if (res.statusCode >= 400) {
-    // pglite-socket resets the connection after a database error (real
-    // Postgres doesn't); absorb that so the next request gets a fresh one.
-    await server.db.$queryRaw`SELECT 1`.catch(() => {});
-  }
-  return { status: res.statusCode, body: res.json() };
-};
+const call = (method: string, url: string, payload?: unknown) =>
+  server.call(method, url, payload, token);
 
 const create = async (url: string, payload: unknown) => {
   const res = await call('POST', url, payload);
@@ -28,6 +19,7 @@ let schoolB: number;
 
 beforeAll(async () => {
   server = await startTestServer();
+  token = await server.setupSuperAdmin();
   schoolA = (await create('/schools', { name: 'Alpha' })).id;
   schoolB = (await create('/schools', { name: 'Beta' })).id;
 }, 60_000);

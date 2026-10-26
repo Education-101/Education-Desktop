@@ -1,12 +1,15 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { Db } from '../db';
+import { access } from '../lib/auth';
+import { resolvers } from '../lib/resolvers';
 import { SchoolParams } from '../lib/validation';
 
 /** /schools/:schoolId/dashboard */
 export const dashboardRoutes =
   (db: Db): FastifyPluginAsync =>
   async (app) => {
-    app.get('/dashboard', async (request) => {
+    const r = resolvers(db);
+    app.get('/dashboard', access({ school: r.school() }), async (request) => {
       const { schoolId } = SchoolParams.parse(request.params);
       const [teachers, activeTeachers, classes, levels, subjects] =
         await Promise.all([

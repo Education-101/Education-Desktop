@@ -15,6 +15,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import SubHeader from '../../components/sub-component/SubHeader';
+import { useCanManage } from '../../hooks/useCanManage';
 import StatsCards from '../../components/sub-component/StatsCards';
 import Pagination from '../../components/Pagination';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -25,6 +26,7 @@ import { Level } from '../../types/levelTypes';
 import { getBranchStyle } from '../../utils/utils';
 
 const LevelPage: React.FC = () => {
+  const canManage = useCanManage(); // false in view-only schools
   const navigate = useNavigate();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
@@ -127,7 +129,7 @@ const LevelPage: React.FC = () => {
       <SubHeader
         title="Levels Management"
         message="Manage your educational levels"
-        onClick={() => navigate('/levels/add')}
+        onClick={canManage ? () => navigate('/levels/add') : undefined}
         buttonName="Add New Level"
         Icon={School}
       />
@@ -272,27 +274,33 @@ const LevelPage: React.FC = () => {
 
                       {/* Actions */}
                       <div className="flex items-center gap-1 ml-auto flex-shrink-0">
-                        <button
-                          onClick={() => handleEdit(level)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                          title="Edit Level"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleAssignSubjects(level)}
-                          className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
-                          title="Assign Subjects"
-                        >
-                          <BookOpen className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(level.id)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                          title="Delete Level"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        {canManage && (
+                          <button
+                            onClick={() => handleEdit(level)}
+                            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                            title="Edit Level"
+                          >
+                            <Edit className="w-4 h-4" />
+                          </button>
+                        )}
+                        {canManage && (
+                          <button
+                            onClick={() => handleAssignSubjects(level)}
+                            className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                            title="Assign Subjects"
+                          >
+                            <BookOpen className="w-4 h-4" />
+                          </button>
+                        )}
+                        {canManage && (
+                          <button
+                            onClick={() => handleDelete(level.id)}
+                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            title="Delete Level"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
                         <button
                           onClick={() => toggleLevel(level.id)}
                           className={`p-2 rounded-lg transition-colors ${
@@ -323,13 +331,15 @@ const LevelPage: React.FC = () => {
                                 Subjects ({level.levelSubjects.length})
                               </h4>
                             </div>
-                            <button
-                              onClick={() => handleAssignSubjects(level)}
-                              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
-                            >
-                              <Plus className="w-4 h-4" />
-                              Manage Subjects
-                            </button>
+                            {canManage && (
+                              <button
+                                onClick={() => handleAssignSubjects(level)}
+                                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                              >
+                                <Plus className="w-4 h-4" />
+                                Manage Subjects
+                              </button>
+                            )}
                           </div>
                           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                             {level.levelSubjects.map((levelSubject) => (
@@ -364,13 +374,15 @@ const LevelPage: React.FC = () => {
                           <p className="text-sm text-slate-500 mb-3">
                             No subjects assigned to this level yet
                           </p>
-                          <button
-                            onClick={() => handleAssignSubjects(level)}
-                            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
-                          >
-                            <Plus className="w-4 h-4" />
-                            Assign Subjects
-                          </button>
+                          {canManage && (
+                            <button
+                              onClick={() => handleAssignSubjects(level)}
+                              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                            >
+                              <Plus className="w-4 h-4" />
+                              Assign Subjects
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -495,27 +507,33 @@ const LevelPage: React.FC = () => {
 
                     {/* Actions */}
                     <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100">
-                      <button
-                        onClick={() => handleEdit(level)}
-                        className="py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex flex-col items-center gap-1"
-                      >
-                        <Edit className="w-4 h-4" />
-                        <span className="text-xs">Edit</span>
-                      </button>
-                      <button
-                        onClick={() => handleAssignSubjects(level)}
-                        className="py-2 text-sm font-medium text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors flex flex-col items-center gap-1"
-                      >
-                        <BookOpen className="w-4 h-4" />
-                        <span className="text-xs">Assign</span>
-                      </button>
-                      <button
-                        onClick={() => handleDelete(level.id)}
-                        className="py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex flex-col items-center gap-1"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                        <span className="text-xs">Delete</span>
-                      </button>
+                      {canManage && (
+                        <button
+                          onClick={() => handleEdit(level)}
+                          className="py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex flex-col items-center gap-1"
+                        >
+                          <Edit className="w-4 h-4" />
+                          <span className="text-xs">Edit</span>
+                        </button>
+                      )}
+                      {canManage && (
+                        <button
+                          onClick={() => handleAssignSubjects(level)}
+                          className="py-2 text-sm font-medium text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors flex flex-col items-center gap-1"
+                        >
+                          <BookOpen className="w-4 h-4" />
+                          <span className="text-xs">Assign</span>
+                        </button>
+                      )}
+                      {canManage && (
+                        <button
+                          onClick={() => handleDelete(level.id)}
+                          className="py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex flex-col items-center gap-1"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          <span className="text-xs">Delete</span>
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -531,12 +549,14 @@ const LevelPage: React.FC = () => {
                                 Subjects ({level.levelSubjects.length})
                               </h4>
                             </div>
-                            <button
-                              onClick={() => handleAssignSubjects(level)}
-                              className="text-sm font-medium text-blue-600 hover:text-blue-700"
-                            >
-                              Manage
-                            </button>
+                            {canManage && (
+                              <button
+                                onClick={() => handleAssignSubjects(level)}
+                                className="text-sm font-medium text-blue-600 hover:text-blue-700"
+                              >
+                                Manage
+                              </button>
+                            )}
                           </div>
                           <div className="space-y-2">
                             {level.levelSubjects.map((levelSubject) => (
@@ -571,12 +591,14 @@ const LevelPage: React.FC = () => {
                           <p className="text-xs text-slate-500 mb-3">
                             No subjects assigned yet
                           </p>
-                          <button
-                            onClick={() => handleAssignSubjects(level)}
-                            className="text-sm font-medium text-blue-600 hover:text-blue-700"
-                          >
-                            Assign Subjects
-                          </button>
+                          {canManage && (
+                            <button
+                              onClick={() => handleAssignSubjects(level)}
+                              className="text-sm font-medium text-blue-600 hover:text-blue-700"
+                            >
+                              Assign Subjects
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -603,7 +625,7 @@ const LevelPage: React.FC = () => {
                   : 'Get started by adding your first level to the system'}
               </p>
             </div>
-            {!searchQuery && (
+            {!searchQuery && canManage && (
               <button
                 onClick={() => navigate('/levels/add')}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 active:bg-blue-800 transition-colors shadow-md hover:shadow-lg"
