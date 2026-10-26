@@ -2,14 +2,8 @@ import { app, BrowserWindow, Menu } from 'electron';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { setUpTeacher } from './ipc/ipc-teacher';
-import { setupIpcTeacherSubjectsHandlers } from './ipc/ipc-teacherSubject';
-import { setupIpcLevelSubjectsHandlers } from './ipc/ipc-levelSubject';
-import { setupIpcTeacherAvailabilityHandlers } from './ipc/ipc-teacherAvailability';
-import { setupTeacherClassHandlers } from './ipc/ipc-teacherClass';
-import { setUpSubject } from './ipc/ipc-subject';
-import { setUpLevel } from './ipc/ipc-level';
-import { setUpSchool } from './ipc/ipc-School';
+import { registerAllHandlers } from './ipc/index';
+
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -64,14 +58,7 @@ function createWindow() {
 }
 app.whenReady().then(() => {
   // ✅ register all handlers FIRST before creating the window
-  setUpSchool();
-  setUpTeacher();
-  setUpSubject();
-  setUpLevel();
-  setupIpcTeacherSubjectsHandlers();
-  setupIpcLevelSubjectsHandlers();
-  setupIpcTeacherAvailabilityHandlers();
-  setupTeacherClassHandlers();
+ registerAllHandlers();
 
   // THEN create the window
   createWindow();

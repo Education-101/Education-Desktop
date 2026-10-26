@@ -3,6 +3,10 @@ import { prisma } from '../prisma';
 import { serialize } from './serialize';
 
 export const setUpLevel = () => {
+  ipcMain.removeHandler('level:getAll');
+  ipcMain.removeHandler('level:create');
+  ipcMain.removeHandler('level:update');
+  ipcMain.removeHandler('level:delete');
   // Get Level
   ipcMain.handle(
     'level:getAll',
