@@ -1,6 +1,7 @@
 import { ipcRenderer } from 'electron';
 
 export type TeacherCreateData = {
+  schoolId: number;
   name: string;
   email: string;
   phone: string;
@@ -8,9 +9,10 @@ export type TeacherCreateData = {
   maxHoursPerWeek: number;
 };
 
-export type TeacherUpdateData = TeacherCreateData & { id: number };
+export type TeacherUpdateData = Omit<TeacherCreateData, 'schoolId'> & { id: number };
 
 export type PaginationParams = {
+  schoolId: number;
   page: number;
   pageSize: number;
   search: string;

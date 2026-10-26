@@ -1,6 +1,7 @@
 import { ipcMain } from "electron";
 import { prisma } from "../prisma";
 import { serialize } from "./serialize";
+import { requireSchoolId } from "./scope";
 
 export const setupIpcLevelSubjectsHandlers = () => {
   /**
@@ -31,6 +32,16 @@ ipcMain.handle("levelSubject:assign", async (event, data) => {
       return {
         success: false,
         error: `Level with ID ${levelId} not found`,
+      };
+    }
+
+    const foreignSubjects = await prisma.subject.count({
+      where: { id: { in: subjects }, schoolId: { not: level.schoolId } },
+    });
+    if (foreignSubjects > 0) {
+      return {
+        success: false,
+        error: "Some subjects belong to a different school than this level",
       };
     }
 
@@ -162,7 +173,6 @@ ipcMain.handle("levelSubject:assign", async (event, data) => {
               id: true,
               name: true,
               code: true,
-              hoursPerWeek: true,
             },
           },
         },
@@ -185,7 +195,6 @@ ipcMain.handle("levelSubject:assign", async (event, data) => {
           id: ls.subject.id,
           name: ls.subject.name,
           code: ls.subject.code,
-          hoursPerWeek: ls.subject.hoursPerWeek,
         },
       }));
 
@@ -244,7 +253,6 @@ ipcMain.handle("levelSubject:assign", async (event, data) => {
               id: true,
               name: true,
               code: true,
-              hoursPerWeek: true,
             },
           },
         },
@@ -269,7 +277,6 @@ ipcMain.handle("levelSubject:assign", async (event, data) => {
           id: ls.subject.id,
           name: ls.subject.name,
           code: ls.subject.code,
-          hoursPerWeek: ls.subject.hoursPerWeek,
         },
       }));
 
@@ -305,7 +312,7 @@ ipcMain.handle("levelSubject:assign", async (event, data) => {
    */
   ipcMain.handle("levelSubject:getByLevelNumber", async (event, data) => {
     try {
-      const { levelNumber, branch } = data;
+      const { schoolId, levelNumber, branch } = data;
 
       if (!levelNumber) {
         return {
@@ -314,13 +321,12 @@ ipcMain.handle("levelSubject:assign", async (event, data) => {
         };
       }
 
-      // Find the level
-      const level = await prisma.level.findUnique({
+      // Find the level (findFirst: compound unique lookups can't match a null branch)
+      const level = await prisma.level.findFirst({
         where: {
-          levelNumber_branch: {
-            levelNumber,
-            branch: branch || null,
-          },
+          schoolId: requireSchoolId(schoolId),
+          levelNumber,
+          branch: branch || null,
         },
       });
 
@@ -340,7 +346,6 @@ ipcMain.handle("levelSubject:assign", async (event, data) => {
               id: true,
               name: true,
               code: true,
-              hoursPerWeek: true,
             },
           },
         },

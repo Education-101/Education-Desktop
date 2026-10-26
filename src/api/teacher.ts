@@ -1,4 +1,5 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
+import { getCurrentSchoolId } from './currentSchool';
 import {
   TeacherFormData,
   GetTeachersResult,
@@ -9,9 +10,10 @@ import { FetchArgs } from '../types/types';
 
 export const fetchTeachers = createAsyncThunk(
   'teachers/fetchTeachers',
-  async ({ page, pageSize, search }: FetchArgs, { rejectWithValue }) => {
+  async ({ page, pageSize, search }: FetchArgs, { getState, rejectWithValue }) => {
     try {
       const result: GetTeachersResult = await window.api.getAllTeachers({
+        schoolId: getCurrentSchoolId(getState),
         page,
         pageSize,
         search,
@@ -30,9 +32,12 @@ export const fetchTeachers = createAsyncThunk(
 
 export const createTeacher = createAsyncThunk(
   'teachers/createTeacher',
-  async (data: TeacherFormData, { rejectWithValue }) => {
+  async (data: TeacherFormData, { getState, rejectWithValue }) => {
     try {
-      const result = await window.api.createTeacher(data);
+      const result = await window.api.createTeacher({
+        ...data,
+        schoolId: getCurrentSchoolId(getState),
+      });
       if (!result.success) {
         return rejectWithValue(result.error || 'Create teacher failed');
       }

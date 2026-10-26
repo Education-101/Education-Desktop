@@ -1,4 +1,5 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
+import { getCurrentSchoolId } from './currentSchool';
 import { GetSubjectsResult, Subject, SubjectFormData } from '../types/subjectTypes';
 import { FetchArgs } from '../types/types';
 
@@ -7,9 +8,10 @@ import { FetchArgs } from '../types/types';
 
 export const fetchSubjects = createAsyncThunk(
   'subjects/fetchSubjects',
-  async ({ page, pageSize, search }: FetchArgs, { rejectWithValue }) => {
+  async ({ page, pageSize, search }: FetchArgs, { getState, rejectWithValue }) => {
     try {
       const result: GetSubjectsResult = await window.api.getAllSubjects({
+        schoolId: getCurrentSchoolId(getState),
         page,
         pageSize,
         search,
@@ -28,10 +30,13 @@ export const fetchSubjects = createAsyncThunk(
 
 export const createSubject = createAsyncThunk(
   'subjects/createSubject',
-  async (data: SubjectFormData, { rejectWithValue }) => {
+  async (data: SubjectFormData, { getState, rejectWithValue }) => {
     try {
       console.log(data);
-      const result = await window.api.createSubject(data);
+      const result = await window.api.createSubject({
+        ...data,
+        schoolId: getCurrentSchoolId(getState),
+      });
       if (!result.success) {
         return rejectWithValue(result.error || 'Create subject failed');
       }

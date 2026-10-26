@@ -1,17 +1,19 @@
 import { ipcMain } from 'electron';
 import { prisma } from '../prisma';
 import { serialize } from './serialize';
+import { requireSchoolId } from './scope';
 
 export const setUpTeacher = () => {
   // Get Teachers
   ipcMain.handle(
     'teacher:getAll',
-    async (event, { page = 1, pageSize = 10, search = '' } = {}) => {
+    async (event, { schoolId, page = 1, pageSize = 10, search = '' } = {} as any) => {
       try {
         const skip = (page - 1) * pageSize;
         // Build a dynamic where clause for search
-        const where: any = search
-          ? {
+        const where: any = { schoolId: requireSchoolId(schoolId) };
+        if (search) {
+          Object.assign(where, {
               OR: [
                 { name: { contains: search, mode: 'insensitive' } },
                 { phone: { contains: search, mode: 'insensitive' } },
@@ -25,8 +27,8 @@ export const setUpTeacher = () => {
                   },
                 },
               ],
-            }
-          : {};
+          });
+        }
         // ✅ Correct: Use Promise.all with individual prisma calls
         // This avoids the Transaction Timeout error
         const [teachers, totalCount] = await Promise.all([
@@ -44,7 +46,7 @@ export const setUpTeacher = () => {
             },
             orderBy: { name: 'asc' },
           }),
-          prisma.teacher.count(),
+          prisma.teacher.count({ where }),
         ]);
 
         return {
@@ -73,6 +75,7 @@ export const setUpTeacher = () => {
     async (
       event,
       data: {
+        schoolId: number;
         name: string;
         email: string;
         phone: string;
@@ -83,6 +86,7 @@ export const setUpTeacher = () => {
       try {
         const newTeacher = await prisma.teacher.create({
           data: {
+            schoolId: requireSchoolId(data.schoolId),
             name: data.name,
             email: data.email,
             phone: data.phone,

@@ -22,6 +22,7 @@ export const useLevelForm = ({
   search = '',
 }: UseLevelFormProps) => {
   const dispatch = useAppDispatch();
+  const currentSchoolId = useAppSelector((state) => state.school.currentSchoolId);
   const {
     levels,
     loading,
@@ -57,7 +58,7 @@ const [formData, setFormData] = useState<LevelFormData>(() => {
     (page = reduxPagination.currentPage) => {
       dispatch(fetchLevels({ page, pageSize, search }));
     },
-    [dispatch, pageSize, search],
+    [dispatch, pageSize, search, currentSchoolId], // refetch when the active school changes
   );
     const pickLevlState = async (level: Level) => {
       dispatch(pickLevel(level));

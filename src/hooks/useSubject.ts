@@ -18,6 +18,7 @@ export const useSubjectForm = ({
   search='',
 }: UseSubjectFormProps) => {
   const dispatch = useAppDispatch();
+  const currentSchoolId = useAppSelector((state) => state.school.currentSchoolId);
 
   const {
     subjects,
@@ -50,7 +51,7 @@ export const useSubjectForm = ({
     (page = reduxPagination.currentPage) => {
       dispatch(fetchSubjects({ page, pageSize, search }));
     },
-    [dispatch, pageSize, search],
+    [dispatch, pageSize, search, currentSchoolId], // refetch when the active school changes
   );
 
   // Validate the entire form

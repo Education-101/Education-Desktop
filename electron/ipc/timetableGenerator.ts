@@ -47,6 +47,7 @@ export const setupTimetableGeneratorHandlers = () => {
 
       // 2. Get time slots (Mon-Sat with defined hours)
       const timeSlots = await prisma.timeSlot.findMany({
+        where: { schoolId: class_.schoolId },
         orderBy: [{ dayOfWeek: "asc" }, { slotNumber: "asc" }],
       });
 
@@ -66,6 +67,7 @@ export const setupTimetableGeneratorHandlers = () => {
       // 4. Get available classrooms
       const classrooms = await prisma.classroom.findMany({
         where: {
+          schoolId: class_.schoolId,
           capacity: {
             gte: class_.studentCount, // Room capacity >= class size
           },
@@ -106,6 +108,11 @@ export const setupTimetableGeneratorHandlers = () => {
     try {
       const { classId, timetableEntries } = data;
 
+      const class_ = await prisma.class.findUnique({ where: { id: classId } });
+      if (!class_) {
+        return { success: false, error: "Class not found" };
+      }
+
       // Delete existing timetable for this class
       await prisma.timetable.deleteMany({
         where: { classId },
@@ -114,6 +121,7 @@ export const setupTimetableGeneratorHandlers = () => {
       // Create new entries
       const created = await prisma.timetable.createMany({
         data: timetableEntries.map((entry: any) => ({
+          schoolId: class_.schoolId,
           classId,
           subjectId: entry.subjectId,
           teacherId: entry.teacherId,

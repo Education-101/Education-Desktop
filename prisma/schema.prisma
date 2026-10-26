@@ -13,22 +13,43 @@ datasource db {
   provider = "postgresql"
 }
 // ============ School ============
+// Every top-level entity (Teacher, Subject, Level, Class, Classroom, TimeSlot,
+// Timetable) belongs to exactly one School. Join tables (TeacherSubject,
+// LevelSubject, TeacherClass, availabilities) are scoped through their parents.
+// onDelete: Restrict — a school must be emptied before it can be deleted.
 
 model School {
   id                              Int      @id @default(autoincrement())
-  totalNormalClassesNumber        Int
-  totalSportClassesNumber         Int
-  totalScienceClassesNumber       Int
-  totalPhysicClassesNumber        Int
-  totalInformatiqueClassesNumber  Int
-  totalTechniqueClassesNumber     Int
+  name                            String
+  code                            String?  @unique
+  address                         String?
+  phone                           String?
+  email                           String?
+  isActive                        Boolean  @default(true)
+  // TODO: superseded by Classroom.labs; kept until the School page is reworked
+  totalNormalClassesNumber        Int      @default(0)
+  totalSportClassesNumber         Int      @default(0)
+  totalScienceClassesNumber       Int      @default(0)
+  totalPhysicClassesNumber        Int      @default(0)
+  totalInformatiqueClassesNumber  Int      @default(0)
+  totalTechniqueClassesNumber     Int      @default(0)
   createdAt                       DateTime @default(now())
+  updatedAt                       DateTime @updatedAt @default(now())
+
+  teachers      Teacher[]
+  subjects      Subject[]
+  levels        Level[]
+  classes       Class[]
+  classrooms    Classroom[]
+  timeSlots     TimeSlot[]
+  timetables    Timetable[]
 }
 
 // ============ Teacher ============
 
 model Teacher {
   id            Int                  @id @default(autoincrement())
+  schoolId      Int
   name          String
   email         String?
   phone         String?
@@ -37,10 +58,12 @@ model Teacher {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt             @default(now())
 
+  school        School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
   subjects      TeacherSubject[]
   availability  TeacherAvailability[]
   timetables    Timetable[]
   classes       TeacherClass[]
+  @@index([schoolId])
   @@index([name, phone,email])
 }
 // ============ TeacherSubject ============
@@ -76,21 +99,27 @@ model TeacherAvailability {
 
 model Subject {
   id            Int       @id @default(autoincrement())
-  name          String    @unique
-  code          String?   @unique
+  schoolId      Int
+  name          String
+  code          String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
+  school        School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
   teachers      TeacherSubject[]
   timetables    Timetable[]
   teacherClasses TeacherClass[]
   levelSubjects LevelSubject[]
+
+  @@unique([schoolId, name])
+  @@unique([schoolId, code])
 }
 
 // ============ LEVELS & CURRICULUM ============
 
 model Level {
   id            Int       @id @default(autoincrement())
+  schoolId      Int
   levelNumber   Int
   branch        String?
   minStudents   Int?      // Minimum students in a class at this level
@@ -99,11 +128,12 @@ model Level {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
+  school        School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
   classes       Class[]
   levelSubjects LevelSubject[]
 
-  @@unique([levelNumber, branch])
-  @@index([levelNumber])
+  @@unique([schoolId, levelNumber, branch])
+  @@index([schoolId, levelNumber])
 }
 // ============ LevelSubject  ============
 
@@ -126,17 +156,20 @@ model LevelSubject {
 
 model Class {
   id            Int       @id @default(autoincrement())
+  schoolId      Int       // must equal level.schoolId; denormalized for fast school-wide queries
   name          String
   levelId       Int
   studentCount  Int
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
+  school        School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
   level         Level     @relation(fields: [levelId], references: [id], onDelete: Cascade)
   timetables    Timetable[]
   teachers      TeacherClass[]
 
   @@unique([name, levelId])
+  @@index([schoolId])
   @@index([levelId])
 }
 
@@ -150,7 +183,8 @@ enum LabType {
 }
 model Classroom {
   id            Int       @id @default(autoincrement())
-  name          String    @unique
+  schoolId      Int
+  name          String
   building      String?
   floor         Int?
   capacity      Int       // Maximum students
@@ -159,10 +193,12 @@ model Classroom {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
+  school        School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
   timetables    Timetable[]
   availability  ClassroomAvailability[]
 
-  @@index([capacity])
+  @@unique([schoolId, name])
+  @@index([schoolId, capacity])
 }
 // ============ ClassroomAvailability ============
 
@@ -186,6 +222,7 @@ model ClassroomAvailability {
 
 model TimeSlot {
   id              Int       @id @default(autoincrement())
+  schoolId        Int
   startTime       String    // HH:MM
   endTime         String    // HH:MM
   dayOfWeek       Int       // 0=Monday, 5=Saturday
@@ -193,10 +230,11 @@ model TimeSlot {
   slotNumber      Int       // 1st slot, 2nd slot, etc. for ordering
   createdAt       DateTime  @default(now())
 
+  school          School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
   timetables      Timetable[]
 
-  @@unique([dayOfWeek, startTime, endTime])
-  @@index([dayOfWeek, slotNumber])
+  @@unique([schoolId, dayOfWeek, startTime, endTime])
+  @@index([schoolId, dayOfWeek, slotNumber])
 }
 
 // ============ TEACHER CLASS ASSIGNMENT ============
@@ -223,6 +261,7 @@ model TeacherClass {
 
 model Timetable {
   id            Int       @id @default(autoincrement())
+  schoolId      Int
   classId       Int
   subjectId     Int
   teacherId     Int
@@ -233,6 +272,7 @@ model Timetable {
   generatedAt   DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
+  school        School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
   class         Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
   subject       Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   teacher       Teacher   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
@@ -244,6 +284,7 @@ model Timetable {
   @@unique([teacherId, dayOfWeek, timeSlotId]) // No teacher double booking
   @@unique([classroomId, dayOfWeek, timeSlotId]) // No room double booking
   
+  @@index([schoolId])
   @@index([classId])
   @@index([teacherId])
   @@index([classroomId])

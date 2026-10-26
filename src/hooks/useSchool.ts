@@ -7,6 +7,7 @@ import {
   deleteSchool,
 } from '../api/school';
 import {
+  setCurrentSchool,
   setPickedSchool,
 } from '../redux/slices/SchoolSlice';
 import { School, SchoolFormData } from '../types/schoolTypes';
@@ -15,7 +16,26 @@ interface UseSchoolFormOptions {
   initialData?: School | null;
 }
 
+const TEXT_FIELDS = ['name', 'code', 'address', 'phone', 'email'] as const;
+type TextField = (typeof TEXT_FIELDS)[number];
+const isTextField = (name: string): name is TextField =>
+  (TEXT_FIELDS as readonly string[]).includes(name);
+
+const COUNT_FIELDS = [
+  'totalNormalClassesNumber',
+  'totalSportClassesNumber',
+  'totalScienceClassesNumber',
+  'totalPhysicClassesNumber',
+  'totalInformatiqueClassesNumber',
+  'totalTechniqueClassesNumber',
+] as const;
+
 const defaultFormData: SchoolFormData = {
+  name: '',
+  code: '',
+  address: '',
+  phone: '',
+  email: '',
   totalNormalClassesNumber: 0,
   totalSportClassesNumber: 0,
   totalScienceClassesNumber: 0,
@@ -25,6 +45,11 @@ const defaultFormData: SchoolFormData = {
 };
 
 const toFormData = (s: School): SchoolFormData => ({
+  name: s.name,
+  code: s.code ?? '',
+  address: s.address ?? '',
+  phone: s.phone ?? '',
+  email: s.email ?? '',
   totalNormalClassesNumber: s.totalNormalClassesNumber,
   totalSportClassesNumber: s.totalSportClassesNumber,
   totalScienceClassesNumber: s.totalScienceClassesNumber,
@@ -35,7 +60,7 @@ const toFormData = (s: School): SchoolFormData => ({
 
 export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
   const dispatch = useAppDispatch();
-  const { schools, pickedSchool, loading, error } = useAppSelector(
+  const { schools, pickedSchool, currentSchoolId, loading, error } = useAppSelector(
     (state) => state.school,
   );
 
@@ -62,7 +87,11 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
   // ─── Validation ────────────────────────────────────────────────────────────
   const validate = (): boolean => {
     const newErrors: Partial<Record<keyof SchoolFormData, string>> = {};
-    (Object.keys(formData) as Array<keyof SchoolFormData>).forEach((key) => {
+    if (!formData.name.trim()) newErrors.name = 'School name is required';
+    if (formData.email && !/^\S+@\S+\.\S+$/.test(formData.email)) {
+      newErrors.email = 'Invalid email';
+    }
+    COUNT_FIELDS.forEach((key) => {
       const val = formData[key];
       if (val < 0) newErrors[key] = 'Must be 0 or more';
       if (!Number.isInteger(val)) newErrors[key] = 'Must be a whole number';
@@ -77,7 +106,7 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
     const parsed = parseInt(value, 10);
     setFormData((prev) => ({
       ...prev,
-      [name]: isNaN(parsed) ? 0 : parsed,
+      [name]: isTextField(name) ? value : isNaN(parsed) ? 0 : parsed,
     }));
     if (errors[name as keyof SchoolFormData]) {
       setErrors((prev) => ({ ...prev, [name]: undefined }));
@@ -86,6 +115,12 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+    if (isTextField(name)) {
+      if (name === 'name' && !value.trim()) {
+        setErrors((prev) => ({ ...prev, name: 'School name is required' }));
+      }
+      return;
+    }
     const parsed = parseInt(value, 10);
     if (isNaN(parsed) || parsed < 0) {
       setErrors((prev) => ({ ...prev, [name]: 'Must be 0 or more' }));
@@ -142,7 +177,14 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
     [dispatch],
   );
   // Derived total for the form's live counter
-  const totalClasses = Object.values(formData).reduce((sum, v) => sum + v, 0);
+  const totalClasses = COUNT_FIELDS.reduce((sum, k) => sum + formData[k], 0);
+
+  const selectCurrentSchool = useCallback(
+    (id: number) => {
+      dispatch(setCurrentSchool(id));
+    },
+    [dispatch],
+  );
 
   return {
     // form
@@ -160,6 +202,9 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
     loading,
     apiError: apiError ?? error,
     refreshList,
-    handleDelete,    pickNavigationToSchool,
+    handleDelete,
+    pickNavigationToSchool,
+    currentSchoolId,
+    selectCurrentSchool,
   };
 };

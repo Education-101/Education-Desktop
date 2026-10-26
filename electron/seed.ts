@@ -5,6 +5,12 @@ async function main() {
   // Optional: clean previous data
   // await prisma.teacher.deleteMany();
 
+  // Everything below belongs to one demo school
+  const school =
+    (await prisma.school.findFirst({ where: { name: 'Demo School' } })) ??
+    (await prisma.school.create({ data: { name: 'Demo School' } }));
+  const schoolId = school.id;
+
   // First, make sure subjects exist (or create them)
   const subjectsData = [
     { name: 'Mathematics' },
@@ -19,14 +25,14 @@ async function main() {
 
   for (const s of subjectsData) {
     await prisma.subject.upsert({
-      where: { name: s.name },
+      where: { schoolId_name: { schoolId, name: s.name } },
       update: {},
-      create: s,
+      create: { ...s, schoolId },
     });
   }
 
   // Get all subjects from DB to use their IDs
-  const allSubjects = await prisma.subject.findMany();
+  const allSubjects = await prisma.subject.findMany({ where: { schoolId } });
 
   const teachersData = [
     {
@@ -82,6 +88,7 @@ async function main() {
 
      await prisma.teacher.create({
        data: {
+         schoolId,
          name: t.name,
          email: t.email,
          phone: t.phone,

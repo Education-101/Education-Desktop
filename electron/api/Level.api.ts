@@ -2,6 +2,7 @@ import { ipcRenderer } from 'electron';
 import { PaginationParams } from './Teacher.api';
 
 export type LevelCreateData = {
+  schoolId: number;
   levelNumber: number;
   branch: string;
   minStudents: number;
@@ -9,7 +10,7 @@ export type LevelCreateData = {
   totalStudents: number;
 };
 
-export type LevelUpdateData = LevelCreateData & { id: number };
+export type LevelUpdateData = Omit<LevelCreateData, 'schoolId'> & { id: number };
 
 export const levelApi = {
   getAllLevels: (data: PaginationParams) =>

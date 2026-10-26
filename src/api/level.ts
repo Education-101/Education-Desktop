@@ -1,12 +1,14 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
+import { getCurrentSchoolId } from './currentSchool';
 import { FetchArgs } from '../types/types';
 import { AssignSubjectsPayload, GetLevelResult, Level, LevelFormData } from '../types/levelTypes';
 
 export const fetchLevels = createAsyncThunk(
   'levels/fetchLevels',
-  async ({ page, pageSize, search }: FetchArgs, { rejectWithValue }) => {
+  async ({ page, pageSize, search }: FetchArgs, { getState, rejectWithValue }) => {
     try {
       const result: GetLevelResult = await window.api.getAllLevels({
+        schoolId: getCurrentSchoolId(getState),
         page,
         pageSize,
         search,
@@ -25,10 +27,13 @@ export const fetchLevels = createAsyncThunk(
 
 export const createLevel = createAsyncThunk(
   'levels/createLevel',
-  async (data: LevelFormData, { rejectWithValue }) => {
+  async (data: LevelFormData, { getState, rejectWithValue }) => {
     try {
       console.log(data);
-      const result = await window.api.createLevel(data);
+      const result = await window.api.createLevel({
+        ...data,
+        schoolId: getCurrentSchoolId(getState),
+      });
       if (!result.success) {
         return rejectWithValue(result.error || 'Create Level failed');
       }

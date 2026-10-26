@@ -25,7 +25,23 @@ const AddSchoolForm: React.FC = () => {
   } = useSchoolForm({ initialData: pickedSchool });
   const isEditing = !!pickedSchool;
 
-  const classFields: { name: keyof typeof formData; label: string }[] = [
+  const detailFields: {
+    name: 'name' | 'code' | 'address' | 'phone' | 'email';
+    label: string;
+    type?: 'text' | 'email' | 'tel';
+    required?: boolean;
+  }[] = [
+    { name: 'name', label: 'School Name', required: true },
+    { name: 'code', label: 'Code' },
+    { name: 'address', label: 'Address' },
+    { name: 'phone', label: 'Phone', type: 'tel' },
+    { name: 'email', label: 'Email', type: 'email' },
+  ];
+
+  const classFields: {
+    name: Exclude<keyof typeof formData, (typeof detailFields)[number]['name']>;
+    label: string;
+  }[] = [
     { name: 'totalNormalClassesNumber', label: 'Normal Classes' },
     { name: 'totalSportClassesNumber', label: 'Sport Classes' },
     { name: 'totalScienceClassesNumber', label: 'Science Classes' },
@@ -48,7 +64,7 @@ const AddSchoolForm: React.FC = () => {
         <PageHeader
           icon={SchoolIcon}
           title={isEditing ? 'Edit School' : 'Add New School'}
-          subtitle="Configure the number of classes per type"
+          subtitle="School details and number of classes per type"
           gradient="from-violet-600 to-purple-600"
         />
 
@@ -62,6 +78,23 @@ const AddSchoolForm: React.FC = () => {
         />
 
         <div className="p-8 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {detailFields.map(({ name, label, type, required }) => (
+              <FormInput
+                key={name}
+                label={label}
+                name={name}
+                type={type}
+                value={formData[name]}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                error={errors[name]}
+                required={required}
+                optional={!required}
+              />
+            ))}
+          </div>
+
           {/* Live total badge */}
           <div className="flex items-center justify-between bg-violet-50 border border-violet-200 rounded-xl px-5 py-3">
             <span className="text-sm font-medium text-violet-700">

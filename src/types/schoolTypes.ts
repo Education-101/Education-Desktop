@@ -1,18 +1,29 @@
-export interface School {
-  id: number;
+export interface SchoolClassCounts {
   totalNormalClassesNumber: number;
   totalSportClassesNumber: number;
   totalScienceClassesNumber: number;
   totalPhysicClassesNumber: number;
   totalInformatiqueClassesNumber: number;
   totalTechniqueClassesNumber: number;
-  createdAt: string;
 }
-export interface SchoolFormData {
-  totalNormalClassesNumber: number;
-  totalSportClassesNumber: number;
-  totalScienceClassesNumber: number;
-  totalPhysicClassesNumber: number;
-  totalInformatiqueClassesNumber: number;
-  totalTechniqueClassesNumber: number;
+
+export interface School extends SchoolClassCounts {
+  id: number;
+  name: string;
+  code: string | null;
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  _count?: { teachers: number; classes: number; levels: number };
+}
+
+export interface SchoolFormData extends SchoolClassCounts {
+  name: string;
+  code: string;
+  address: string;
+  phone: string;
+  email: string;
 }

@@ -1,6 +1,7 @@
 import { ipcMain } from 'electron';
 import { prisma } from '../prisma';
 import { serialize } from './serialize';
+import { requireSchoolId } from './scope';
 
 export const setUpLevel = () => {
   ipcMain.removeHandler('level:getAll');
@@ -10,14 +11,15 @@ export const setUpLevel = () => {
   // Get Level
   ipcMain.handle(
     'level:getAll',
-    async (event, { page = 1, pageSize = 10, search = '' } = {}) => {
+    async (event, { schoolId, page = 1, pageSize = 10, search = '' } = {} as any) => {
       try {
         const skip = (page - 1) * pageSize;
         // Build a dynamic where clause for search
         const numericSearch = Number(search);
 
-        const where: any = search
-          ? {
+        const where: any = { schoolId: requireSchoolId(schoolId) };
+        if (search) {
+          Object.assign(where, {
               OR: [
                 // numeric exact match if valid
                 !isNaN(numericSearch) && { levelNumber: numericSearch },
@@ -30,8 +32,8 @@ export const setUpLevel = () => {
                   },
                 },
               ].filter(Boolean), // remove false entries
-            }
-          : {};
+          });
+        }
         // ✅ Correct: Use Promise.all with individual prisma calls
         // This avoids the Transaction Timeout error
         const [levels, totalCount] = await Promise.all([
@@ -48,7 +50,7 @@ export const setUpLevel = () => {
             },
             orderBy: { totalStudents: 'asc' },
           }),
-          prisma.level.count(),
+          prisma.level.count({ where }),
         ]);
 
         return {
@@ -77,6 +79,7 @@ export const setUpLevel = () => {
     async (
       event,
       data: {
+        schoolId: number;
         levelNumber: number;
         branch: string;
         minStudents: number;
@@ -87,6 +90,7 @@ export const setUpLevel = () => {
       try {
         const newLevel = await prisma.level.create({
           data: {
+            schoolId: requireSchoolId(data.schoolId),
             levelNumber: data.levelNumber,
             branch: data.branch,
             minStudents: data.minStudents,

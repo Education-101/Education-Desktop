@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { GetTeachersResult, Teacher } from '../types/teacherType';
 import { Search } from 'lucide-react';
+import { useAppSelector } from '../redux/hooks';
 
 const Test: React.FC = () => {
+  const schoolId = useAppSelector((state) => state.school.currentSchoolId);
   const [teachers, setTeachers] = useState<any>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -19,6 +21,7 @@ const Test: React.FC = () => {
       setLoading(true);
       try {
         const result: GetTeachersResult = await window.api.getAllTeachers({
+          schoolId: schoolId ?? 0,
           page: currentPage,
           pageSize: pageSize,
           search: searchQuery,
@@ -42,7 +45,7 @@ const Test: React.FC = () => {
     };
 
     fetchTeachers();
-  }, [currentPage, pageSize, searchQuery]); // Add pageSize as a dependency if it can change
+  }, [schoolId, currentPage, pageSize, searchQuery]); // Add pageSize as a dependency if it can change
 
   console.log(
     teachers,

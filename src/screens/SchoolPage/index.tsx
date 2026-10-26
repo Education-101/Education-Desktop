@@ -153,7 +153,7 @@ const SchoolPage: React.FC = () => {
                         </div>
                         <div>
                           <p className="font-semibold text-slate-900">
-                            School #{s.id}
+                            {s.name}
                           </p>
                           <p className="text-xs text-slate-500">
                             {new Date(s.createdAt).toLocaleDateString()}
@@ -195,14 +195,14 @@ const SchoolPage: React.FC = () => {
                         <button
                           onClick={() => handleEdit(s)}
                           className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                          aria-label={`Edit school ${s.id}`}
+                          aria-label={`Edit school ${s.name}`}
                         >
                           <Edit className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleDelete(s.id)}
                           className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                          aria-label={`Delete school ${s.id}`}
+                          aria-label={`Delete school ${s.name}`}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -231,7 +231,7 @@ const SchoolPage: React.FC = () => {
                     </div>
                     <div>
                       <h3 className="font-semibold text-slate-900">
-                        School #{s.id}
+                        {s.name}
                       </h3>
                       <p className="text-xs text-slate-500">
                         {new Date(s.createdAt).toLocaleDateString()}

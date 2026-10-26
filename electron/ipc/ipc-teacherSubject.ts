@@ -1,9 +1,16 @@
 import { ipcMain } from "electron";
 import { prisma } from "../prisma";
+import { assertSameSchool } from "./scope";
 
 export const setupIpcTeacherSubjectsHandlers = () => {
   ipcMain.handle("teacherSubject:assign", async (event, data) => {
     try {
+      const [teacher, subject] = await Promise.all([
+        prisma.teacher.findUnique({ where: { id: data.teacherId } }),
+        prisma.subject.findUnique({ where: { id: data.subjectId } }),
+      ]);
+      assertSameSchool({ Teacher: teacher, Subject: subject });
+
       const teacherSubject = await prisma.teacherSubject.upsert({
         where: {
           teacherId_subjectId: {

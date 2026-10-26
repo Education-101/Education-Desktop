@@ -21,6 +21,7 @@ export const useTeacherForm = ({
   search = "",
 }: UseTeacherFormProps) => {
   const dispatch = useAppDispatch();
+  const currentSchoolId = useAppSelector((state) => state.school.currentSchoolId);
 
   // Fix: Ensure selector matches your slice name (usually 'teacher' not 'teachers')
   const {
@@ -52,7 +53,7 @@ export const useTeacherForm = ({
     (page = reduxPagination.currentPage) => {
       dispatch(fetchTeachers({ page, pageSize, search }));
     },
-    [dispatch, pageSize, search],
+    [dispatch, pageSize, search, currentSchoolId], // refetch when the active school changes
   );
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;

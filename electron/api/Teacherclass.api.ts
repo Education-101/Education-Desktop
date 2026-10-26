@@ -29,7 +29,11 @@ export const teacherClassApi = {
     ipcRenderer.invoke('teacherClass:countByTeacher', teacherId),
   countClassTeachers: (classId: number) =>
     ipcRenderer.invoke('teacherClass:countByClass', classId),
-  getAllTeacherClassAssignments: (data?: { page: number; limit: number }) =>
+  getAllTeacherClassAssignments: (data: {
+    schoolId: number;
+    page?: number;
+    limit?: number;
+  }) =>
     ipcRenderer.invoke('teacherClass:getAll', data),
   updateTeacherClassMaxHours: (
     data: TeacherClassKey & { maxHoursPerWeek: number },

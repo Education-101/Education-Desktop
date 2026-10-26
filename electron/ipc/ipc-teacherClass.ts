@@ -1,5 +1,6 @@
 import { ipcMain } from "electron";
 import { prisma } from "../prisma";
+import { assertSameSchool, requireSchoolId } from "./scope";
 
 export const setupTeacherClassHandlers = () => {
   // ==================== TEACHER CLASS ====================
@@ -11,6 +12,13 @@ export const setupTeacherClassHandlers = () => {
   ipcMain.handle("teacherClass:assign", async (event, data) => {
     try {
       const { teacherId, classId, subjectId, maxHoursPerWeek } = data;
+
+      const [teacher, class_, subject] = await Promise.all([
+        prisma.teacher.findUnique({ where: { id: teacherId } }),
+        prisma.class.findUnique({ where: { id: classId } }),
+        prisma.subject.findUnique({ where: { id: subjectId } }),
+      ]);
+      assertSameSchool({ Teacher: teacher, Class: class_, Subject: subject });
 
       // Validate that teacher teaches this subject
       const teacherSubject = await prisma.teacherSubject.findUnique({
@@ -250,11 +258,13 @@ export const setupTeacherClassHandlers = () => {
    */
   ipcMain.handle("teacherClass:getAll", async (event, data) => {
     try {
-      const { page = 1, limit = 10 } = data || {};
+      const { schoolId, page = 1, limit = 10 } = data || {};
       const skip = (page - 1) * limit;
+      const where = { class: { schoolId: requireSchoolId(schoolId) } };
 
       const [teacherClasses, total] = await Promise.all([
         prisma.teacherClass.findMany({
+          where,
           include: {
             teacher: true,
             class: {
@@ -272,7 +282,7 @@ export const setupTeacherClassHandlers = () => {
           skip,
           take: limit,
         }),
-        prisma.teacherClass.count(),
+        prisma.teacherClass.count({ where }),
       ]);
 
       return {

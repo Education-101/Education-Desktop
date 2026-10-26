@@ -2,11 +2,12 @@ import { ipcRenderer } from 'electron';
 import { PaginationParams } from './Teacher.api';
 
 export type SubjectCreateData = {
+  schoolId: number;
   name: string;
   code: string;
 };
 
-export type SubjectUpdateData = SubjectCreateData & { id: number };
+export type SubjectUpdateData = Omit<SubjectCreateData, 'schoolId'> & { id: number };
 
 export const subjectApi = {
   getAllSubjects: (data: PaginationParams) =>

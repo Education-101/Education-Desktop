@@ -18,7 +18,11 @@ export const levelSubjectApi = {
     ipcRenderer.invoke('levelSubject:unassign', data),
   getLevelSubjects: (levelId: number) =>
     ipcRenderer.invoke('levelSubject:getByLevel', levelId),
-  getLevelSubjectsByNumber: (data: { levelNumber: number; branch?: string }) =>
+  getLevelSubjectsByNumber: (data: {
+    schoolId: number;
+    levelNumber: number;
+    branch?: string;
+  }) =>
     ipcRenderer.invoke('levelSubject:getByLevelNumber', data),
   getClassSubjects: (classId: number) =>
     ipcRenderer.invoke('classSubject:getByClass', classId),

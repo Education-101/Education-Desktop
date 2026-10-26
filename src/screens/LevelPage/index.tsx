@@ -42,7 +42,7 @@ const LevelPage: React.FC = () => {
 
   useEffect(() => {
     refreshList(1);
-  }, [searchQuery]);
+  }, [searchQuery, refreshList]);
 
   const isListView = location.pathname === '/levels';
   if (!isListView) return <Outlet />;

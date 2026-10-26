@@ -1,23 +1,23 @@
 import { ipcMain } from "electron";
 import { prisma } from "../prisma";
 import { serialize } from "./serialize";
+import { requireSchoolId } from "./scope";
 
 export const setUpSubject = () => {
   // Get Subject
   ipcMain.handle(
     "subject:getAll",
-    async (event, { page = 1, pageSize = 10, search = "" } = {}) => {
+    async (event, { schoolId, page = 1, pageSize = 10, search = "" } = {} as any) => {
       try {
         const skip = (page - 1) * pageSize;
         // Build a dynamic where clause for search
-        const where: any = search
-          ? {
-              OR: [
-                { name: { contains: search, mode: "insensitive" } },
-                { code: { contains: search, mode: "insensitive" } },
-              ],
-            }
-          : {};
+        const where: any = { schoolId: requireSchoolId(schoolId) };
+        if (search) {
+          where.OR = [
+            { name: { contains: search, mode: "insensitive" } },
+            { code: { contains: search, mode: "insensitive" } },
+          ];
+        }
         // ✅ Correct: Use Promise.all with individual prisma calls
         // This avoids the Transaction Timeout error
         const [subjects, totalCount] = await Promise.all([
@@ -27,7 +27,7 @@ export const setUpSubject = () => {
             take: pageSize,
             orderBy: { name: "asc" },
           }),
-          prisma.subject.count(),
+          prisma.subject.count({ where }),
         ]);
 
         return {
@@ -53,10 +53,11 @@ export const setUpSubject = () => {
   // CREATE Subject
   ipcMain.handle(
     "subject:create",
-    async (event, data: { name: string; code: string }) => {
+    async (event, data: { schoolId: number; name: string; code: string }) => {
       try {
         const newSubject = await prisma.subject.create({
           data: {
+            schoolId: requireSchoolId(data.schoolId),
             name: data.name,
             code: data.code,
           },
