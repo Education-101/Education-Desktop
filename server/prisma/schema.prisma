@@ -321,7 +321,7 @@ model Timetable {
   classId       Int
   subjectId     Int
   teacherId     Int
-  classroomId   Int
+  classroomId   Int?      // null when the school records no classrooms
   dayOfWeek     Int       // 0=Monday, 5=Saturday
   timeSlotId    Int
   roomNumber    String?   // Alternative: specific room number
@@ -332,7 +332,7 @@ model Timetable {
   class         Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
   subject       Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   teacher       Teacher   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
-  classroom     Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  classroom     Classroom? @relation(fields: [classroomId], references: [id], onDelete: SetNull)
   timeSlot      TimeSlot  @relation(fields: [timeSlotId], references: [id], onDelete: Cascade)
 
   // Ensure no overlaps

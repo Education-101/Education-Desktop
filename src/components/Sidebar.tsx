@@ -58,7 +58,7 @@ const Sidebar: React.FC = () => {
   ];
 
   return (
-    <aside className="w-64 bg-gradient-to-b from-gray-900 to-gray-800 text-white flex flex-col shadow-2xl h-screen">
+    <aside className="print:hidden w-64 bg-gradient-to-b from-gray-900 to-gray-800 text-white flex flex-col shadow-2xl h-screen">
       {/* Logo Section */}
       <div className="p-6 border-b border-gray-700">
         <div className="flex items-center gap-3">

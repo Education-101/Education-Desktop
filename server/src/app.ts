@@ -18,6 +18,7 @@ import { analysisRoutes } from './routes/analysis';
 import { classCollectionRoutes, classItemRoutes } from './routes/classes';
 import { classroomCollectionRoutes, classroomItemRoutes } from './routes/classrooms';
 import { timeSlotCollectionRoutes, timeSlotItemRoutes } from './routes/timeSlots';
+import { timetableRoutes } from './routes/timetable';
 
 /**
  * Route layout:
@@ -66,6 +67,7 @@ export const buildApp = (db: Db, opts: FastifyServerOptions = {}) => {
       scoped.register(classCollectionRoutes(db));
       scoped.register(classroomCollectionRoutes(db));
       scoped.register(timeSlotCollectionRoutes(db));
+      scoped.register(timetableRoutes(db));
     },
     { prefix: '/schools/:schoolId' },
   );

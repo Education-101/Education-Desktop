@@ -1,25 +1,281 @@
-// TimetablePage.tsx
-import React from "react";
-import { Calendar } from "lucide-react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { AlertTriangle, Calendar, CheckCircle2, Printer, Sparkles, Trash2 } from "lucide-react";
+import Button from "../components/Button";
+import { useAppSelector } from "../redux/hooks";
+import { useCanManage } from "../hooks/useCanManage";
+import { DAYS, TimeSlotRecord } from "../types/managementTypes";
+
+interface Entry {
+  id: number;
+  dayOfWeek: number;
+  timeSlotId: number;
+  class: { id: number; name: string };
+  subject: { id: number; name: string };
+  teacher: { id: number; name: string };
+  classroom: { id: number; name: string } | null;
+}
+
+interface Unplaced {
+  className: string;
+  subjectName: string;
+  teacherName: string | null;
+  missing: number;
+  reason: string;
+}
+
+type View = "class" | "teacher" | "room";
+
+// stable colour per subject
+const PALETTE = [
+  "bg-blue-50 border-blue-200 text-blue-900",
+  "bg-emerald-50 border-emerald-200 text-emerald-900",
+  "bg-amber-50 border-amber-200 text-amber-900",
+  "bg-violet-50 border-violet-200 text-violet-900",
+  "bg-rose-50 border-rose-200 text-rose-900",
+  "bg-cyan-50 border-cyan-200 text-cyan-900",
+  "bg-lime-50 border-lime-200 text-lime-900",
+  "bg-orange-50 border-orange-200 text-orange-900",
+];
 
 const TimetablePage: React.FC = () => {
+  const navigate = useNavigate();
+  const schoolId = useAppSelector((s) => s.school.currentSchoolId);
+  const canManage = useCanManage();
+  const [slots, setSlots] = useState<TimeSlotRecord[]>([]);
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [info, setInfo] = useState<{ generatedAt: string | null; requested: number; placed: number }>({
+    generatedAt: null,
+    requested: 0,
+    placed: 0,
+  });
+  const [report, setReport] = useState<Unplaced[] | null>(null); // from the last Generate
+  const [view, setView] = useState<View>("class");
+  const [selected, setSelected] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    if (!schoolId) return;
+    const [ts, tt] = await Promise.all([window.api.getTimeSlots(schoolId), window.api.getTimetable(schoolId)]);
+    if (ts.success) setSlots(ts.data);
+    if (tt.success) {
+      setEntries(tt.data.entries);
+      setInfo({ generatedAt: tt.data.generatedAt, requested: tt.data.lessonsRequested, placed: tt.data.lessonsPlaced });
+    } else {
+      setError(tt.error);
+    }
+  }, [schoolId]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const generate = async () => {
+    if (!schoolId) return;
+    if (entries.length && !window.confirm("Replace the current timetable with a new one?")) return;
+    setBusy(true);
+    const result = await window.api.generateTimetable(schoolId);
+    setBusy(false);
+    if (!result.success) return setError(result.error);
+    setError(null);
+    setReport(result.data.unplaced);
+    await load();
+  };
+
+  const clear = async () => {
+    if (!schoolId || !window.confirm("Delete the whole timetable?")) return;
+    const result = await window.api.clearTimetable(schoolId);
+    if (!result.success) return setError(result.error);
+    setReport(null);
+    await load();
+  };
+
+  // what can be picked in the current view
+  const options = useMemo(() => {
+    const pick = (e: Entry) =>
+      view === "class" ? e.class : view === "teacher" ? e.teacher : e.classroom;
+    const unique = new Map<number, string>();
+    for (const e of entries) {
+      const o = pick(e);
+      if (o) unique.set(o.id, o.name);
+    }
+    return [...unique].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+  }, [entries, view]);
+
+  useEffect(() => {
+    if (!options.some((o) => o.id === selected)) setSelected(options[0]?.id ?? null);
+  }, [options, selected]);
+
+  const days = [...new Set(slots.map((s) => s.dayOfWeek))].sort();
+  const periods = [...new Map(slots.map((s) => [`${s.startTime}-${s.endTime}`, s])).values()].sort((a, b) =>
+    a.startTime.localeCompare(b.startTime),
+  );
+  const subjectIds = [...new Set(entries.map((e) => e.subject.id))].sort((a, b) => a - b);
+  const colour = (subjectId: number) => PALETTE[subjectIds.indexOf(subjectId) % PALETTE.length];
+
+  const cell = (day: number, period: TimeSlotRecord) => {
+    const slot = slots.find((s) => s.dayOfWeek === day && s.startTime === period.startTime && s.endTime === period.endTime);
+    if (!slot) return null;
+    return entries.find(
+      (e) =>
+        e.timeSlotId === slot.id &&
+        (view === "class" ? e.class.id : view === "teacher" ? e.teacher.id : e.classroom?.id) === selected,
+    );
+  };
+
+  const missing = info.requested - info.placed;
+
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-12 text-center">
-        <div className="w-20 h-20 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
-          <Calendar className="w-10 h-10 text-white" />
+    <div className="max-w-7xl mx-auto space-y-6">
+      <div className="flex items-center justify-between print:hidden">
+        <div>
+          <h2 className="text-3xl font-bold text-gray-900">Timetable</h2>
+          <p className="text-gray-600 mt-1">
+            {info.generatedAt
+              ? `Generated ${new Date(info.generatedAt).toLocaleString()} · ${info.placed} of ${info.requested} lessons placed`
+              : "No timetable yet."}
+          </p>
         </div>
-        <h2 className="text-3xl font-bold text-gray-900 mb-3">
-          Timetable Management
-        </h2>
-        <p className="text-gray-600 text-lg mb-6">
-          Timetable generation and scheduling feature coming soon...
-        </p>
-        <div className="inline-flex items-center gap-2 px-6 py-3 bg-green-100 text-green-700 rounded-lg font-medium">
-          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-          Under Development
+        <div className="flex gap-3">
+          {entries.length > 0 && (
+            <Button variant="outline" icon={Printer} onClick={() => window.print()}>
+              Print
+            </Button>
+          )}
+          {canManage && entries.length > 0 && (
+            <Button variant="outline" icon={Trash2} onClick={clear}>
+              Clear
+            </Button>
+          )}
+          {canManage && slots.length > 0 && (
+            <Button icon={Sparkles} onClick={generate} loading={busy} disabled={busy}>
+              {entries.length ? "Regenerate" : "Generate timetable"}
+            </Button>
+          )}
         </div>
       </div>
+
+      {error && (
+        <div role="alert" className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm print:hidden">
+          {error}
+        </div>
+      )}
+
+      {slots.length === 0 && (
+        <div className="bg-white rounded-xl border border-gray-200 p-10 text-center">
+          <Calendar className="w-10 h-10 text-gray-300 mx-auto mb-2" />
+          <p className="text-gray-700 mb-4">Set up the weekly schedule first — the timetable fills its periods.</p>
+          <Button onClick={() => navigate("/schedule")}>Go to Weekly schedule</Button>
+        </div>
+      )}
+
+      {report && (
+        <div className={`rounded-xl border p-5 print:hidden ${report.length ? "bg-amber-50 border-amber-200" : "bg-green-50 border-green-200"}`}>
+          {report.length === 0 ? (
+            <p className="flex items-center gap-2 font-medium text-green-800">
+              <CheckCircle2 className="w-5 h-5" /> Every lesson was placed.
+            </p>
+          ) : (
+            <>
+              <p className="flex items-center gap-2 font-semibold text-amber-900 mb-3">
+                <AlertTriangle className="w-5 h-5" />
+                {report.reduce((n, u) => n + u.missing, 0)} lessons could not be placed
+              </p>
+              <ul className="space-y-1.5 text-sm">
+                {report.map((u) => (
+                  <li key={`${u.className}-${u.subjectName}-${u.teacherName}`} className="text-gray-800">
+                    <span className="font-medium">
+                      {u.className} · {u.subjectName}
+                      {u.teacherName ? ` (${u.teacherName})` : ""}
+                    </span>{" "}
+                    — {u.missing} lesson{u.missing === 1 ? "" : "s"}: {u.reason}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
+
+      {!report && missing > 0 && entries.length > 0 && (
+        <p className="text-sm text-amber-700 print:hidden">
+          {missing} required lesson{missing === 1 ? " is" : "s are"} not in the timetable. Generate again to see why.
+        </p>
+      )}
+
+      {entries.length > 0 && (
+        <>
+          <div className="flex items-center gap-3 print:hidden">
+            <div className="flex gap-1 bg-gray-100 p-1 rounded-lg" role="tablist">
+              {(["class", "teacher", "room"] as View[]).map((v) => (
+                <button
+                  key={v}
+                  role="tab"
+                  aria-selected={view === v}
+                  onClick={() => setView(v)}
+                  className={`px-4 py-1.5 rounded-md text-sm font-medium ${view === v ? "bg-white shadow text-gray-900" : "text-gray-600"}`}
+                >
+                  By {v}
+                </button>
+              ))}
+            </div>
+            <select
+              aria-label="Show timetable for"
+              className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+              value={selected ?? ""}
+              onChange={(e) => setSelected(Number(e.target.value))}
+            >
+              {options.map((o) => (
+                <option key={o.id} value={o.id}>{o.name}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
+            <h3 className="hidden print:block text-xl font-bold p-4">
+              {options.find((o) => o.id === selected)?.name}
+            </h3>
+            <table className="w-full text-sm table-fixed">
+              <thead className="bg-gray-50 text-gray-600">
+                <tr>
+                  <th className="w-28 px-3 py-3 text-left font-semibold">Period</th>
+                  {days.map((d) => (
+                    <th key={d} className="px-3 py-3 text-left font-semibold">{DAYS[d]}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {periods.map((p) => (
+                  <tr key={`${p.startTime}-${p.endTime}`}>
+                    <td className="px-3 py-2 font-medium text-gray-700 whitespace-nowrap">
+                      {p.startTime}–{p.endTime}
+                    </td>
+                    {days.map((d) => {
+                      const e = cell(d, p);
+                      return (
+                        <td key={d} className="px-2 py-1.5 align-top">
+                          {e && (
+                            <div className={`border rounded-lg px-2 py-1.5 ${colour(e.subject.id)}`}>
+                              <p className="font-semibold leading-tight">{e.subject.name}</p>
+                              <p className="text-xs opacity-80">
+                                {view === "class" && e.teacher.name}
+                                {view === "teacher" && e.class.name}
+                                {view === "room" && `${e.class.name} · ${e.teacher.name}`}
+                                {view !== "room" && e.classroom && ` · ${e.classroom.name}`}
+                              </p>
+                            </div>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </div>
   );
 };

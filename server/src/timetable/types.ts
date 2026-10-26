@@ -1,0 +1,52 @@
+/** What the generator needs — plain data, no database. */
+export interface TimetableInput {
+  slots: { id: number; dayOfWeek: number; startTime: string; endTime: string; slotNumber: number }[];
+  classes: { id: number; name: string; studentCount: number }[];
+  /** Empty = the school doesn't record rooms; lessons are placed without one */
+  rooms: { id: number; name: string; capacity: number }[];
+  teachers: {
+    id: number;
+    name: string;
+    maxHoursPerWeek: number;
+    /** Empty = available whenever the school is open */
+    availability: { dayOfWeek: number; startTime: string; endTime: string }[];
+  }[];
+  /** One row per class × subject × teacher; `periods` = lessons per week */
+  lessons: {
+    classId: number;
+    subjectId: number;
+    subjectName: string;
+    teacherId: number | null; // null = nobody assigned yet
+    periods: number;
+  }[];
+}
+
+export interface Placement {
+  classId: number;
+  subjectId: number;
+  teacherId: number;
+  slotId: number;
+  roomId: number | null;
+}
+
+export interface Unplaced {
+  classId: number;
+  className: string;
+  subjectId: number;
+  subjectName: string;
+  teacherId: number | null;
+  teacherName: string | null;
+  missing: number; // lessons per week that could not be placed
+  reason: string;
+}
+
+export interface TimetableResult {
+  placements: Placement[];
+  unplaced: Unplaced[];
+  stats: {
+    lessonsRequested: number;
+    lessonsPlaced: number;
+    /** Lower = better spread (same subject twice a day, late periods…) */
+    penalty: number;
+  };
+}

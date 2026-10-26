@@ -31,6 +31,7 @@ beforeAll(async () => {
     mod.classesApi,
     mod.classroomsApi,
     mod.timeSlotsApi,
+    mod.timetableApi,
     mod.schoolApi,
     mod.teacherApi,
     mod.subjectApi,
@@ -111,6 +112,12 @@ describe('window.api contract', () => {
     const extra = (await ok('addTimeSlot', school.id, { dayOfWeek: 0, startTime: '09:00', endTime: '10:00' })).data;
     expect((await ok('getTimeSlots', school.id)).data).toHaveLength(3);
     await ok('deleteTimeSlot', extra.id);
+
+    // timetable: the level has no subjects yet, so there is nothing to schedule
+    const generated = await (api.generateTimetable as (id: number) => Promise<Result>)(school.id);
+    expect(generated).toMatchObject({ success: false, error: expect.stringMatching(/nothing to schedule/) });
+    expect((await ok('getTimetable', school.id)).data.entries).toEqual([]);
+    await ok('clearTimetable', school.id);
 
     const analysis = (await ok('getSchoolAnalysis', school.id)).data;
     expect(analysis.issues.map((i: { id: string }) => i.id)).not.toContain('rooms-none');

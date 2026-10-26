@@ -115,3 +115,22 @@ The logic is a pure function in `server/src/analysis/analyze.ts`, tested in
 | Students & classes | Enough classes for the level's students at the max size; classes below the min size; class totals vs. the level total; over-full classes |
 | Assignments | Classes missing a teacher per subject (with the best free teacher suggested), teachers over their weekly limit or availability, inactive teachers still assigned, assignments outside the curriculum |
 | Rooms / schedule | Classes bigger than every room, more classes than rooms, a level's weekly hours longer than the timetable |
+
+## Timetable generator
+
+`POST /schools/:id/timetable/generate` (page: **Timetable**) builds the week and
+replaces the saved timetable. Logic: `server/src/timetable/generate.ts` (pure),
+tests: `server/test/timetable.test.ts`.
+
+- **Never broken:** a class, teacher or room is in one place per period; teachers
+  only in their availability and within their weekly limit; rooms seat the class.
+- **Preferred:** each subject on different days, early periods first (no gaps),
+  each class in one home room.
+- **Lessons per week** come from the level's curriculum, 1 period = 1 hour. When a
+  class's subject has several teachers, an assignment's own hour limit is used and
+  the rest is split evenly. Inactive teachers are ignored.
+- Hardest lessons are placed first; a lesson that fits nowhere tries to move the
+  lessons blocking a period. Several orderings run from a fixed seed and the best is
+  kept, so the same data always gives the same timetable.
+- Anything not placed is reported with the reason (no teacher assigned, weekly limit
+  reached, no common free period, no room big enough).
