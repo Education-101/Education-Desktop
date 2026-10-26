@@ -97,3 +97,16 @@ Every top-level record (teacher, subject, level, class, classroom, time slot,
 timetable entry) belongs to a school. The active school is picked in the header
 and every list/create call is scoped to it. Records from different schools can
 never be linked together, and a school can only be deleted once it is empty.
+
+## Issues & Solutions (analysis)
+
+`GET /schools/:id/analysis` (page: **Issues**) checks a school and suggests fixes.
+The logic is a pure function in `server/src/analysis/analyze.ts`, tested in
+`server/test/analysis.test.ts`.
+
+| Area | Checks |
+|---|---|
+| Teachers & hours | Weekly hours each subject needs (curriculum hours × classes) vs. what qualified active teachers can give. Teachers' hours are shared between their subjects with a max-flow calculation, so one teacher is never counted twice. Subjects nobody teaches. |
+| Students & classes | Enough classes for the level's students at the max size; classes below the min size; class totals vs. the level total; over-full classes |
+| Assignments | Classes missing a teacher per subject (with the best free teacher suggested), teachers over their weekly limit or availability, inactive teachers still assigned, assignments outside the curriculum |
+| Rooms / schedule | Classes bigger than every room, more classes than rooms, a level's weekly hours longer than the timetable |

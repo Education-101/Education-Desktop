@@ -14,6 +14,7 @@ import {
   teacherClassItemRoutes,
 } from './routes/teacherClasses';
 import { dashboardRoutes } from './routes/dashboard';
+import { analysisRoutes } from './routes/analysis';
 
 /**
  * Route layout:
@@ -58,6 +59,7 @@ export const buildApp = (db: Db, opts: FastifyServerOptions = {}) => {
       scoped.register(levelCollectionRoutes(db));
       scoped.register(teacherClassCollectionRoutes(db));
       scoped.register(dashboardRoutes(db));
+      scoped.register(analysisRoutes(db));
     },
     { prefix: '/schools/:schoolId' },
   );

@@ -194,3 +194,33 @@ describe('deleting schools', () => {
     expect((await call('DELETE', `/schools/${empty.id}`)).status).toBe(200);
   });
 });
+
+describe('analysis', () => {
+  it('reports the English shortfall from real data', async () => {
+    const school = (await create('/schools', { name: 'Analysis School' })).id;
+    const english = await create(`/schools/${school}/subjects`, { name: 'English' });
+    const level = await create(`/schools/${school}/levels`, {
+      levelNumber: 10,
+      totalStudents: 69,
+      maxStudents: 23,
+    });
+    await call('PUT', `/levels/${level.id}/subjects`, { subjects: [english.id], hoursPerWeek: 10 });
+    for (const name of ['10A', '10B', '10C']) {
+      await server.db.class.create({
+        data: { name, levelId: level.id, schoolId: school, studentCount: 23 },
+      });
+    }
+    for (const name of ['Amal', 'Omar']) {
+      const t = await create(`/schools/${school}/teachers`, { name, maxHoursPerWeek: 10 });
+      await call('POST', `/teachers/${t.id}/subjects`, { subjectId: english.id });
+    }
+
+    const res = await call('GET', `/schools/${school}/analysis`);
+    expect(res.status).toBe(200);
+    const short = res.body.data.issues.find(
+      (i: { id: string }) => i.id === `subject-short-${english.id}`,
+    );
+    expect(short).toMatchObject({ severity: 'error', title: 'English is 10 h/week short' });
+    expect(res.body.data.summary).toMatchObject({ hoursNeeded: 30, hoursCovered: 20 });
+  });
+});

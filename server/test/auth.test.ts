@@ -143,6 +143,7 @@ describe('admins only reach their own schools', () => {
 
   it('can only read a VIEW school', async () => {
     expect((await call('GET', `/schools/${ids.view}/dashboard`, undefined, admin)).status).toBe(200);
+    expect((await call('GET', `/schools/${ids.view}/analysis`, undefined, admin)).status).toBe(200);
     const write = await call('POST', `/schools/${ids.view}/subjects`, { name: 'Music' }, admin);
     expect(write.status).toBe(403);
     expect(write.body.error).toMatch(/read-only/);
@@ -153,6 +154,7 @@ describe('admins only reach their own schools', () => {
     const attempts = [
       call('GET', `/schools/${ids.none}/teachers`, undefined, admin),
       call('GET', `/schools/${ids.none}/dashboard`, undefined, admin),
+      call('GET', `/schools/${ids.none}/analysis`, undefined, admin),
       call('PUT', `/teachers/${teachers.none}`, { name: 'hacked' }, admin),
       call('DELETE', `/teachers/${teachers.none}`, undefined, admin),
       call('GET', `/teachers/${teachers.none}/subjects`, undefined, admin),

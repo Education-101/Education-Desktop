@@ -30,6 +30,7 @@ export const EditTeacherForm = lazyLoad(
 );
 export const AddSchoolForm = lazyLoad(() => import('../form/AddSchoolForm'));
 export const UsersPage = lazyLoad(() => import('../screens/UsersPage'));
+export const IssuesPage = lazyLoad(() => import('../screens/IssuesPage'));
 
 // Route interface
 export interface AppRoute {
@@ -82,6 +83,7 @@ export const routes: AppRoute[] = [
       { path: 'timetable', element: TimetablePage },
       { path: 'settings', element: SettingsPage },
       { path: 'users', element: UsersPage },
+      { path: 'issues', element: IssuesPage },
     ],
   },
 ];

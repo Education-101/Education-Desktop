@@ -9,3 +9,4 @@ export * from './Teacherclass.api';
 export * from './Dashboard.api';
 export * from './Auth.api';
 export * from './Users.api';
+export * from './Analysis.api';

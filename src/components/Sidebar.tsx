@@ -13,6 +13,7 @@ import {
   SchoolIcon,
   LogOut,
   UserCog,
+  AlertTriangle,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { logout } from '../api/auth';
@@ -39,6 +40,7 @@ const Sidebar: React.FC = () => {
 
   const menuItems: MenuItem[] = [
     { id: 'dashboard', path: '/', icon: LayoutDashboard, label: 'Dashboard' },
+    { id: 'issues', path: '/issues', icon: AlertTriangle, label: 'Issues' },
     { id: 'teachers', path: '/teachers', icon: Users, label: 'Teachers' },
     { id: 'subjects', path: '/subjects', icon: BookMarked, label: 'Subjects' },
     { id: 'levels', path: '/levels', icon: School, label: 'Levels' },

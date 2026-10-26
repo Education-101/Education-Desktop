@@ -10,11 +10,13 @@ import {
   Calendar,
   Settings,
   LucideIcon,
+  AlertTriangle,
 } from "lucide-react";
 import StatCard from "../components/StatCard";
 import { useAppSelector } from "../redux/hooks";
 import { DashboardStats } from "../types/dashboardTypes";
 import { errorMessage } from "../utils/errors";
+import { useSchoolAnalysis } from "../hooks/useSchoolAnalysis";
 
 interface StatData {
   label: string;
@@ -29,6 +31,8 @@ const Dashboard: React.FC = () => {
   const { currentSchoolId, schools } = useAppSelector((state) => state.school);
   const currentSchool = schools.find((s) => s.id === currentSchoolId);
 
+  const { analysis } = useSchoolAnalysis();
+  const attention = (analysis?.summary.errors ?? 0) + (analysis?.summary.warnings ?? 0);
   const [data, setData] = useState<DashboardStats | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -80,7 +84,7 @@ const Dashboard: React.FC = () => {
     {
       label: "Levels",
       value: String(data?.levels ?? "–"),
-      change: `${data?.branches ?? 0} branches`,
+      change: `${data?.branches ?? 0} branch${data?.branches === 1 ? "" : "es"}`,
       color: "orange",
       icon: School,
     },
@@ -120,6 +124,34 @@ const Dashboard: React.FC = () => {
         <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
           {error}
         </div>
+      )}
+
+      {/* Problems found by the analysis */}
+      {attention > 0 && analysis && (
+        <button
+          onClick={() => navigate("/issues")}
+          className={`w-full text-left p-4 rounded-xl border flex items-center gap-3 transition-colors ${
+            analysis.summary.errors > 0
+              ? "bg-red-50 border-red-200 hover:bg-red-100"
+              : "bg-amber-50 border-amber-200 hover:bg-amber-100"
+          }`}
+        >
+          <AlertTriangle
+            className={`w-6 h-6 flex-shrink-0 ${analysis.summary.errors > 0 ? "text-red-600" : "text-amber-600"}`}
+          />
+          <div className="flex-1">
+            <p className="font-semibold text-gray-900">
+              {analysis.summary.errors > 0 &&
+                `${analysis.summary.errors} problem${analysis.summary.errors === 1 ? "" : "s"}`}
+              {analysis.summary.errors > 0 && analysis.summary.warnings > 0 && " and "}
+              {analysis.summary.warnings > 0 &&
+                `${analysis.summary.warnings} warning${analysis.summary.warnings === 1 ? "" : "s"}`}{" "}
+              need attention
+            </p>
+            <p className="text-sm text-gray-600">{analysis.issues[0]?.title}</p>
+          </div>
+          <span className="text-sm font-medium text-gray-700">View issues →</span>
+        </button>
       )}
 
       {/* Stats Grid */}
