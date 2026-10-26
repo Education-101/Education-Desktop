@@ -2,7 +2,7 @@ import { ipcMain } from 'electron';
 import type { TokenStore } from './tokenStore';
 
 /** Where the Education server listens. Set API_URL in .env to change it. */
-export const API_URL = process.env.API_URL ?? 'http://localhost:4000';
+export const API_URL = process.env.API_URL ?? 'http://127.0.0.1:4000';
 
 export type ApiRequest = {
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';

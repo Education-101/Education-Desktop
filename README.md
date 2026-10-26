@@ -37,7 +37,7 @@ To try the app without a database, see [Try it with dummy data](#try-it-with-dum
 
 ```bash
 npm install
-cp .env.example .env          # API_URL, defaults to http://localhost:4000
+cp .env.example .env          # API_URL, defaults to http://127.0.0.1:4000
 npm run dev
 ```
 
