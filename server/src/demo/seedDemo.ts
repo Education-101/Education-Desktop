@@ -1,12 +1,14 @@
 import type { Db } from '../db';
 import { hashPassword } from '../lib/password';
 import { generateAndSaveTimetable } from '../timetable/save';
+import { LYCEE_NAME, seedLyceeLkbir } from './lyceeLkbir';
 
 /*
  * Dummy data for trying the app.
  *
  *  Al Noor School     – complete and healthy: the timetable places every lesson.
  *  Riverside Academy  – planted problems for the Issues page (see comments).
+ *  Lycée Lkbir        – a Tunisian lycée, 35 classes (see lyceeLkbir.ts).
  *
  * Logins (all use DEMO_PASSWORD):
  *  owner@demo.school  super admin
@@ -268,5 +270,20 @@ export const seedDemo = async (db: Db) => {
     },
   });
 
-  return { alNoorId: alNoor.id, riversideId: riverside.id };
+  const lyceeId = await seedLyceeLkbir(db);
+
+  return { alNoorId: alNoor.id, riversideId: riverside.id, lyceeId };
+};
+
+/**
+ * Brings an existing demo database up to date with schools added to the demo
+ * later, without touching anything the user changed.
+ */
+export const addMissingDemoSchools = async (db: Db) => {
+  const added: string[] = [];
+  if (!(await db.school.findFirst({ where: { name: LYCEE_NAME } }))) {
+    await seedLyceeLkbir(db);
+    added.push(LYCEE_NAME);
+  }
+  return added;
 };

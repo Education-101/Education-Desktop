@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Check, GraduationCap, Pencil, Plus, Trash2, Users, X } from "lucide-react";
 import Button from "../components/Button";
 import ClassTeachersPanel from "../components/ClassTeachersPanel";
+import Pagination from "../components/Pagination";
 import { useAppSelector } from "../redux/hooks";
 import { useCanManage } from "../hooks/useCanManage";
 import { Level } from "../types/levelTypes";
@@ -9,6 +10,7 @@ import { levelLabel, SchoolClass } from "../types/managementTypes";
 
 type Draft = { name: string; levelId: number; studentCount: number };
 const input = "border border-gray-300 rounded-lg px-3 py-2 text-sm";
+const LEVELS_PER_PAGE = 6;
 
 const ClassesPage: React.FC = () => {
   const schoolId = useAppSelector((s) => s.school.currentSchoolId);
@@ -34,6 +36,14 @@ const ClassesPage: React.FC = () => {
   useEffect(() => {
     load();
   }, [load]);
+
+  // 6 sections (levels) per page, so a section's classes stay together
+  const [page, setPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(levels.length / LEVELS_PER_PAGE));
+  const visibleLevels = levels.slice((page - 1) * LEVELS_PER_PAGE, page * LEVELS_PER_PAGE);
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
 
   const save = async (action: Promise<{ success: boolean; error?: string }>) => {
     const result = await action;
@@ -107,7 +117,7 @@ const ClassesPage: React.FC = () => {
         </form>
       )}
 
-      {levels.map((level) => {
+      {visibleLevels.map((level) => {
         const levelClasses = classes.filter((c) => c.levelId === level.id);
         const placed = levelClasses.reduce((sum, c) => sum + c.studentCount, 0);
         return (
@@ -187,6 +197,10 @@ const ClassesPage: React.FC = () => {
           </section>
         );
       })}
+
+      <div className="flex justify-center">
+        <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
+      </div>
     </div>
   );
 };

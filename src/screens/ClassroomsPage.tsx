@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Check, DoorOpen, Pencil, Plus, Projector, Trash2, X } from "lucide-react";
 import Button from "../components/Button";
+import Pagination from "../components/Pagination";
 import { useAppSelector } from "../redux/hooks";
 import { useCanManage } from "../hooks/useCanManage";
 import { ClassroomRecord, LAB_LABELS, LabType } from "../types/managementTypes";
@@ -16,6 +17,7 @@ const emptyDraft: Draft = {
   labs: [],
 };
 const input = "border border-gray-300 rounded-lg px-3 py-2 text-sm w-full";
+const ROOMS_PER_PAGE = 12;
 
 const ClassroomsPage: React.FC = () => {
   const schoolId = useAppSelector((s) => s.school.currentSchoolId);
@@ -62,6 +64,13 @@ const ClassroomsPage: React.FC = () => {
     });
 
   const totalSeats = rooms.reduce((sum, r) => sum + r.capacity, 0);
+
+  const [page, setPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(rooms.length / ROOMS_PER_PAGE));
+  const visibleRooms = rooms.slice((page - 1) * ROOMS_PER_PAGE, page * ROOMS_PER_PAGE);
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
@@ -151,7 +160,7 @@ const ClassroomsPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {rooms.map((room) => (
+              {visibleRooms.map((room) => (
                 <tr key={room.id}>
                   <td className="px-5 py-3 font-medium text-gray-900">{room.name}</td>
                   <td className="px-5 py-3">{room.capacity}</td>
@@ -190,6 +199,10 @@ const ClassroomsPage: React.FC = () => {
           </table>
         </div>
       )}
+
+      <div className="flex justify-center">
+        <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
+      </div>
     </div>
   );
 };

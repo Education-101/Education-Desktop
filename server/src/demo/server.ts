@@ -11,7 +11,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import { buildApp } from '../app';
 import { createDb } from '../db';
-import { DEMO_PASSWORD, DEMO_USERS, seedDemo } from './seedDemo';
+import { addMissingDemoSchools, DEMO_PASSWORD, DEMO_USERS, seedDemo } from './seedDemo';
 
 const root = join(import.meta.dirname, '..', '..');
 const dataDir = join(root, '.demo-db');
@@ -36,6 +36,9 @@ const db = createDb(`postgresql://postgres@127.0.0.1:${DB_PORT}/postgres`, 1);
 if (fresh) {
   console.log('Creating demo data…');
   await seedDemo(db);
+} else {
+  const added = await addMissingDemoSchools(db);
+  if (added.length) console.log(`Added new demo school(s): ${added.join(', ')}`);
 }
 
 const app = buildApp(db, { logger: { level: 'warn' } });

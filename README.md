@@ -66,6 +66,9 @@ password `demo-password`:
 
 - **Al Noor School**: 17 teachers, 9 classes, complete and healthy; its timetable is
   already generated (234 of 234 lessons).
+- **Lycée Lkbir**: a Tunisian lycée, 1ère to 4ème année (Bac) with its sections:
+  35 classes, 17 subjects, 64 teachers at max 20 h/week, Monday–Saturday. The
+  timetable is not generated yet: open Timetable and press Generate.
 - **Riverside Academy**: planted problems for the Issues page: English 4 h/week
   short, no Arabic teacher, too few classes for 95 students, an overfull class, an
   art teacher with too few available hours, more classes than rooms.
