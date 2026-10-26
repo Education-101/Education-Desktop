@@ -10,3 +10,6 @@ export * from './Dashboard.api';
 export * from './Auth.api';
 export * from './Users.api';
 export * from './Analysis.api';
+export * from './Classes.api';
+export * from './Classrooms.api';
+export * from './TimeSlots.api';

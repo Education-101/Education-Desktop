@@ -27,6 +27,10 @@ beforeAll(async () => {
     {},
     mod.authApi,
     mod.usersApi,
+    mod.analysisApi,
+    mod.classesApi,
+    mod.classroomsApi,
+    mod.timeSlotsApi,
     mod.schoolApi,
     mod.teacherApi,
     mod.subjectApi,
@@ -90,6 +94,29 @@ describe('window.api contract', () => {
     expect(listed).toMatchObject({ name: 'Amal B', schools: [{ access: 'VIEW' }] });
     await ok('deleteUser', user.id);
     await ok('deleteSchool', school.id);
+  });
+
+  it('manages classes, classrooms and the weekly schedule', async () => {
+    const school = (await ok('createSchool', { name: 'Week School' })).data;
+    const level = (await ok('createLevel', { schoolId: school.id, levelNumber: 8, branch: '', minStudents: 0, maxStudents: 30, totalStudents: 0 })).data;
+    const cls = (await ok('createClass', school.id, { name: '8A', levelId: level.id, studentCount: 25 })).data;
+    await ok('updateClass', cls.id, { studentCount: 26 });
+    expect((await ok('getClasses', school.id, level.id)).data[0].studentCount).toBe(26);
+
+    const room = (await ok('createClassroom', school.id, { name: 'R1', capacity: 30, labs: ['SPORT'] })).data;
+    await ok('updateClassroom', room.id, { floor: 2 });
+    expect((await ok('getClassrooms', school.id)).data[0]).toMatchObject({ floor: 2, labs: ['SPORT'] });
+
+    await ok('setWeek', school.id, [0, 1], [{ startTime: '08:00', endTime: '09:00' }]);
+    const extra = (await ok('addTimeSlot', school.id, { dayOfWeek: 0, startTime: '09:00', endTime: '10:00' })).data;
+    expect((await ok('getTimeSlots', school.id)).data).toHaveLength(3);
+    await ok('deleteTimeSlot', extra.id);
+
+    const analysis = (await ok('getSchoolAnalysis', school.id)).data;
+    expect(analysis.issues.map((i: { id: string }) => i.id)).not.toContain('rooms-none');
+
+    await ok('deleteClassroom', room.id);
+    await ok('deleteClass', cls.id);
   });
 
   it('covers every preload function', async () => {

@@ -24,13 +24,15 @@ export const AssignSubjectsPage = lazyLoad(
 export const AddTeacherForm = lazyLoad(() => import('../form/AddTeacherForm'));
 export const AddSubjectForm = lazyLoad(() => import('../form/AddSubjectForm'));
 export const AddLevelForm = lazyLoad(() => import('../form/AddLevelForm'));
-export const AddClassForm = lazyLoad(() => import('../form/AddClassForm'));
 export const EditTeacherForm = lazyLoad(
   () => import('../form/EditTeacherForm'),
 );
 export const AddSchoolForm = lazyLoad(() => import('../form/AddSchoolForm'));
 export const UsersPage = lazyLoad(() => import('../screens/UsersPage'));
 export const IssuesPage = lazyLoad(() => import('../screens/IssuesPage'));
+export const ClassesPage = lazyLoad(() => import('../screens/ClassesPage'));
+export const ClassroomsPage = lazyLoad(() => import('../screens/ClassroomsPage'));
+export const SchedulePage = lazyLoad(() => import('../screens/SchedulePage'));
 
 // Route interface
 export interface AppRoute {
@@ -79,7 +81,9 @@ export const routes: AppRoute[] = [
           { path: 'assign-subjects/:id', element: AssignSubjectsPage }, // /levels/edit/:id
         ],
       },
-      { path: 'classeroom', element: AddClassForm },
+      { path: 'classes', element: ClassesPage },
+      { path: 'classrooms', element: ClassroomsPage },
+      { path: 'schedule', element: SchedulePage },
       { path: 'timetable', element: TimetablePage },
       { path: 'settings', element: SettingsPage },
       { path: 'users', element: UsersPage },

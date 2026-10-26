@@ -1,0 +1,80 @@
+import type { FastifyPluginAsync } from 'fastify';
+import { z } from 'zod';
+import type { Db } from '../db';
+import { access } from '../lib/auth';
+import { conflict, notFound } from '../lib/errors';
+import { resolvers } from '../lib/resolvers';
+import { Id, idParams, SchoolParams } from '../lib/validation';
+
+const ClassBody = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(50),
+  levelId: z.number().int().positive(),
+  studentCount: z.number().int().min(0).max(1000),
+});
+
+const classInclude = {
+  level: { select: { id: true, levelNumber: true, branch: true, maxStudents: true } },
+  _count: { select: { teachers: true } },
+} as const;
+
+/** /schools/:schoolId/classes */
+export const classCollectionRoutes =
+  (db: Db): FastifyPluginAsync =>
+  async (app) => {
+    const r = resolvers(db);
+
+    app.get('/classes', access({ school: r.school() }), async (request) => {
+      const { schoolId } = SchoolParams.parse(request.params);
+      const { levelId } = z.object({ levelId: Id.optional() }).parse(request.query);
+      const classes = await db.class.findMany({
+        where: { schoolId, ...(levelId ? { levelId } : {}) },
+        include: classInclude,
+        orderBy: [{ level: { levelNumber: 'asc' } }, { name: 'asc' }],
+      });
+      return { success: true, data: classes };
+    });
+
+    app.post('/classes', access({ school: r.school() }), async (request, reply) => {
+      const { schoolId } = SchoolParams.parse(request.params);
+      const data = ClassBody.parse(request.body);
+      const level = await db.level.findUnique({ where: { id: data.levelId } });
+      if (!level) throw notFound('Level');
+      if (level.schoolId !== schoolId) throw conflict('Level belongs to a different school');
+      const created = await db.class.create({
+        data: { ...data, schoolId },
+        include: classInclude,
+      });
+      return reply.status(201).send({ success: true, data: created });
+    });
+  };
+
+/** /classes/:id */
+export const classItemRoutes =
+  (db: Db): FastifyPluginAsync =>
+  async (app) => {
+    const r = resolvers(db);
+    const Params = idParams('id');
+
+    app.put('/classes/:id', access({ school: r.class() }), async (request) => {
+      const { id } = Params.parse(request.params);
+      const data = ClassBody.partial().parse(request.body);
+      if (data.levelId) {
+        const [current, level] = await Promise.all([
+          db.class.findUniqueOrThrow({ where: { id } }),
+          db.level.findUnique({ where: { id: data.levelId } }),
+        ]);
+        if (!level) throw notFound('Level');
+        if (level.schoolId !== current.schoolId) {
+          throw conflict('Level belongs to a different school');
+        }
+      }
+      const updated = await db.class.update({ where: { id }, data, include: classInclude });
+      return { success: true, data: updated };
+    });
+
+    app.delete('/classes/:id', access({ school: r.class() }), async (request) => {
+      const { id } = Params.parse(request.params);
+      await db.class.delete({ where: { id } });
+      return { success: true };
+    });
+  };

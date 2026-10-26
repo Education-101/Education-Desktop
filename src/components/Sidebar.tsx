@@ -14,6 +14,8 @@ import {
   LogOut,
   UserCog,
   AlertTriangle,
+  DoorOpen,
+  Clock,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { logout } from '../api/auth';
@@ -44,12 +46,9 @@ const Sidebar: React.FC = () => {
     { id: 'teachers', path: '/teachers', icon: Users, label: 'Teachers' },
     { id: 'subjects', path: '/subjects', icon: BookMarked, label: 'Subjects' },
     { id: 'levels', path: '/levels', icon: School, label: 'Levels' },
-    {
-      id: 'classeroom',
-      path: '/classeroom',
-      icon: GraduationCap,
-      label: 'Classes Room',
-    },
+    { id: 'classes', path: '/classes', icon: GraduationCap, label: 'Classes' },
+    { id: 'classrooms', path: '/classrooms', icon: DoorOpen, label: 'Classrooms' },
+    { id: 'schedule', path: '/schedule', icon: Clock, label: 'Weekly schedule' },
     { id: 'timetable', path: '/timetable', icon: Calendar, label: 'Timetable' },
     { id: 'school', path: '/school', icon: SchoolIcon, label: 'School' },
     ...(isSuperAdmin

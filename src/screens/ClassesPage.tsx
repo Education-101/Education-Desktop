@@ -1,0 +1,194 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { Check, GraduationCap, Pencil, Plus, Trash2, Users, X } from "lucide-react";
+import Button from "../components/Button";
+import ClassTeachersPanel from "../components/ClassTeachersPanel";
+import { useAppSelector } from "../redux/hooks";
+import { useCanManage } from "../hooks/useCanManage";
+import { Level } from "../types/levelTypes";
+import { levelLabel, SchoolClass } from "../types/managementTypes";
+
+type Draft = { name: string; levelId: number; studentCount: number };
+const input = "border border-gray-300 rounded-lg px-3 py-2 text-sm";
+
+const ClassesPage: React.FC = () => {
+  const schoolId = useAppSelector((s) => s.school.currentSchoolId);
+  const canManage = useCanManage();
+  const [levels, setLevels] = useState<Level[]>([]);
+  const [classes, setClasses] = useState<SchoolClass[]>([]);
+  const [draft, setDraft] = useState<Draft | null>(null); // new class
+  const [editing, setEditing] = useState<{ id: number } & Draft | null>(null);
+  const [openTeachers, setOpenTeachers] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    if (!schoolId) return;
+    const [lv, cl] = await Promise.all([
+      window.api.getAllLevels({ schoolId, page: 1, pageSize: 1000, search: "" }),
+      window.api.getClasses(schoolId),
+    ]);
+    if (lv.success) setLevels(lv.data);
+    if (cl.success) setClasses(cl.data);
+    else setError(cl.error);
+  }, [schoolId]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const save = async (action: Promise<{ success: boolean; error?: string }>) => {
+    const result = await action;
+    if (!result.success) return setError(result.error ?? "Something went wrong");
+    setError(null);
+    setDraft(null);
+    setEditing(null);
+    await load();
+  };
+
+  const remove = (c: SchoolClass) => {
+    if (window.confirm(`Delete class ${c.name}? Its teacher assignments are removed too.`)) {
+      save(window.api.deleteClass(c.id));
+    }
+  };
+
+  return (
+    <div className="max-w-6xl mx-auto space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-3xl font-bold text-gray-900">Classes</h2>
+          <p className="text-gray-600 mt-1">Each class belongs to a level and studies that level's subjects.</p>
+        </div>
+        {canManage && levels.length > 0 && (
+          <Button icon={Plus} onClick={() => setDraft({ name: "", levelId: levels[0].id, studentCount: 0 })}>
+            Add class
+          </Button>
+        )}
+      </div>
+
+      {error && (
+        <div role="alert" className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
+          {error}
+        </div>
+      )}
+
+      {levels.length === 0 && (
+        <div className="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-600">
+          Add a level first — every class belongs to one.
+        </div>
+      )}
+
+      {draft && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (schoolId) save(window.api.createClass(schoolId, draft));
+          }}
+          className="bg-white rounded-xl border border-gray-200 p-5 flex items-end gap-4"
+        >
+          <label className="text-sm">
+            <span className="block font-semibold text-gray-700 mb-1">Level</span>
+            <select className={input} value={draft.levelId} onChange={(e) => setDraft({ ...draft, levelId: Number(e.target.value) })}>
+              {levels.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {levelLabel({ levelNumber: l.levelNumber, branch: l.branch ?? null })}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="text-sm">
+            <span className="block font-semibold text-gray-700 mb-1">Class name</span>
+            <input name="className" className={input} placeholder="7A" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} required />
+          </label>
+          <label className="text-sm">
+            <span className="block font-semibold text-gray-700 mb-1">Students</span>
+            <input name="studentCount" type="number" min={0} className={`${input} w-28`} value={draft.studentCount} onChange={(e) => setDraft({ ...draft, studentCount: Number(e.target.value) })} />
+          </label>
+          <Button type="submit" icon={Check} disabled={!draft.name.trim()}>Save</Button>
+          <Button variant="outline" icon={X} onClick={() => setDraft(null)}>Cancel</Button>
+        </form>
+      )}
+
+      {levels.map((level) => {
+        const levelClasses = classes.filter((c) => c.levelId === level.id);
+        const placed = levelClasses.reduce((sum, c) => sum + c.studentCount, 0);
+        return (
+          <section key={level.id} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <header className="px-5 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
+              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+                <GraduationCap className="w-5 h-5 text-indigo-600" />
+                {levelLabel({ levelNumber: level.levelNumber, branch: level.branch ?? null })}
+              </h3>
+              <p className="text-sm text-gray-600">
+                {levelClasses.length} class{levelClasses.length === 1 ? "" : "es"} ·{" "}
+                {placed}
+                {level.totalStudents ? ` / ${level.totalStudents}` : ""} students
+                {level.maxStudents ? ` · max ${level.maxStudents} per class` : ""}
+              </p>
+            </header>
+            {levelClasses.length === 0 ? (
+              <p className="px-5 py-4 text-sm text-gray-500">No classes yet.</p>
+            ) : (
+              <ul className="divide-y divide-gray-100">
+                {levelClasses.map((c) => (
+                  <li key={c.id}>
+                    {editing?.id === c.id ? (
+                      <div className="px-5 py-3 flex items-center gap-3">
+                        <input aria-label="Class name" className={input} value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
+                        <select aria-label="Level" className={input} value={editing.levelId} onChange={(e) => setEditing({ ...editing, levelId: Number(e.target.value) })}>
+                          {levels.map((l) => (
+                            <option key={l.id} value={l.id}>
+                              {levelLabel({ levelNumber: l.levelNumber, branch: l.branch ?? null })}
+                            </option>
+                          ))}
+                        </select>
+                        <input aria-label="Students" type="number" min={0} className={`${input} w-24`} value={editing.studentCount} onChange={(e) => setEditing({ ...editing, studentCount: Number(e.target.value) })} />
+                        <button aria-label="Save class" onClick={() => save(window.api.updateClass(c.id, { name: editing.name, levelId: editing.levelId, studentCount: editing.studentCount }))} className="p-2 text-green-600 hover:bg-green-50 rounded-lg">
+                          <Check className="w-4 h-4" />
+                        </button>
+                        <button aria-label="Cancel editing" onClick={() => setEditing(null)} className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg">
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="px-5 py-3 flex items-center gap-4">
+                        <span className="w-24 font-medium text-gray-900">{c.name}</span>
+                        <span className={`text-sm ${level.maxStudents && c.studentCount > level.maxStudents ? "text-red-600 font-semibold" : "text-gray-600"}`}>
+                          {c.studentCount} students
+                        </span>
+                        <span className="text-sm text-gray-500 flex-1">
+                          {c._count.teachers} teacher assignment{c._count.teachers === 1 ? "" : "s"}
+                        </span>
+                        <button
+                          onClick={() => setOpenTeachers(openTeachers === c.id ? null : c.id)}
+                          className="px-3 py-1.5 text-sm text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg flex items-center gap-1.5"
+                        >
+                          <Users className="w-4 h-4" /> Teachers
+                        </button>
+                        {canManage && (
+                          <>
+                            <button aria-label={`Edit ${c.name}`} onClick={() => setEditing({ id: c.id, name: c.name, levelId: c.levelId, studentCount: c.studentCount })} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg">
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                            <button aria-label={`Delete ${c.name}`} onClick={() => remove(c)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg">
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    )}
+                    {openTeachers === c.id && (
+                      <div className="bg-gray-50 border-t border-gray-100">
+                        <ClassTeachersPanel cls={c} onChanged={load} />
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+};
+
+export default ClassesPage;

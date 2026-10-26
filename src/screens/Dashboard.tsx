@@ -214,7 +214,7 @@ const Dashboard: React.FC = () => {
       {/* Quick Actions */}
       <div className="grid grid-cols-4 gap-4">
         <button
-          onClick={() => navigate("/classeroom")}
+          onClick={() => navigate("/classes")}
           className="p-6 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl text-white hover:from-blue-600 hover:to-blue-700 transition-all shadow-lg hover:shadow-xl"
         >
           <GraduationCap className="w-8 h-8 mb-3" />

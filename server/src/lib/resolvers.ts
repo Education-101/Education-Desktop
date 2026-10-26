@@ -32,6 +32,11 @@ export const resolvers = (db: Db) => {
     level: (name = 'id') => fromParam(name, level),
     class: (name = 'id') => fromParam(name, class_),
 
+    classroom: (name = 'id') =>
+      fromParam(name, (id) => db.classroom.findUnique({ where: { id }, select })),
+    timeSlot: (name = 'id') =>
+      fromParam(name, (id) => db.timeSlot.findUnique({ where: { id }, select })),
+
     availability: (): SchoolResolver => async (request) => {
       const slot = await db.teacherAvailability.findUnique({
         where: { id: param(request, 'id') },

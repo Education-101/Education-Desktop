@@ -65,6 +65,11 @@ GET  /health
      /schools/:schoolId/levels        …same, plus /levels/by-number
      /schools/:schoolId/teacher-classes
      /schools/:schoolId/dashboard
+     /schools/:schoolId/analysis
+     /schools/:schoolId/classes       list (?levelId), create
+     /schools/:schoolId/classrooms    list, create
+     /schools/:schoolId/time-slots    list, add one; PUT .../time-slots/week replaces the week
+     /classes/:id  /classrooms/:id  /time-slots/:id             update / delete
      /teachers/:id  /subjects/:id  /levels/:id                  update, delete
      /teachers/:id/subjects  /teachers/:id/availability  /teachers/:id/classes
      /levels/:id/subjects (PUT replaces the curriculum)  /classes/:id/subjects
