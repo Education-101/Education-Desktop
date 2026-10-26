@@ -11,7 +11,7 @@ export const teacherSchema = yup.object().shape({
   email: yup.string().email('Please enter a valid email address').optional(),
   phone: yup
     .string()
-    .matches(/^[\d\s\-\+\(\)]+$/, 'Please enter a valid phone number')
+    .matches(/^[\d\s()+-]+$/, 'Please enter a valid phone number')
     .optional(),
   maxHoursPerWeek: yup
     .string()

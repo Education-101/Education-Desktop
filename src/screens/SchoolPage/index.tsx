@@ -26,6 +26,7 @@ const SchoolPage: React.FC = () => {
     refreshList,
     handleDelete,
     pickNavigationToSchool,
+    startNewSchool,
   } = useSchoolForm();
 
   // Defensive guard — Redux may return null before first fetch resolves
@@ -79,7 +80,10 @@ const SchoolPage: React.FC = () => {
       <SubHeader
         title="School Management"
         message="View and manage your schools"
-        onClick={() => navigate('/school/add')}
+        onClick={() => {
+          startNewSchool();
+          navigate('/school/add');
+        }}
         buttonName="Add New School"
         Icon={SchoolIcon}
       />
@@ -298,7 +302,10 @@ const SchoolPage: React.FC = () => {
               </p>
             </div>
             <button
-              onClick={() => navigate('/school/add')}
+              onClick={() => {
+                startNewSchool();
+                navigate('/school/add');
+              }}
               className="inline-flex items-center gap-2 px-6 py-3 bg-violet-600 text-white rounded-lg font-semibold hover:bg-violet-700 active:bg-violet-800 transition-colors shadow-md hover:shadow-lg"
             >
               <Plus className="w-5 h-5" />

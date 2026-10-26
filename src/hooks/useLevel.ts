@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { levelSchema } from '../utils/validationSchema';
 import { branchType, Level, LevelFormData } from '../types/levelTypes';
 import { FormErrors } from '../types/types';
@@ -11,6 +11,8 @@ import {
 } from '../api/level';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { pickLevel } from '../redux/slices/LevelSlice';
+import { errorMessage } from '../utils/errors';
+import { ValidationError } from 'yup';
 interface UseLevelFormProps {
   initialData?: Level |null; // For edit mode
   pageSize?: number;
@@ -54,11 +56,17 @@ const [formData, setFormData] = useState<LevelFormData>(() => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
+  // ref so refreshList() reloads the page the user is on now, not the one
+  // that was current when the callback was created
+  const currentPageRef = useRef(reduxPagination.currentPage);
+  currentPageRef.current = reduxPagination.currentPage;
+
   const refreshList = useCallback(
-    (page = reduxPagination.currentPage) => {
+    (page = currentPageRef.current) => {
+      if (!currentSchoolId) return; // nothing to list until a school exists
       dispatch(fetchLevels({ page, pageSize, search }));
     },
-    [dispatch, pageSize, search, currentSchoolId], // refetch when the active school changes
+    [dispatch, pageSize, search, currentSchoolId],
   );
     const pickLevlState = async (level: Level) => {
       dispatch(pickLevel(level));
@@ -69,9 +77,9 @@ const [formData, setFormData] = useState<LevelFormData>(() => {
       await levelSchema.validate(formData, { abortEarly: false });
       setErrors({});
       return true;
-    } catch (err: any) {
+    } catch (err) {
       const validationErrors: FormErrors<LevelFormData> = {};
-      err.inner?.forEach((error: any) => {
+      (err instanceof ValidationError ? err.inner : []).forEach((error) => {
         if (error.path)
           validationErrors[error.path as keyof FormErrors<LevelFormData>] =
             error.message;
@@ -108,8 +116,8 @@ const [formData, setFormData] = useState<LevelFormData>(() => {
     try {
       await levelSchema.validateAt(name, formData);
       setErrors((prev) => ({ ...prev, [name]: undefined }));
-    } catch (err: any) {
-      setErrors((prev) => ({ ...prev, [name]: err.message }));
+    } catch (err) {
+      setErrors((prev) => ({ ...prev, [name]: errorMessage(err) }));
     }
   };
 
@@ -130,7 +138,7 @@ const [formData, setFormData] = useState<LevelFormData>(() => {
 
       setShowSuccess(true);
       refreshList();
-    } catch (err: any) {
+    } catch (err) {
       console.error('API Submit failed', err);
     } finally {
       setIsSubmitting(false);

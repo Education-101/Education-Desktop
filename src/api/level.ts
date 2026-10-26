@@ -2,6 +2,7 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import { getCurrentSchoolId } from './currentSchool';
 import { FetchArgs } from '../types/types';
 import { AssignSubjectsPayload, GetLevelResult, Level, LevelFormData } from '../types/levelTypes';
+import { errorMessage } from '../utils/errors';
 
 export const fetchLevels = createAsyncThunk(
   'levels/fetchLevels',
@@ -19,8 +20,8 @@ export const fetchLevels = createAsyncThunk(
       }
 
       return result;
-    } catch (err: any) {
-      return rejectWithValue(err.message || 'Fetch Levels failed');
+    } catch (err) {
+      return rejectWithValue(errorMessage(err, 'Fetch Levels failed'));
     }
   },
 );
@@ -39,8 +40,8 @@ export const createLevel = createAsyncThunk(
       }
       console.log('data: ', result.data);
       return result.data as Level;
-    } catch (err: any) {
-      return rejectWithValue(err.message || 'Create Level failed');
+    } catch (err) {
+      return rejectWithValue(errorMessage(err, 'Create Level failed'));
     }
   },
 );
@@ -57,8 +58,8 @@ export const updateLevel = createAsyncThunk(
         return rejectWithValue(result.error || 'Update Level failed');
       }
       return result.data as Level;
-    } catch (err: any) {
-      return rejectWithValue(err.message || 'Update Level failed');
+    } catch (err) {
+      return rejectWithValue(errorMessage(err, 'Update Level failed'));
     }
   },
 );
@@ -72,8 +73,8 @@ export const deleteLevel = createAsyncThunk(
         return rejectWithValue(result.error || 'Delete Level failed');
       }
       return id;
-    } catch (err: any) {
-      return rejectWithValue(err.message || 'Delete Level failed');
+    } catch (err) {
+      return rejectWithValue(errorMessage(err, 'Delete Level failed'));
     }
   },
 );
@@ -94,9 +95,9 @@ export const assignLevelSubjects = createAsyncThunk(
       }
 
       return result.data; // array of LevelSubject
-    } catch (err: any) {
+    } catch (err) {
       return rejectWithValue(
-        err.message || "Assign subjects failed"
+        errorMessage(err, "Assign subjects failed")
       );
     }
   }

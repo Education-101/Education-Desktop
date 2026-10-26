@@ -6,3 +6,4 @@ export * from './Teachersubject.api';
 export * from './Levelsubject.api';
 export * from './Availability.api';
 export * from './Teacherclass.api';
+export * from './Dashboard.api';

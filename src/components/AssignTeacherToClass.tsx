@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 
 import { useTeacherClass } from "../hooks/useTeacherClass";
+import { useTeacherForm } from "../hooks/useTeacher";
+import { useClassSubject } from "../hooks/useClassSubject";
 
 interface AssignTeacherToClassProps {
   classId: number;
@@ -34,13 +36,6 @@ interface TeacherCard {
   selectedHours?: number;
 }
 
-interface SubjectOption {
-  id: number;
-  name: string;
-  code?: string;
-  hoursPerWeek: number;
-}
-
 const AssignTeacherToClass: React.FC<AssignTeacherToClassProps> = ({
   classId,
   className,
@@ -48,8 +43,16 @@ const AssignTeacherToClass: React.FC<AssignTeacherToClassProps> = ({
   onSuccess,
   onClose,
 }) => {
-  const { teachers, loading: teachersLoading } = useTeachers();
+  const {
+    teachers,
+    loading: teachersLoading,
+    refreshList: refreshTeachers,
+  } = useTeacherForm({ pageSize: 200 });
   const { classSubjects } = useClassSubject(classId);
+
+  useEffect(() => {
+    refreshTeachers(1);
+  }, [refreshTeachers]);
 
   const {
     assignments,
@@ -62,7 +65,7 @@ const AssignTeacherToClass: React.FC<AssignTeacherToClassProps> = ({
 
   const [teacherCards, setTeacherCards] = useState<TeacherCard[]>([]);
   const [editingTeacherId, setEditingTeacherId] = useState<number | null>(null);
-  const [editingSubject, setEditingSubject] = useState<{
+  const [, setEditingSubject] = useState<{
     id: number;
     name: string;
   } | null>(null);
@@ -232,17 +235,6 @@ const AssignTeacherToClass: React.FC<AssignTeacherToClassProps> = ({
       if (filterTab === "available") return !card.assigned;
       return true;
     });
-  };
-
-  const getTeacherSubjects = (teacherId: number): SubjectOption[] => {
-    // Filter class subjects to show only those taught by this teacher
-    // You would need to check if teacher teaches the subject from teacherSubjects
-    return classSubjects.map((cs) => ({
-      id: cs.subjectId,
-      name: cs.subject.name,
-      code: cs.subject.code,
-      hoursPerWeek: cs.hoursPerWeek,
-    }));
   };
 
   const filteredCards = getFilteredCards();

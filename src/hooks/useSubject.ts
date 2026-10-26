@@ -1,10 +1,12 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { subjectSchema } from '../utils/validationSchema';
 import { Subject, SubjectFormData } from '../types/subjectTypes';
 import { FormErrors } from '../types/types';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { createSubject, deleteSubject, fetchSubjects, updateSubject } from '../api/subject';
 import { pickSubject } from '../redux/slices/SubjectSlice';
+import { errorMessage } from '../utils/errors';
+import { ValidationError } from 'yup';
 
 interface UseSubjectFormProps {
   initialData?: Subject |null; // For edit mode
@@ -47,11 +49,17 @@ export const useSubjectForm = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
+  // ref so refreshList() reloads the page the user is on now, not the one
+  // that was current when the callback was created
+  const currentPageRef = useRef(reduxPagination.currentPage);
+  currentPageRef.current = reduxPagination.currentPage;
+
   const refreshList = useCallback(
-    (page = reduxPagination.currentPage) => {
+    (page = currentPageRef.current) => {
+      if (!currentSchoolId) return; // nothing to list until a school exists
       dispatch(fetchSubjects({ page, pageSize, search }));
     },
-    [dispatch, pageSize, search, currentSchoolId], // refetch when the active school changes
+    [dispatch, pageSize, search, currentSchoolId],
   );
 
   // Validate the entire form
@@ -60,9 +68,9 @@ export const useSubjectForm = ({
       await subjectSchema.validate(formData, { abortEarly: false });
       setErrors({});
       return true;
-    } catch (err: any) {
+    } catch (err) {
       const validationErrors: FormErrors<SubjectFormData> = {};
-      err.inner?.forEach((error: any) => {
+      (err instanceof ValidationError ? err.inner : []).forEach((error) => {
         if (error.path) {
           validationErrors[error.path as keyof FormErrors<SubjectFormData>] =
             error.message;
@@ -87,8 +95,8 @@ export const useSubjectForm = ({
     try {
       await subjectSchema.validateAt(name, formData);
       setErrors((prev) => ({ ...prev, [name]: undefined }));
-    } catch (err: any) {
-      setErrors((prev) => ({ ...prev, [name]: err.message }));
+    } catch (err) {
+      setErrors((prev) => ({ ...prev, [name]: errorMessage(err) }));
     }
   };
 
@@ -109,7 +117,7 @@ export const useSubjectForm = ({
 
       setShowSuccess(true);
       refreshList();
-    } catch (err: any) {
+    } catch (err) {
       console.error('API Submit failed', err);
     } finally {
       setIsSubmitting(false);

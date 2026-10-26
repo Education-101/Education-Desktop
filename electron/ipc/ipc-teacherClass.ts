@@ -9,7 +9,7 @@ export const setupTeacherClassHandlers = () => {
    * Assign a class to a teacher with a specific subject
    * Creates a new teaching assignment
    */
-  ipcMain.handle("teacherClass:assign", async (event, data) => {
+  ipcMain.handle("teacherClass:assign", async (_event, data) => {
     try {
       const { teacherId, classId, subjectId, maxHoursPerWeek } = data;
 
@@ -77,7 +77,7 @@ export const setupTeacherClassHandlers = () => {
    * Unassign a class from a teacher
    * Removes the teaching assignment
    */
-  ipcMain.handle("teacherClass:unassign", async (event, data) => {
+  ipcMain.handle("teacherClass:unassign", async (_event, data) => {
     try {
       const { teacherId, classId, subjectId } = data;
 
@@ -101,7 +101,7 @@ export const setupTeacherClassHandlers = () => {
   /**
    * Get all classes assigned to a teacher
    */
-  ipcMain.handle("teacherClass:getByTeacher", async (event, teacherId) => {
+  ipcMain.handle("teacherClass:getByTeacher", async (_event, teacherId) => {
     try {
       const teacherClasses = await prisma.teacherClass.findMany({
         where: { teacherId },
@@ -127,7 +127,7 @@ export const setupTeacherClassHandlers = () => {
   /**
    * Get all teachers assigned to a class
    */
-  ipcMain.handle("teacherClass:getByClass", async (event, classId) => {
+  ipcMain.handle("teacherClass:getByClass", async (_event, classId) => {
     try {
       const teacherClasses = await prisma.teacherClass.findMany({
         where: { classId },
@@ -153,7 +153,7 @@ export const setupTeacherClassHandlers = () => {
   /**
    * Get all teachers assigned to teach a specific subject in a class
    */
-  ipcMain.handle("teacherClass:getBySubjectAndClass", async (event, data) => {
+  ipcMain.handle("teacherClass:getBySubjectAndClass", async (_event, data) => {
     try {
       const { subjectId, classId } = data;
 
@@ -183,7 +183,7 @@ export const setupTeacherClassHandlers = () => {
   /**
    * Get a single teacher class assignment
    */
-  ipcMain.handle("teacherClass:getOne", async (event, data) => {
+  ipcMain.handle("teacherClass:getOne", async (_event, data) => {
     try {
       const { teacherId, classId, subjectId } = data;
 
@@ -223,7 +223,7 @@ export const setupTeacherClassHandlers = () => {
   /**
    * Get count of classes assigned to a teacher
    */
-  ipcMain.handle("teacherClass:countByTeacher", async (event, teacherId) => {
+  ipcMain.handle("teacherClass:countByTeacher", async (_event, teacherId) => {
     try {
       const count = await prisma.teacherClass.count({
         where: { teacherId },
@@ -239,7 +239,7 @@ export const setupTeacherClassHandlers = () => {
   /**
    * Get count of teachers assigned to a class
    */
-  ipcMain.handle("teacherClass:countByClass", async (event, classId) => {
+  ipcMain.handle("teacherClass:countByClass", async (_event, classId) => {
     try {
       const count = await prisma.teacherClass.count({
         where: { classId },
@@ -256,7 +256,7 @@ export const setupTeacherClassHandlers = () => {
    * Get all teacher class assignments with pagination
    * Useful for listing all assignments
    */
-  ipcMain.handle("teacherClass:getAll", async (event, data) => {
+  ipcMain.handle("teacherClass:getAll", async (_event, data) => {
     try {
       const { schoolId, page = 1, limit = 10 } = data || {};
       const skip = (page - 1) * limit;
@@ -303,7 +303,7 @@ export const setupTeacherClassHandlers = () => {
   /**
    * Update max hours per week for a specific assignment
    */
-  ipcMain.handle("teacherClass:updateMaxHours", async (event, data) => {
+  ipcMain.handle("teacherClass:updateMaxHours", async (_event, data) => {
     try {
       const { teacherId, classId, subjectId, maxHoursPerWeek } = data;
 
@@ -340,7 +340,7 @@ export const setupTeacherClassHandlers = () => {
    * Check if a teacher can teach in a specific class
    * (teacher teaches the subject AND subject is required by class)
    */
-  ipcMain.handle("teacherClass:canAssign", async (event, data) => {
+  ipcMain.handle("teacherClass:canAssign", async (_event, data) => {
     try {
       const { teacherId, classId, subjectId } = data;
 

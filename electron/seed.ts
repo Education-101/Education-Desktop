@@ -75,7 +75,7 @@ async function main() {
    for (const t of teachersData) {
      // Map subject names to IDs
      const subjectConnect = t.subjects.map((name) => {
-       const sub = allSubjects.find((s: any) => s.name === name);
+       const sub = allSubjects.find((s) => s.name === name);
        if (!sub) throw new Error(`Subject not found: ${name}`);
 
        // FIX: Create the entry in the join table

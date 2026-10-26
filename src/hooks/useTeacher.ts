@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { Teacher, TeacherFormData } from '../types/teacherType';
 import { FormErrors } from '../types/types';
 import { teacherSchema } from '../utils/validationSchema';
@@ -10,6 +10,8 @@ import {
   updateTeacher,
 } from "../api/teacher";
 import { pickTeacher } from '../redux/slices/TeacherSlice';
+import { errorMessage } from '../utils/errors';
+import { ValidationError } from 'yup';
 interface UseTeacherFormProps {
   initialData?: Teacher |null; // For edit mode
   pageSize?: number;
@@ -49,11 +51,17 @@ export const useTeacherForm = ({
     initialData?.name || "",
   );
 
+  // ref so refreshList() reloads the page the user is on now, not the one
+  // that was current when the callback was created
+  const currentPageRef = useRef(reduxPagination.currentPage);
+  currentPageRef.current = reduxPagination.currentPage;
+
   const refreshList = useCallback(
-    (page = reduxPagination.currentPage) => {
+    (page = currentPageRef.current) => {
+      if (!currentSchoolId) return; // nothing to list until a school exists
       dispatch(fetchTeachers({ page, pageSize, search }));
     },
-    [dispatch, pageSize, search, currentSchoolId], // refetch when the active school changes
+    [dispatch, pageSize, search, currentSchoolId],
   );
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -76,9 +84,9 @@ export const useTeacherForm = ({
       await teacherSchema.validate(formData, { abortEarly: false });
       setErrors({});
       return true;
-    } catch (err: any) {
+    } catch (err) {
       const validationErrors: FormErrors<TeacherFormData> = {};
-      err.inner?.forEach((error: any) => {
+      (err instanceof ValidationError ? err.inner : []).forEach((error) => {
         if (error.path) {
           validationErrors[error.path as keyof FormErrors<TeacherFormData>] =
             error.message;
@@ -94,8 +102,8 @@ export const useTeacherForm = ({
     try {
       await teacherSchema.validateAt(name, formData);
       setErrors((prev) => ({ ...prev, [name]: undefined }));
-    } catch (err: any) {
-      setErrors((prev) => ({ ...prev, [name]: err.message }));
+    } catch (err) {
+      setErrors((prev) => ({ ...prev, [name]: errorMessage(err) }));
     }
   };
 
@@ -117,7 +125,7 @@ export const useTeacherForm = ({
       }
       setShowSuccess(true);
       refreshList();
-    } catch (err: any) {
+    } catch (err) {
       console.error("API Submit failed", err);
     } finally {
       setIsSubmitting(false);

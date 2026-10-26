@@ -1,7 +1,8 @@
 import { ipcMain } from 'electron';
 import { prisma } from '../prisma';
 import { serialize } from './serialize';
-import { requireSchoolId } from './scope';
+import { ListParams, requireSchoolId } from './scope';
+import type { Prisma } from '../../generated/prisma/client';
 
 export const setUpLevel = () => {
   ipcMain.removeHandler('level:getAll');
@@ -11,28 +12,25 @@ export const setUpLevel = () => {
   // Get Level
   ipcMain.handle(
     'level:getAll',
-    async (event, { schoolId, page = 1, pageSize = 10, search = '' } = {} as any) => {
+    async (
+      _event,
+      { schoolId, page = 1, pageSize = 10, search = '' }: ListParams = {},
+    ) => {
       try {
         const skip = (page - 1) * pageSize;
         // Build a dynamic where clause for search
         const numericSearch = Number(search);
 
-        const where: any = { schoolId: requireSchoolId(schoolId) };
+        const where: Prisma.LevelWhereInput = {
+          schoolId: requireSchoolId(schoolId),
+        };
         if (search) {
-          Object.assign(where, {
-              OR: [
-                // numeric exact match if valid
-                !isNaN(numericSearch) && { levelNumber: numericSearch },
-
-                // branch partial (case-insensitive)
-                {
-                  branch: {
-                    contains: search,
-                    mode: 'insensitive',
-                  },
-                },
-              ].filter(Boolean), // remove false entries
-          });
+          where.OR = [
+            // numeric exact match if valid
+            ...(isNaN(numericSearch) ? [] : [{ levelNumber: numericSearch }]),
+            // branch partial (case-insensitive)
+            { branch: { contains: search, mode: 'insensitive' } },
+          ];
         }
         // ✅ Correct: Use Promise.all with individual prisma calls
         // This avoids the Transaction Timeout error
@@ -77,7 +75,7 @@ export const setUpLevel = () => {
   ipcMain.handle(
     'level:create',
     async (
-      event,
+      _event,
       data: {
         schoolId: number;
         levelNumber: number;
@@ -115,7 +113,7 @@ export const setUpLevel = () => {
   ipcMain.handle(
     'level:update',
     async (
-      event,
+      _event,
       data: {
         id: number;
         levelNumber: number;
@@ -150,7 +148,7 @@ export const setUpLevel = () => {
     },
   );
   // DELETE Subject
-  ipcMain.handle('level:delete', async (event, id: number) => {
+  ipcMain.handle('level:delete', async (_event, id: number) => {
     try {
       // If you have an explicit join table (TeacherSubject),
       // Prisma usually deletes relations automatically if set to cascade,

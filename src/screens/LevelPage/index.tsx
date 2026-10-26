@@ -51,7 +51,7 @@ const LevelPage: React.FC = () => {
     (level: Level) =>
       level.levelNumber.toString().includes(searchQuery) ||
       level.branch?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      level.levelSubjects?.some((ls: any) =>
+      level.levelSubjects?.some((ls) =>
         ls.subject.name.toLowerCase().includes(searchQuery.toLowerCase()),
       ),
   );
@@ -332,7 +332,7 @@ const LevelPage: React.FC = () => {
                             </button>
                           </div>
                           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                            {level.levelSubjects.map((levelSubject: any) => (
+                            {level.levelSubjects.map((levelSubject) => (
                               <div
                                 key={levelSubject.id}
                                 className="bg-white rounded-lg p-4 border border-slate-200 hover:border-blue-300 hover:shadow-sm transition-all group"
@@ -539,7 +539,7 @@ const LevelPage: React.FC = () => {
                             </button>
                           </div>
                           <div className="space-y-2">
-                            {level.levelSubjects.map((levelSubject: any) => (
+                            {level.levelSubjects.map((levelSubject) => (
                               <div
                                 key={levelSubject.id}
                                 className="bg-white rounded-lg p-3 border border-slate-200"

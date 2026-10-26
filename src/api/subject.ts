@@ -2,6 +2,7 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import { getCurrentSchoolId } from './currentSchool';
 import { GetSubjectsResult, Subject, SubjectFormData } from '../types/subjectTypes';
 import { FetchArgs } from '../types/types';
+import { errorMessage } from '../utils/errors';
 
 
 
@@ -22,8 +23,8 @@ export const fetchSubjects = createAsyncThunk(
       }
 
       return result;
-    } catch (err: any) {
-      return rejectWithValue(err.message || 'Fetch subjects failed');
+    } catch (err) {
+      return rejectWithValue(errorMessage(err, 'Fetch subjects failed'));
     }
   },
 );
@@ -42,8 +43,8 @@ export const createSubject = createAsyncThunk(
       }
       console.log('data: ', result.data);
       return result.data as Subject;
-    } catch (err: any) {
-      return rejectWithValue(err.message || 'Create subject failed');
+    } catch (err) {
+      return rejectWithValue(errorMessage(err, 'Create subject failed'));
     }
   },
 );
@@ -60,8 +61,8 @@ export const updateSubject = createAsyncThunk(
         return rejectWithValue(result.error || 'Update subject failed');
       }
       return result.data as Subject;
-    } catch (err: any) {
-      return rejectWithValue(err.message || 'Update subject failed');
+    } catch (err) {
+      return rejectWithValue(errorMessage(err, 'Update subject failed'));
     }
   },
 );
@@ -75,8 +76,8 @@ export const deleteSubject = createAsyncThunk(
         return rejectWithValue(result.error || 'Delete subject failed');
       }
       return id;
-    } catch (err: any) {
-      return rejectWithValue(err.message || 'Delete subject failed');
+    } catch (err) {
+      return rejectWithValue(errorMessage(err, 'Delete subject failed'));
     }
   },
 );

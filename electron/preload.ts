@@ -8,6 +8,7 @@ import {
   levelSubjectApi,
   availabilityApi,
   teacherClassApi,
+  dashboardApi,
 } from './api';
 // --------- Expose some API to the Renderer process ---------
 contextBridge.exposeInMainWorld("ipcRenderer", {
@@ -43,6 +44,7 @@ const api = {
   ...levelSubjectApi,
   ...availabilityApi,
   ...teacherClassApi,
+  ...dashboardApi,
 };
 contextBridge.exposeInMainWorld("api", api);
 

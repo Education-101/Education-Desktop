@@ -1,4 +1,5 @@
-export const serialize = (obj: any): any => {
+// Recursively converts Dates to ISO strings so results survive IPC / Redux.
+export const serialize = (obj: unknown): unknown => {
   if (obj instanceof Date) return obj.toISOString();
   if (Array.isArray(obj)) return obj.map(serialize);
   if (obj && typeof obj === 'object') {

@@ -1,17 +1,23 @@
 import { ipcMain } from "electron";
 import { prisma } from "../prisma";
 import { serialize } from "./serialize";
-import { requireSchoolId } from "./scope";
+import { ListParams, requireSchoolId } from "./scope";
+import type { Prisma } from "../../generated/prisma/client";
 
 export const setUpSubject = () => {
   // Get Subject
   ipcMain.handle(
     "subject:getAll",
-    async (event, { schoolId, page = 1, pageSize = 10, search = "" } = {} as any) => {
+    async (
+      _event,
+      { schoolId, page = 1, pageSize = 10, search = "" }: ListParams = {},
+    ) => {
       try {
         const skip = (page - 1) * pageSize;
         // Build a dynamic where clause for search
-        const where: any = { schoolId: requireSchoolId(schoolId) };
+        const where: Prisma.SubjectWhereInput = {
+          schoolId: requireSchoolId(schoolId),
+        };
         if (search) {
           where.OR = [
             { name: { contains: search, mode: "insensitive" } },
@@ -53,7 +59,7 @@ export const setUpSubject = () => {
   // CREATE Subject
   ipcMain.handle(
     "subject:create",
-    async (event, data: { schoolId: number; name: string; code: string }) => {
+    async (_event, data: { schoolId: number; name: string; code: string }) => {
       try {
         const newSubject = await prisma.subject.create({
           data: {
@@ -79,7 +85,7 @@ export const setUpSubject = () => {
   ipcMain.handle(
     "subject:update",
     async (
-      event,
+      _event,
       data: {
         id: number;
         name: string;
@@ -108,7 +114,7 @@ export const setUpSubject = () => {
     },
   );
   // DELETE Subject
-  ipcMain.handle("subject:delete", async (event, id: number) => {
+  ipcMain.handle("subject:delete", async (_event, id: number) => {
     try {
       // If you have an explicit join table (TeacherSubject),
       // Prisma usually deletes relations automatically if set to cascade,

@@ -8,6 +8,7 @@ import { fetchSubjects } from '../api/subject'; // Add this import
 import AssignSubjectsToLevel from '../components/AssignSubjectToLevel';
 import { useLevelForm } from '../hooks/useLevel';
 import LoadingScreen from '../components/LoadingScreen';
+import { errorMessage } from '../utils/errors';
 
 const AssignSubjectsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -29,19 +30,8 @@ const AssignSubjectsPage: React.FC = () => {
       setError(null);
 
       try {
-        // 1. Get level data
-        if (pickedLevel && pickedLevel.id === Number(id)) {
-          setLevel(pickedLevel);
-        } else {
-          const foundLevel = levels.find((l) => l.id === Number(id));
-          if (foundLevel) {
-            setLevel(foundLevel);
-          } else {
-            throw new Error('Level not found');
-          }
-        }
-
-        // 2. Fetch ALL subjects (without pagination limit)
+        // The level itself is resolved by the effect below.
+        // Fetch ALL subjects (without pagination limit)
         // Using a large pageSize to get all subjects
         await dispatch(
           fetchSubjects({
@@ -51,9 +41,9 @@ const AssignSubjectsPage: React.FC = () => {
           }),
         ).unwrap();
 
-      } catch (err: any) {
+      } catch (err) {
         console.error('Failed to load data:', err);
-        setError(err.message || 'Failed to load data');
+        setError(errorMessage(err, 'Failed to load data'));
       } finally {
         setLoading(false);
       }
@@ -62,7 +52,7 @@ const AssignSubjectsPage: React.FC = () => {
     if (id) {
       loadData();
     }
-  }, [id, dispatch]); // Removed pickedLevel and levels from dependencies to avoid infinite loops
+  }, [id, dispatch]);
 
   // Update level when pickedLevel or levels change
   useEffect(() => {
@@ -72,6 +62,8 @@ const AssignSubjectsPage: React.FC = () => {
       const foundLevel = levels.find((l) => l.id === Number(id));
       if (foundLevel) {
         setLevel(foundLevel);
+      } else if (levels.length > 0) {
+        setError('Level not found');
       }
     }
   }, [pickedLevel, levels, id]);
@@ -91,7 +83,7 @@ const AssignSubjectsPage: React.FC = () => {
       ).unwrap();
 
       return Promise.resolve();
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to assign subjects:', err);
       throw err;
     }

@@ -1,3 +1,5 @@
+import type { Subject } from './subjectTypes';
+
 export interface LevelSubject {
   id: number;
   levelId: number;
@@ -5,4 +7,5 @@ export interface LevelSubject {
   hoursPerWeek: number;
   createdAt: string;
   updatedAt: string;
+  subject: Subject; // included by the level queries
 }

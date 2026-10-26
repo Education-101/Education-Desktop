@@ -20,7 +20,7 @@ export interface LevelInfo {
   classesCount: number;
 }
 
-export const useLevelSubject = (levelId?: number) => {
+export const useLevelSubject = () => {
   const [levelSubjects, setLevelSubjects] = useState<LevelSubject[]>([]);
   const [levelInfo, setLevelInfo] = useState<LevelInfo | null>(null);
   const [loading, setLoading] = useState(false);
@@ -35,14 +35,21 @@ export const useLevelSubject = (levelId?: number) => {
         setLoading(true);
         setError(null);
 
+        // levelSubject:assign syncs the level to exactly this list, so send
+        // the subjects already assigned plus the new one
         const result = await window.api.assignSubjectToLevel({
           levelId,
-          subjectId,
+          subjects: [
+            ...levelSubjects
+              .filter((ls) => ls.levelId === levelId)
+              .map((ls) => ls.subjectId),
+            subjectId,
+          ],
           hoursPerWeek: hoursPerWeek || 2,
         });
 
         if (result.success) {
-          setLevelSubjects([...levelSubjects, result.data]);
+          setLevelSubjects(result.data);
           return { success: true, data: result.data };
         } else {
           setError(result.error);

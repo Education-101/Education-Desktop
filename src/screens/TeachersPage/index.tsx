@@ -49,7 +49,7 @@ const TeachersPage: React.FC = () => {
     (teacher: Teacher) =>
       teacher.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       teacher.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      teacher?.subjects?.some((subject: any) =>
+      teacher?.subjects?.some((subject) =>
         subject.subject.name.toLowerCase().includes(searchQuery.toLowerCase()),
       ),
   );
@@ -206,7 +206,7 @@ const TeachersPage: React.FC = () => {
                     {/* Subjects */}
                     <td className="px-6 py-4">
                       <div className="flex flex-wrap gap-1.5">
-                        {teacher?.subjects?.map((subject: any, idx: number) => (
+                        {teacher?.subjects?.map((subject, idx) => (
                           <span
                             key={idx}
                             className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700 border border-blue-200"
@@ -313,7 +313,7 @@ const TeachersPage: React.FC = () => {
                 {/* Subjects */}
                 <div className="mb-3">
                   <div className="flex flex-wrap gap-1.5">
-                    {teacher?.subjects?.map((subject: any, idx: number) => (
+                    {teacher?.subjects?.map((subject, idx) => (
                       <span
                         key={idx}
                         className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700"

@@ -1,5 +1,13 @@
 // Helpers for keeping every IPC call inside a single school.
 
+/** Arguments of the paginated `*:getAll` handlers. */
+export type ListParams = {
+  schoolId?: number;
+  page?: number;
+  pageSize?: number;
+  search?: string;
+};
+
 export const requireSchoolId = (schoolId: unknown): number => {
   const id = Number(schoolId);
   if (!Number.isInteger(id) || id <= 0) {

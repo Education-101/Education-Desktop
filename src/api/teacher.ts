@@ -6,6 +6,7 @@ import {
   Teacher,
 } from '../types/teacherType';
 import { FetchArgs } from '../types/types';
+import { errorMessage } from '../utils/errors';
 
 
 export const fetchTeachers = createAsyncThunk(
@@ -24,8 +25,8 @@ export const fetchTeachers = createAsyncThunk(
       }
 
       return result;
-    } catch (err: any) {
-      return rejectWithValue(err.message || 'Fetch teachers failed');
+    } catch (err) {
+      return rejectWithValue(errorMessage(err, 'Fetch teachers failed'));
     }
   },
 );
@@ -42,8 +43,8 @@ export const createTeacher = createAsyncThunk(
         return rejectWithValue(result.error || 'Create teacher failed');
       }
       return result.data as Teacher;
-    } catch (err: any) {
-      return rejectWithValue(err.message || 'Create teacher failed');
+    } catch (err) {
+      return rejectWithValue(errorMessage(err, 'Create teacher failed'));
     }
   },
 );
@@ -60,8 +61,8 @@ export const updateTeacher = createAsyncThunk(
         return rejectWithValue(result.error || 'Update teacher failed');
       }
       return result.data as Teacher;
-    } catch (err: any) {
-      return rejectWithValue(err.message || 'Update teacher failed');
+    } catch (err) {
+      return rejectWithValue(errorMessage(err, 'Update teacher failed'));
     }
   },
 );
@@ -75,8 +76,8 @@ export const deleteTeacher = createAsyncThunk(
         return rejectWithValue(result.error || 'Delete teacher failed');
       }
       return id;
-    } catch (err: any) {
-      return rejectWithValue(err.message || 'Delete teacher failed');
+    } catch (err) {
+      return rejectWithValue(errorMessage(err, 'Delete teacher failed'));
     }
   },
 );

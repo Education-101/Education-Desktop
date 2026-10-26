@@ -2,7 +2,7 @@ import { ipcRenderer } from 'electron';
 
 export type AvailabilityData = {
   teacherId: number;
-  dayOfWeek: string;
+  dayOfWeek: number; // 0 = Monday
   startTime: string;
   endTime: string;
 };

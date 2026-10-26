@@ -1,3 +1,5 @@
+import type { LucideIcon } from 'lucide-react';
+
 // Form Error Types
 export type FormErrors<T> = {
   [K in keyof T]?: string;
@@ -6,7 +8,7 @@ export type FormErrors<T> = {
 // UI Types
 export interface MenuItem {
   id: string;
-  icon: any; // LucideIcon type
+  icon: LucideIcon;
   label: string;
 }
 
@@ -15,14 +17,6 @@ export interface StatCardData {
   value: string;
   change: string;
   color: 'blue' | 'green' | 'purple' | 'orange';
-}
-
-export interface Activity {
-  type: string;
-  name: string;
-  action: string;
-  time: string;
-  icon: any; // LucideIcon type
 }
 
 export interface FetchArgs {

@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { Level } from '../../types/levelTypes';
+import type { LevelSubject } from '../../types/levelSubjectType';
 import { assignLevelSubjects, createLevel, deleteLevel, fetchLevels, updateLevel } from '../../api/level';
 
 
@@ -14,7 +15,7 @@ interface LevelState {
   loading: boolean;
   error: string | null;
   pickedLevel: Level | null;
-  subjectsAssignedToLevel:any
+  subjectsAssignedToLevel: LevelSubject[] | null;
 }
 
 const initialState: LevelState = {

@@ -7,10 +7,12 @@ import {
   deleteSchool,
 } from '../api/school';
 import {
+  clearPickedSchool,
   setCurrentSchool,
   setPickedSchool,
 } from '../redux/slices/SchoolSlice';
 import { School, SchoolFormData } from '../types/schoolTypes';
+import { errorMessage } from '../utils/errors';
 
 interface UseSchoolFormOptions {
   initialData?: School | null;
@@ -82,7 +84,7 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
     } else {
       setFormData(defaultFormData);
     }
-  }, [options.initialData?.id]);
+  }, [options.initialData]);
 
   // ─── Validation ────────────────────────────────────────────────────────────
   const validate = (): boolean => {
@@ -142,8 +144,8 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
       }
       setShowSuccess(true);
       setTimeout(() => setShowSuccess(false), 3000);
-    } catch (err: any) {
-      setApiError(err?.message ?? 'Something went wrong');
+    } catch (err) {
+      setApiError(errorMessage(err, 'Something went wrong'));
     } finally {
       setIsSubmitting(false);
     }
@@ -154,8 +156,8 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
     setApiError(null);
     try {
       await dispatch(fetchSchool()).unwrap();
-    } catch (err: any) {
-      setApiError(err?.message ?? 'Failed to load schools');
+    } catch (err) {
+      setApiError(errorMessage(err, 'Failed to load schools'));
     }
   }, [dispatch]);
 
@@ -163,8 +165,8 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
     async (id: number) => {
       try {
         await dispatch(deleteSchool(id)).unwrap();
-      } catch (err: any) {
-        setApiError(err?.message ?? 'Failed to delete school');
+      } catch (err) {
+        setApiError(errorMessage(err, 'Failed to delete school'));
       }
     },
     [dispatch],
@@ -178,6 +180,11 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
   );
   // Derived total for the form's live counter
   const totalClasses = COUNT_FIELDS.reduce((sum, k) => sum + formData[k], 0);
+
+  // Clear any school left over from an edit so the form opens in create mode
+  const startNewSchool = useCallback(() => {
+    dispatch(clearPickedSchool());
+  }, [dispatch]);
 
   const selectCurrentSchool = useCallback(
     (id: number) => {
@@ -206,5 +213,6 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
     pickNavigationToSchool,
     currentSchoolId,
     selectCurrentSchool,
+    startNewSchool,
   };
 };

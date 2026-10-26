@@ -3,7 +3,7 @@ import { prisma } from "../prisma";
 import { assertSameSchool } from "./scope";
 
 export const setupIpcTeacherSubjectsHandlers = () => {
-  ipcMain.handle("teacherSubject:assign", async (event, data) => {
+  ipcMain.handle("teacherSubject:assign", async (_event, data) => {
     try {
       const [teacher, subject] = await Promise.all([
         prisma.teacher.findUnique({ where: { id: data.teacherId } }),
@@ -37,7 +37,7 @@ export const setupIpcTeacherSubjectsHandlers = () => {
 
   ipcMain.handle(
     "teacherSubject:unassign",
-    async (event, teacherId, subjectId) => {
+    async (_event, teacherId, subjectId) => {
       try {
         await prisma.teacherSubject.delete({
           where: {
@@ -56,7 +56,7 @@ export const setupIpcTeacherSubjectsHandlers = () => {
 
   ipcMain.handle(
     "teacherSubject:getByTeacher",
-    async (event, teacherId: number) => {
+    async (_event, teacherId: number) => {
       try {
         // Validate teacherId
         if (!teacherId || typeof teacherId !== "number") {

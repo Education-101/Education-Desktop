@@ -15,6 +15,8 @@ import SuccessMessage from "../components/SuccessMessage";
 import FormInput from "../components/FormInput";
 import InfoBox from "../components/InfoBox";
 import Button from "../components/Button";
+import { errorMessage } from '../utils/errors';
+import { ValidationError } from 'yup';
 
 interface FormData {
   name: string;
@@ -61,9 +63,9 @@ const EditTeacherForm: React.FC = () => {
       await teacherSchema.validate(formData, { abortEarly: false });
       setErrors({});
       return true;
-    } catch (err: any) {
+    } catch (err) {
       const validationErrors: FormErrors = {};
-      err.inner?.forEach((error: any) => {
+      (err instanceof ValidationError ? err.inner : []).forEach((error) => {
         if (error.path) {
           validationErrors[error.path as keyof FormErrors] = error.message;
         }
@@ -101,8 +103,8 @@ const EditTeacherForm: React.FC = () => {
     try {
       await teacherSchema.validateAt(name, formData);
       setErrors((prev) => ({ ...prev, [name]: undefined }));
-    } catch (err: any) {
-      setErrors((prev) => ({ ...prev, [name]: err.message }));
+    } catch (err) {
+      setErrors((prev) => ({ ...prev, [name]: errorMessage(err) }));
     }
   };
 

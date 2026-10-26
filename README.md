@@ -1,30 +1,63 @@
-# React + TypeScript + Vite
+# Education Desktop
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Desktop app for running one or more schools: teachers, subjects, levels and
+classes per school, with timetable generation and gap analysis on the roadmap.
 
-Currently, two official plugins are available:
+**Stack:** Electron · React 18 · Redux Toolkit · Tailwind · Prisma 7 · PostgreSQL
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Setup
 
-## Expanding the ESLint configuration
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env` and set `DATABASE_URL` to your PostgreSQL database.
+3. Apply the database migrations and generate the Prisma client:
+   ```bash
+   npx prisma migrate deploy
+   npx prisma generate
+   ```
+4. (Optional) Load demo data into a "Demo School":
+   ```bash
+   npm run seed
+   ```
+5. Start the app:
+   ```bash
+   npm run dev
+   ```
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+## Scripts
 
-- Configure the top-level `parserOptions` property like this:
+| Command | What it does |
+|---|---|
+| `npm run dev` | Run the app with hot reload |
+| `npm run build` | Type-check, bundle and package the installer (`release/`) |
+| `npm run lint` | ESLint (zero warnings allowed) |
+| `npm run seed` | Seed demo data |
 
-```js
-export default {
-  // other rules...
-  parserOptions: {
-    ecmaVersion: 'latest',
-    sourceType: 'module',
-    project: ['./tsconfig.json', './tsconfig.node.json'],
-    tsconfigRootDir: __dirname,
-  },
-}
+## Project layout
+
+```
+electron/
+  main.ts          app window + menu
+  preload.ts       exposes window.api to the renderer
+  api/             typed wrappers around ipcRenderer.invoke (one file per domain)
+  ipc/             ipcMain handlers — all database access lives here
+    scope.ts       school-scoping helpers (requireSchoolId, assertSameSchool)
+  prisma.ts        Prisma client
+prisma/
+  schema.prisma    data model
+  migrations/      SQL migrations
+src/
+  api/             Redux async thunks calling window.api
+  redux/           store + slices
+  hooks/           form/list hooks used by screens
+  screens/ form/ components/
 ```
 
-- Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
-- Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
+## Multi-school model
+
+Every top-level record (teacher, subject, level, class, classroom, time slot,
+timetable entry) belongs to a school. The active school is picked in the header
+and every list/create call is scoped to it. Records from different schools can
+never be linked together, and a school can only be deleted once it is empty.

@@ -8,7 +8,7 @@ export const setupIpcLevelSubjectsHandlers = () => {
    * Assign subject to a Level (curriculum)
    * All classes with same levelNumber and branch will inherit these subjects
    */
-ipcMain.handle("levelSubject:assign", async (event, data) => {
+ipcMain.handle("levelSubject:assign", async (_event, data) => {
   try {
     const { levelId, subjects, hoursPerWeek = 2 } = data as {
       levelId: number;
@@ -52,13 +52,13 @@ ipcMain.handle("levelSubject:assign", async (event, data) => {
         select: { subjectId: true },
       });
 
-      const existingIds = new Set(existing.map((e:any) => e.subjectId));
+      const existingIds = new Set(existing.map((e) => e.subjectId));
       const incomingIds = new Set(subjects);
 
       // 2️⃣ Diff
       const toAssign = subjects.filter((id) => !existingIds.has(id));
       const toUnassign = [...existingIds].filter(
-        (id:any) => !incomingIds.has(id)
+        (id) => !incomingIds.has(id)
       );
 
       // 3️⃣ Unassign removed subjects
@@ -112,7 +112,7 @@ ipcMain.handle("levelSubject:assign", async (event, data) => {
    * Unassign subject from a Level (curriculum)
    * All classes with same levelNumber and branch will lose access to this subject
    */
-  ipcMain.handle("levelSubject:unassign", async (event, data) => {
+  ipcMain.handle("levelSubject:unassign", async (_event, data) => {
     try {
       const { levelId, subjectId } = data;
 
@@ -143,7 +143,7 @@ ipcMain.handle("levelSubject:assign", async (event, data) => {
    * Get all subjects for a level (curriculum)
    * These subjects apply to ALL classes with the same levelNumber and branch
    */
-  ipcMain.handle("levelSubject:getByLevel", async (event, levelId: number) => {
+  ipcMain.handle("levelSubject:getByLevel", async (_event, levelId: number) => {
     try {
       if (!levelId || typeof levelId !== "number") {
         return {
@@ -186,7 +186,7 @@ ipcMain.handle("levelSubject:assign", async (event, data) => {
         where: { levelId },
       });
 
-      const formattedSubjects = levelSubjects.map((ls:any) => ({
+      const formattedSubjects = levelSubjects.map((ls) => ({
         id: ls.id,
         levelId: ls.levelId,
         subjectId: ls.subjectId,
@@ -222,7 +222,7 @@ ipcMain.handle("levelSubject:assign", async (event, data) => {
    * Get subjects for a specific class
    * Returns the level subjects (curriculum) for this class
    */
-  ipcMain.handle("classSubject:getByClass", async (event, classId: number) => {
+  ipcMain.handle("classSubject:getByClass", async (_event, classId: number) => {
     try {
       if (!classId || typeof classId !== "number") {
         return {
@@ -268,7 +268,7 @@ ipcMain.handle("levelSubject:assign", async (event, data) => {
         orderBy: { name: "asc" },
       });
 
-      const formattedSubjects = levelSubjects.map((ls:any) => ({
+      const formattedSubjects = levelSubjects.map((ls) => ({
         id: ls.id,
         levelId: ls.levelId,
         subjectId: ls.subjectId,
@@ -310,7 +310,7 @@ ipcMain.handle("levelSubject:assign", async (event, data) => {
    * Get curriculum (subjects) by levelNumber and branch
    * Useful for UI when you have the level number and branch instead of level ID
    */
-  ipcMain.handle("levelSubject:getByLevelNumber", async (event, data) => {
+  ipcMain.handle("levelSubject:getByLevelNumber", async (_event, data) => {
     try {
       const { schoolId, levelNumber, branch } = data;
 

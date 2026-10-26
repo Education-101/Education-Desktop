@@ -6,6 +6,7 @@ import { setupIpcTeacherSubjectsHandlers } from './ipc-teacherSubject';
 import { setupIpcLevelSubjectsHandlers } from './ipc-levelSubject';
 import { setupIpcTeacherAvailabilityHandlers } from './ipc-teacherAvailability';
 import { setupTeacherClassHandlers } from './ipc-teacherClass';
+import { setUpDashboard } from './ipc-dashboard';
 
 export function registerAllHandlers() {
   setUpSchool();
@@ -16,4 +17,5 @@ export function registerAllHandlers() {
   setupIpcLevelSubjectsHandlers();
   setupIpcTeacherAvailabilityHandlers();
   setupTeacherClassHandlers();
+  setUpDashboard();
 }

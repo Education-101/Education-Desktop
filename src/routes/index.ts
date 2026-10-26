@@ -2,7 +2,7 @@ import { ComponentType, LazyExoticComponent, lazy } from 'react';
 
 // lazy loader helper
 const lazyLoad = (
-  importFunc: () => Promise<{ default: React.ComponentType<any> }>,
+  importFunc: () => Promise<{ default: React.ComponentType }>,
 ) => lazy(importFunc);
 
 // Layout
@@ -29,13 +29,11 @@ export const EditTeacherForm = lazyLoad(
   () => import('../form/EditTeacherForm'),
 );
 export const AddSchoolForm = lazyLoad(() => import('../form/AddSchoolForm'));
-//test
-export const Test = lazyLoad(() => import('../screens/Test'));
 
 // Route interface
 export interface AppRoute {
   path?: string; // optional for index route
-  element: LazyExoticComponent<ComponentType<any>>;
+  element: LazyExoticComponent<ComponentType>;
   index?: boolean;
   children?: AppRoute[];
 }
@@ -82,7 +80,6 @@ export const routes: AppRoute[] = [
       { path: 'classeroom', element: AddClassForm },
       { path: 'timetable', element: TimetablePage },
       { path: 'settings', element: SettingsPage },
-      { path: 'Test', element: Test },
     ],
   },
 ];

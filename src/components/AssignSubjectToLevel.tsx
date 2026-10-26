@@ -43,7 +43,7 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
   // Initialize selected subjects from level data
   useEffect(() => {
     if (level?.levelSubjects) {
-      const subjectIds = level.levelSubjects.map((ls: any) => ls.subject.id);
+      const subjectIds = level.levelSubjects.map((ls) => ls.subject.id);
       setSelectedSubjects(new Set(subjectIds));
     }
   }, [level]);

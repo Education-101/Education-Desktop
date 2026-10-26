@@ -67,7 +67,7 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
 
   useEffect(() => {
     if (reduxSubjects && reduxSubjects.length > 0) {
-      const cards: SubjectCard[] = reduxSubjects.map((subject: any) => ({
+      const cards: SubjectCard[] = reduxSubjects.map((subject) => ({
         id: subject.id,
         name: subject.name,
         code: subject.code,
@@ -89,7 +89,7 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
         const result = await window.api.getTeacherSubjects(teacherId);
         if (result.success && result.data) {
           const assignedIds = new Set(
-            result.data.map((ts: any) => ts.subjectId),
+            result.data.map((ts: { subjectId: number }) => ts.subjectId),
           );
 
           setSubjectCards((prev) =>
@@ -107,9 +107,11 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
     fetchAssignedSubjects();
   }, [teacherId]);
 
-  const getSubjectName = (subjectId: number): string => {
-    return subjectCards.find((s) => s.id === subjectId)?.name || 'Subject';
-  };
+  const getSubjectName = useCallback(
+    (subjectId: number): string =>
+      subjectCards.find((s) => s.id === subjectId)?.name || 'Subject',
+    [subjectCards],
+  );
 
   /**
    * SIMPLE: Just optimistically update, don't worry about clearing
@@ -184,7 +186,7 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
 
       console.log(`🟢 END Assign ${subjectId}`);
     },
-    [teacherId, assignSubject],
+    [teacherId, assignSubject, getSubjectName],
   );
 
   /**
@@ -260,7 +262,7 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
 
       console.log(`🟢 END Unassign ${subjectId}`);
     },
-    [teacherId, unassignSubject],
+    [teacherId, unassignSubject, getSubjectName],
   );
 
   const getFilteredSubjects = useCallback(() => {
