@@ -1,4 +1,4 @@
-import { ipcRenderer } from 'electron';
+import { http } from './http';
 
 export type TeacherCreateData = {
   schoolId: number;
@@ -19,11 +19,11 @@ export type PaginationParams = {
 };
 
 export const teacherApi = {
-  getAllTeachers: (data: PaginationParams) =>
-    ipcRenderer.invoke('teacher:getAll', data),
-  createTeacher: (data: TeacherCreateData) =>
-    ipcRenderer.invoke('teacher:create', data),
-  updateTeacher: (data: TeacherUpdateData) =>
-    ipcRenderer.invoke('teacher:update', data),
-  deleteTeacher: (id: number) => ipcRenderer.invoke('teacher:delete', id),
+  getAllTeachers: ({ schoolId, ...query }: PaginationParams) =>
+    http.get(`/schools/${schoolId}/teachers`, query),
+  createTeacher: ({ schoolId, ...data }: TeacherCreateData) =>
+    http.post(`/schools/${schoolId}/teachers`, data),
+  updateTeacher: ({ id, ...data }: TeacherUpdateData) =>
+    http.put(`/teachers/${id}`, data),
+  deleteTeacher: (id: number) => http.delete(`/teachers/${id}`),
 };

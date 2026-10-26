@@ -1,0 +1,265 @@
+import type { FastifyPluginAsync } from 'fastify';
+import { z } from 'zod';
+import type { Db } from '../db';
+import type { Prisma } from '../../generated/prisma/client';
+import { conflict, notFound } from '../lib/errors';
+import {
+  idParams,
+  ListQuery,
+  optionalText,
+  paginate,
+  SchoolParams,
+} from '../lib/validation';
+
+const studentCount = z.number().int().min(0).nullish();
+
+const LevelBody = z.object({
+  levelNumber: z.number().int().positive(),
+  branch: optionalText,
+  minStudents: studentCount,
+  maxStudents: studentCount,
+  totalStudents: studentCount,
+});
+
+const curriculumInclude = {
+  subject: { select: { id: true, name: true, code: true } },
+} as const;
+
+type CurriculumRow = Prisma.LevelSubjectGetPayload<{
+  include: typeof curriculumInclude;
+}>;
+
+const formatCurriculum = (rows: CurriculumRow[]) =>
+  rows.map((ls) => ({
+    id: ls.id,
+    levelId: ls.levelId,
+    subjectId: ls.subjectId,
+    hoursPerWeek: ls.hoursPerWeek,
+    subject: ls.subject,
+  }));
+
+/** /schools/:schoolId/levels */
+export const levelCollectionRoutes =
+  (db: Db): FastifyPluginAsync =>
+  async (app) => {
+    app.get('/levels', async (request) => {
+      const { schoolId } = SchoolParams.parse(request.params);
+      const { page, pageSize, search } = ListQuery.parse(request.query);
+      const numericSearch = Number(search);
+
+      const where: Prisma.LevelWhereInput = { schoolId };
+      if (search) {
+        where.OR = [
+          ...(isNaN(numericSearch) ? [] : [{ levelNumber: numericSearch }]),
+          { branch: { contains: search, mode: 'insensitive' } },
+        ];
+      }
+
+      const [levels, totalCount] = await Promise.all([
+        db.level.findMany({
+          where,
+          skip: (page - 1) * pageSize,
+          take: pageSize,
+          include: { levelSubjects: { include: { subject: true } } },
+          orderBy: [{ levelNumber: 'asc' }, { branch: 'asc' }],
+        }),
+        db.level.count({ where }),
+      ]);
+
+      return {
+        success: true,
+        data: levels,
+        pagination: paginate(page, pageSize, totalCount),
+      };
+    });
+
+    app.post('/levels', async (request, reply) => {
+      const { schoolId } = SchoolParams.parse(request.params);
+      const data = LevelBody.parse(request.body);
+      const level = await db.level.create({ data: { ...data, schoolId } });
+      return reply.status(201).send({ success: true, data: level });
+    });
+
+    /** Curriculum by level number + branch instead of id */
+    app.get('/levels/by-number', async (request) => {
+      const { schoolId } = SchoolParams.parse(request.params);
+      const { levelNumber, branch } = z
+        .object({ levelNumber: z.coerce.number().int().positive(), branch: optionalText })
+        .parse(request.query);
+
+      // findFirst: a compound unique lookup can't match a null branch
+      const level = await db.level.findFirst({
+        where: { schoolId, levelNumber, branch },
+      });
+      if (!level) {
+        throw notFound(`Level ${levelNumber}${branch ? ` - ${branch}` : ''}`);
+      }
+
+      const levelSubjects = await db.levelSubject.findMany({
+        where: { levelId: level.id },
+        include: curriculumInclude,
+        orderBy: { subject: { name: 'asc' } },
+      });
+
+      return {
+        success: true,
+        data: levelSubjects,
+        count: levelSubjects.length,
+        levelInfo: { id: level.id, levelNumber: level.levelNumber, branch: level.branch },
+      };
+    });
+  };
+
+/** /levels/:id, a level's curriculum, and a class's subjects */
+export const levelItemRoutes =
+  (db: Db): FastifyPluginAsync =>
+  async (app) => {
+    const Params = idParams('id');
+    const LevelIdParams = idParams('levelId');
+
+    app.put('/levels/:id', async (request) => {
+      const { id } = Params.parse(request.params);
+      const data = LevelBody.partial().parse(request.body);
+      const level = await db.level.update({ where: { id }, data });
+      return { success: true, data: level };
+    });
+
+    app.delete('/levels/:id', async (request) => {
+      const { id } = Params.parse(request.params);
+      await db.level.delete({ where: { id } });
+      return { success: true };
+    });
+
+    // ── Curriculum: subjects + weekly hours for every class of the level ─────
+    app.get('/levels/:levelId/subjects', async (request) => {
+      const { levelId } = LevelIdParams.parse(request.params);
+      const level = await db.level.findUnique({ where: { id: levelId } });
+      if (!level) throw notFound(`Level with ID ${levelId}`);
+
+      const [levelSubjects, classesCount] = await Promise.all([
+        db.levelSubject.findMany({
+          where: { levelId },
+          include: curriculumInclude,
+          orderBy: { subject: { name: 'asc' } },
+        }),
+        db.class.count({ where: { levelId } }),
+      ]);
+
+      const data = formatCurriculum(levelSubjects);
+      return {
+        success: true,
+        data,
+        count: data.length,
+        levelInfo: {
+          id: level.id,
+          levelNumber: level.levelNumber,
+          branch: level.branch,
+          classesCount, // How many classes will inherit these subjects
+        },
+      };
+    });
+
+    /** Replace the level's subject list with exactly `subjects`. */
+    app.put('/levels/:levelId/subjects', async (request) => {
+      const { levelId } = LevelIdParams.parse(request.params);
+      const { subjects, hoursPerWeek } = z
+        .object({
+          subjects: z.array(z.number().int().positive()),
+          hoursPerWeek: z.number().int().positive().default(2),
+        })
+        .parse(request.body);
+
+      const level = await db.level.findUnique({ where: { id: levelId } });
+      if (!level) throw notFound(`Level with ID ${levelId}`);
+
+      const foreignSubjects = await db.subject.count({
+        where: { id: { in: subjects }, schoolId: { not: level.schoolId } },
+      });
+      if (foreignSubjects > 0) {
+        throw conflict('Some subjects belong to a different school than this level');
+      }
+
+      const result = await db.$transaction(async (tx) => {
+        const existing = await tx.levelSubject.findMany({
+          where: { levelId },
+          select: { subjectId: true },
+        });
+        const existingIds = new Set(existing.map((e) => e.subjectId));
+        const incomingIds = new Set(subjects);
+
+        const toAssign = subjects.filter((id) => !existingIds.has(id));
+        const toUnassign = [...existingIds].filter((id) => !incomingIds.has(id));
+
+        if (toUnassign.length > 0) {
+          await tx.levelSubject.deleteMany({
+            where: { levelId, subjectId: { in: toUnassign } },
+          });
+        }
+        if (toAssign.length > 0) {
+          await tx.levelSubject.createMany({
+            data: toAssign.map((subjectId) => ({ levelId, subjectId, hoursPerWeek })),
+            skipDuplicates: true,
+          });
+        }
+        return tx.levelSubject.findMany({
+          where: { levelId },
+          include: { subject: true, level: true },
+        });
+      });
+
+      return { success: true, data: result };
+    });
+
+    app.delete('/levels/:levelId/subjects/:subjectId', async (request) => {
+      const { levelId, subjectId } = idParams('levelId', 'subjectId').parse(
+        request.params,
+      );
+      await db.levelSubject.delete({
+        where: { levelId_subjectId: { levelId, subjectId } },
+      });
+      return { success: true };
+    });
+
+    // ── A class's subjects = its level's curriculum ──────────────────────────
+    app.get('/classes/:classId/subjects', async (request) => {
+      const { classId } = idParams('classId').parse(request.params);
+      const class_ = await db.class.findUnique({
+        where: { id: classId },
+        include: { level: true },
+      });
+      if (!class_) throw notFound(`Class with ID ${classId}`);
+
+      const [levelSubjects, allClassesInLevel] = await Promise.all([
+        db.levelSubject.findMany({
+          where: { levelId: class_.levelId },
+          include: curriculumInclude,
+          orderBy: { subject: { name: 'asc' } },
+        }),
+        db.class.findMany({
+          where: { levelId: class_.levelId },
+          select: { id: true, name: true },
+          orderBy: { name: 'asc' },
+        }),
+      ]);
+
+      const data = formatCurriculum(levelSubjects);
+      const { level } = class_;
+      return {
+        success: true,
+        data,
+        count: data.length,
+        classInfo: {
+          id: class_.id,
+          name: class_.name,
+          levelId: class_.levelId,
+          levelNumber: level.levelNumber,
+          branch: level.branch,
+        },
+        sharedClassesInfo: {
+          totalClassesWithSameLevel: allClassesInLevel.length,
+          classes: allClassesInLevel,
+          message: `These subjects are shared by all ${allClassesInLevel.length} class(es) in Level ${level.levelNumber}${level.branch ? ` - ${level.branch}` : ''}`,
+        },
+      };
+    });
+  };

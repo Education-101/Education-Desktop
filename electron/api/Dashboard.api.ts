@@ -1,6 +1,5 @@
-import { ipcRenderer } from 'electron';
+import { http } from './http';
 
 export const dashboardApi = {
-  getDashboardStats: (schoolId: number) =>
-    ipcRenderer.invoke('dashboard:stats', schoolId),
+  getDashboardStats: (schoolId: number) => http.get(`/schools/${schoolId}/dashboard`),
 };

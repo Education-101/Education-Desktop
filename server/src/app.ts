@@ -1,0 +1,63 @@
+import Fastify, { type FastifyServerOptions } from 'fastify';
+import type { Db } from './db';
+import { errorHandler, notFound } from './lib/errors';
+import { SchoolParams } from './lib/validation';
+import { schoolRoutes } from './routes/schools';
+import { teacherCollectionRoutes, teacherItemRoutes } from './routes/teachers';
+import { subjectCollectionRoutes, subjectItemRoutes } from './routes/subjects';
+import { levelCollectionRoutes, levelItemRoutes } from './routes/levels';
+import {
+  teacherClassCollectionRoutes,
+  teacherClassItemRoutes,
+} from './routes/teacherClasses';
+import { dashboardRoutes } from './routes/dashboard';
+
+/**
+ * Route layout:
+ *   /schools/:schoolId/<things>   list + create inside one school
+ *   /<things>/:id                 read/update/delete one record
+ */
+export const buildApp = (db: Db, opts: FastifyServerOptions = {}) => {
+  const app = Fastify(opts);
+  app.setErrorHandler(errorHandler);
+  app.setNotFoundHandler((request, reply) =>
+    reply
+      .status(404)
+      .send({ success: false, error: `No route ${request.method} ${request.url}` }),
+  );
+
+  app.get('/health', async () => {
+    await db.$queryRaw`SELECT 1`;
+    return { success: true, data: { status: 'ok' } };
+  });
+
+  app.register(schoolRoutes(db));
+
+  // Everything inside one school
+  app.register(
+    async (scoped) => {
+      scoped.addHook('preHandler', async (request) => {
+        const { schoolId } = SchoolParams.parse(request.params);
+        const school = await db.school.findUnique({
+          where: { id: schoolId },
+          select: { id: true },
+        });
+        if (!school) throw notFound('School');
+        // Phase 3: check the signed-in user may access this school
+      });
+      scoped.register(teacherCollectionRoutes(db));
+      scoped.register(subjectCollectionRoutes(db));
+      scoped.register(levelCollectionRoutes(db));
+      scoped.register(teacherClassCollectionRoutes(db));
+      scoped.register(dashboardRoutes(db));
+    },
+    { prefix: '/schools/:schoolId' },
+  );
+
+  app.register(teacherItemRoutes(db));
+  app.register(subjectItemRoutes(db));
+  app.register(levelItemRoutes(db));
+  app.register(teacherClassItemRoutes(db));
+
+  return app;
+};

@@ -1,4 +1,4 @@
-import { ipcRenderer } from 'electron';
+import { http } from './http';
 import { PaginationParams } from './Teacher.api';
 
 export type LevelCreateData = {
@@ -13,11 +13,10 @@ export type LevelCreateData = {
 export type LevelUpdateData = Omit<LevelCreateData, 'schoolId'> & { id: number };
 
 export const levelApi = {
-  getAllLevels: (data: PaginationParams) =>
-    ipcRenderer.invoke('level:getAll', data),
-  createLevel: (data: LevelCreateData) =>
-    ipcRenderer.invoke('level:create', data),
-  updateLevel: (data: LevelUpdateData) =>
-    ipcRenderer.invoke('level:update', data),
-  deleteLevel: (id: number) => ipcRenderer.invoke('level:delete', id),
+  getAllLevels: ({ schoolId, ...query }: PaginationParams) =>
+    http.get(`/schools/${schoolId}/levels`, query),
+  createLevel: ({ schoolId, ...data }: LevelCreateData) =>
+    http.post(`/schools/${schoolId}/levels`, data),
+  updateLevel: ({ id, ...data }: LevelUpdateData) => http.put(`/levels/${id}`, data),
+  deleteLevel: (id: number) => http.delete(`/levels/${id}`),
 };

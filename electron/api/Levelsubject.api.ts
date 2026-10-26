@@ -1,4 +1,4 @@
-import { ipcRenderer } from 'electron';
+import { http } from './http';
 
 export type LevelSubjectAssignData = {
   levelId: number;
@@ -12,18 +12,19 @@ export type LevelSubjectUnassignData = {
 };
 
 export const levelSubjectApi = {
-  assignSubjectToLevel: (data: LevelSubjectAssignData) =>
-    ipcRenderer.invoke('levelSubject:assign', data),
-  unassignSubjectFromLevel: (data: LevelSubjectUnassignData) =>
-    ipcRenderer.invoke('levelSubject:unassign', data),
-  getLevelSubjects: (levelId: number) =>
-    ipcRenderer.invoke('levelSubject:getByLevel', levelId),
-  getLevelSubjectsByNumber: (data: {
+  /** Replaces the level's subject list with exactly `subjects`. */
+  assignSubjectToLevel: ({ levelId, ...data }: LevelSubjectAssignData) =>
+    http.put(`/levels/${levelId}/subjects`, data),
+  unassignSubjectFromLevel: ({ levelId, subjectId }: LevelSubjectUnassignData) =>
+    http.delete(`/levels/${levelId}/subjects/${subjectId}`),
+  getLevelSubjects: (levelId: number) => http.get(`/levels/${levelId}/subjects`),
+  getLevelSubjectsByNumber: ({
+    schoolId,
+    ...query
+  }: {
     schoolId: number;
     levelNumber: number;
     branch?: string;
-  }) =>
-    ipcRenderer.invoke('levelSubject:getByLevelNumber', data),
-  getClassSubjects: (classId: number) =>
-    ipcRenderer.invoke('classSubject:getByClass', classId),
+  }) => http.get(`/schools/${schoolId}/levels/by-number`, query),
+  getClassSubjects: (classId: number) => http.get(`/classes/${classId}/subjects`),
 };

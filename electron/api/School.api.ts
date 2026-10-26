@@ -1,4 +1,4 @@
-import { ipcRenderer } from 'electron';
+import { http } from './http';
 
 export type SchoolData = {
   name: string;
@@ -16,9 +16,9 @@ export type SchoolData = {
 };
 
 export const schoolApi = {
-  getSchool: () => ipcRenderer.invoke('school:get'),
-  createSchool: (data: SchoolData) => ipcRenderer.invoke('school:create', data),
+  getSchool: () => http.get('/schools'),
+  createSchool: (data: SchoolData) => http.post('/schools', data),
   updateSchool: (id: number, data: Partial<SchoolData>) =>
-    ipcRenderer.invoke('school:update', id, data),
-  deleteSchool: (id: number) => ipcRenderer.invoke('school:delete', id),
+    http.put(`/schools/${id}`, data),
+  deleteSchool: (id: number) => http.delete(`/schools/${id}`),
 };

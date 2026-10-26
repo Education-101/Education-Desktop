@@ -1,4 +1,4 @@
-import { ipcRenderer } from 'electron';
+import { http } from './http';
 
 export type AvailabilityData = {
   teacherId: number;
@@ -8,10 +8,9 @@ export type AvailabilityData = {
 };
 
 export const availabilityApi = {
-  addAvailability: (data: AvailabilityData) =>
-    ipcRenderer.invoke('availability:add', data),
+  addAvailability: ({ teacherId, ...data }: AvailabilityData) =>
+    http.post(`/teachers/${teacherId}/availability`, data),
   getAvailability: (teacherId: number) =>
-    ipcRenderer.invoke('availability:getByTeacher', teacherId),
-  deleteAvailability: (id: number) =>
-    ipcRenderer.invoke('availability:delete', id),
+    http.get(`/teachers/${teacherId}/availability`),
+  deleteAvailability: (id: number) => http.delete(`/availability/${id}`),
 };

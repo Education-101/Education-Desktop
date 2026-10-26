@@ -1,4 +1,4 @@
-import { ipcRenderer } from 'electron';
+import { http } from './http';
 
 export type TeacherClassKey = {
   teacherId: number;
@@ -10,34 +10,38 @@ export type TeacherClassAssignData = TeacherClassKey & {
   maxHoursPerWeek?: number;
 };
 
+const keyPath = ({ teacherId, classId, subjectId }: TeacherClassKey) =>
+  `/teacher-classes/${teacherId}/${classId}/${subjectId}`;
+
 export const teacherClassApi = {
   assignClassToTeacher: (data: TeacherClassAssignData) =>
-    ipcRenderer.invoke('teacherClass:assign', data),
-  unassignClassFromTeacher: (data: TeacherClassKey) =>
-    ipcRenderer.invoke('teacherClass:unassign', data),
-  getTeacherClasses: (teacherId: number) =>
-    ipcRenderer.invoke('teacherClass:getByTeacher', teacherId),
-  getClassTeachers: (classId: number) =>
-    ipcRenderer.invoke('teacherClass:getByClass', classId),
-  getTeachersForSubjectInClass: (data: {
+    http.post('/teacher-classes', data),
+  unassignClassFromTeacher: (key: TeacherClassKey) => http.delete(keyPath(key)),
+  getTeacherClasses: (teacherId: number) => http.get(`/teachers/${teacherId}/classes`),
+  getClassTeachers: (classId: number) => http.get(`/classes/${classId}/teachers`),
+  getTeachersForSubjectInClass: ({
+    subjectId,
+    classId,
+  }: {
     subjectId: number;
     classId: number;
-  }) => ipcRenderer.invoke('teacherClass:getBySubjectAndClass', data),
-  getTeacherClassAssignment: (data: TeacherClassKey) =>
-    ipcRenderer.invoke('teacherClass:getOne', data),
+  }) => http.get(`/classes/${classId}/subjects/${subjectId}/teachers`),
+  getTeacherClassAssignment: (key: TeacherClassKey) => http.get(keyPath(key)),
   countTeacherClasses: (teacherId: number) =>
-    ipcRenderer.invoke('teacherClass:countByTeacher', teacherId),
-  countClassTeachers: (classId: number) =>
-    ipcRenderer.invoke('teacherClass:countByClass', classId),
-  getAllTeacherClassAssignments: (data: {
+    http.get(`/teachers/${teacherId}/classes/count`),
+  countClassTeachers: (classId: number) => http.get(`/classes/${classId}/teachers/count`),
+  getAllTeacherClassAssignments: ({
+    schoolId,
+    ...query
+  }: {
     schoolId: number;
     page?: number;
     limit?: number;
-  }) =>
-    ipcRenderer.invoke('teacherClass:getAll', data),
-  updateTeacherClassMaxHours: (
-    data: TeacherClassKey & { maxHoursPerWeek: number },
-  ) => ipcRenderer.invoke('teacherClass:updateMaxHours', data),
-  canAssignTeacherToClass: (data: TeacherClassKey) =>
-    ipcRenderer.invoke('teacherClass:canAssign', data),
+  }) => http.get(`/schools/${schoolId}/teacher-classes`, query),
+  updateTeacherClassMaxHours: ({
+    maxHoursPerWeek,
+    ...key
+  }: TeacherClassKey & { maxHoursPerWeek: number }) =>
+    http.patch(keyPath(key), { maxHoursPerWeek }),
+  canAssignTeacherToClass: (key: TeacherClassKey) => http.get(`${keyPath(key)}/can-assign`),
 };

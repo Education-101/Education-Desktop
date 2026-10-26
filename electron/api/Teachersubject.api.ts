@@ -1,4 +1,4 @@
-import { ipcRenderer } from 'electron';
+import { http } from './http';
 
 export type TeacherSubjectAssignData = {
   teacherId: number;
@@ -6,10 +6,10 @@ export type TeacherSubjectAssignData = {
 };
 
 export const teacherSubjectApi = {
-  assignSubjectToTeacher: (data: TeacherSubjectAssignData) =>
-    ipcRenderer.invoke('teacherSubject:assign', data),
+  assignSubjectToTeacher: ({ teacherId, subjectId }: TeacherSubjectAssignData) =>
+    http.post(`/teachers/${teacherId}/subjects`, { subjectId }),
   unassignSubjectFromTeacher: (teacherId: number, subjectId: number) =>
-    ipcRenderer.invoke('teacherSubject:unassign', teacherId, subjectId),
+    http.delete(`/teachers/${teacherId}/subjects/${subjectId}`),
   getTeacherSubjects: (teacherId: number) =>
-    ipcRenderer.invoke('teacherSubject:getByTeacher', teacherId),
+    http.get(`/teachers/${teacherId}/subjects`),
 };

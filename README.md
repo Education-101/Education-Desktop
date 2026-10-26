@@ -3,56 +3,92 @@
 Desktop app for running one or more schools: teachers, subjects, levels and
 classes per school, with timetable generation and gap analysis on the roadmap.
 
-**Stack:** Electron · React 18 · Redux Toolkit · Tailwind · Prisma 7 · PostgreSQL
+## Architecture
+
+```
+ Desktop app (Electron)              Education server (server/)         PostgreSQL
+ React → window.api → main process ──HTTP──▶ Fastify + Prisma ──────▶
+           (no database access,               owns DATABASE_URL,
+            no credentials)                   validates & scopes by school
+```
+
+Every admin runs the desktop app; only the server knows the database
+credentials. Roles and logins (next phase) are enforced on the server, where
+nobody can bypass them.
+
+**Stack:** Electron · React 18 · Redux Toolkit · Tailwind — Fastify 5 · Prisma 7 · PostgreSQL · zod
 
 ## Setup
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Copy `.env.example` to `.env` and set `DATABASE_URL` to your PostgreSQL database.
-3. Apply the database migrations and generate the Prisma client:
-   ```bash
-   npx prisma migrate deploy
-   npx prisma generate
-   ```
-4. (Optional) Load demo data into a "Demo School":
-   ```bash
-   npm run seed
-   ```
-5. Start the app:
-   ```bash
-   npm run dev
-   ```
+### 1. Server
+
+```bash
+cd server
+npm install
+cp .env.example .env          # then set DATABASE_URL
+npx prisma migrate deploy     # apply migrations
+npx prisma generate
+npm run dev                   # http://127.0.0.1:4000
+```
+
+Optional demo data: `npm run seed` (creates a "Demo School").
+
+### 2. Desktop app
+
+```bash
+npm install
+cp .env.example .env          # API_URL, defaults to http://localhost:4000
+npm run dev
+```
+
+`npm run server` from the repo root also starts the server.
 
 ## Scripts
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Run the app with hot reload |
-| `npm run build` | Type-check, bundle and package the installer (`release/`) |
-| `npm run lint` | ESLint (zero warnings allowed) |
-| `npm run seed` | Seed demo data |
+| Where | Command | What it does |
+|---|---|---|
+| root | `npm run dev` | Run the desktop app with hot reload |
+| root | `npm run build` | Type-check, bundle and package the installer (`release/`) |
+| root | `npm run lint` | ESLint for app and server (zero warnings allowed) |
+| server | `npm run dev` | Run the API with reload |
+| server | `npm test` | API tests + desktop↔server contract tests (in-memory Postgres) |
+| server | `npm run typecheck` | TypeScript check |
+
+## API layout
+
+```
+GET  /health
+     /schools                         list, create
+     /schools/:id                     update, delete (only when empty)
+     /schools/:schoolId/teachers      list (?page&pageSize&search), create
+     /schools/:schoolId/subjects      …same
+     /schools/:schoolId/levels        …same, plus /levels/by-number
+     /schools/:schoolId/teacher-classes
+     /schools/:schoolId/dashboard
+     /teachers/:id  /subjects/:id  /levels/:id                  update, delete
+     /teachers/:id/subjects  /teachers/:id/availability  /teachers/:id/classes
+     /levels/:id/subjects (PUT replaces the curriculum)  /classes/:id/subjects
+     /teacher-classes/:teacherId/:classId/:subjectId           get, patch, delete
+```
+
+Every response is `{ success: true, data, … }` or `{ success: false, error }`
+with a matching HTTP status.
 
 ## Project layout
 
 ```
 electron/
   main.ts          app window + menu
+  apiProxy.ts      forwards window.api calls to the server (only plain paths)
   preload.ts       exposes window.api to the renderer
-  api/             typed wrappers around ipcRenderer.invoke (one file per domain)
-  ipc/             ipcMain handlers — all database access lives here
-    scope.ts       school-scoping helpers (requireSchoolId, assertSameSchool)
-  prisma.ts        Prisma client
-prisma/
-  schema.prisma    data model
-  migrations/      SQL migrations
-src/
-  api/             Redux async thunks calling window.api
-  redux/           store + slices
-  hooks/           form/list hooks used by screens
-  screens/ form/ components/
+  api/             one file per domain, each function = one API route
+server/
+  src/app.ts       routes + school scoping
+  src/routes/      one file per domain
+  src/lib/         errors, validation, scope helpers
+  prisma/          schema + migrations
+  test/            API and client contract tests
+src/               React app (screens, Redux, hooks)
 ```
 
 ## Multi-school model

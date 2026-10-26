@@ -1,7 +1,8 @@
 import { app, BrowserWindow, Menu } from 'electron';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { registerAllHandlers } from './ipc/index';
+import 'dotenv/config';
+import { registerApiProxy } from './apiProxy';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -56,7 +57,7 @@ function createWindow() {
 }
 app.whenReady().then(() => {
   // ✅ register all handlers FIRST before creating the window
- registerAllHandlers();
+ registerApiProxy();
 
   // THEN create the window
   createWindow();

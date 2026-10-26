@@ -1,22 +1,21 @@
-import { ipcMain } from 'electron';
-import { prisma } from '../prisma';
-import { requireSchoolId } from './scope';
+import type { FastifyPluginAsync } from 'fastify';
+import type { Db } from '../db';
+import { SchoolParams } from '../lib/validation';
 
-export const setUpDashboard = () => {
-  ipcMain.handle('dashboard:stats', async (_event, schoolId: number) => {
-    try {
-      const id = requireSchoolId(schoolId);
+/** /schools/:schoolId/dashboard */
+export const dashboardRoutes =
+  (db: Db): FastifyPluginAsync =>
+  async (app) => {
+    app.get('/dashboard', async (request) => {
+      const { schoolId } = SchoolParams.parse(request.params);
       const [teachers, activeTeachers, classes, levels, subjects] =
         await Promise.all([
-          prisma.teacher.count({ where: { schoolId: id } }),
-          prisma.teacher.count({ where: { schoolId: id, status: 'Active' } }),
-          prisma.class.count({ where: { schoolId: id } }),
-          prisma.level.findMany({
-            where: { schoolId: id },
-            select: { branch: true },
-          }),
-          prisma.subject.findMany({
-            where: { schoolId: id },
+          db.teacher.count({ where: { schoolId } }),
+          db.teacher.count({ where: { schoolId, status: 'Active' } }),
+          db.class.count({ where: { schoolId } }),
+          db.level.findMany({ where: { schoolId }, select: { branch: true } }),
+          db.subject.findMany({
+            where: { schoolId },
             orderBy: { name: 'asc' },
             select: {
               id: true,
@@ -37,10 +36,7 @@ export const setUpDashboard = () => {
         id: s.id,
         name: s.name,
         teachers: s._count.teachers,
-        classes: s.levelSubjects.reduce(
-          (sum, ls) => sum + ls.level._count.classes,
-          0,
-        ),
+        classes: s.levelSubjects.reduce((sum, ls) => sum + ls.level._count.classes, 0),
         hoursPerWeek: s.levelSubjects.reduce(
           (sum, ls) => sum + ls.hoursPerWeek * ls.level._count.classes,
           0,
@@ -59,8 +55,5 @@ export const setUpDashboard = () => {
           subjectOverview,
         },
       };
-    } catch (error) {
-      return { success: false, error: (error as Error).message };
-    }
-  });
-};
+    });
+  };

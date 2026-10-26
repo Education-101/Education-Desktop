@@ -1,4 +1,7 @@
-import { prisma } from './prisma';
+import 'dotenv/config';
+import { createDb } from './db';
+
+const prisma = createDb(process.env.DATABASE_URL ?? '');
 
 
 async function main() {

@@ -11,14 +11,6 @@ export default defineConfig({
     electron({
       main: {
         entry: "electron/main.ts",
-        vite: {
-          build: {
-            rollupOptions: {
-              // Tell Vite/Rollup not to bundle 'pg' and '@prisma/client'
-              external: ["pg", "@prisma/client"],
-            },
-          },
-        },
       },
       preload: {
         input: path.join(__dirname, "electron/preload.ts"),
