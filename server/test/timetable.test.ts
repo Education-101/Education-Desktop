@@ -183,6 +183,20 @@ describe('rooms', () => {
     expect(generateTimetable(input).unplaced[0].reason).toBe('No room holds 35 students');
   });
 
+  it('keeps ordinary classes out of labs while a normal room is free', () => {
+    const input = base({
+      classes: [{ id: 1, name: '7A', studentCount: 20 }],
+      rooms: [
+        { id: 10, name: 'Computer Lab', capacity: 24, isLab: true },
+        { id: 11, name: 'Room 101', capacity: 30 },
+      ],
+      teachers: [teacher(1, 'Amal')],
+      lessons: [lesson(1, 1, 1, 4)],
+    });
+    const result = generateTimetable(input);
+    expect(result.placements.every((p) => p.roomId === 11)).toBe(true);
+  });
+
   it('places lessons without rooms when the school records none', () => {
     const input = base({
       classes: [{ id: 1, name: '7A', studentCount: 35 }],

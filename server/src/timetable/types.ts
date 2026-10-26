@@ -2,8 +2,9 @@
 export interface TimetableInput {
   slots: { id: number; dayOfWeek: number; startTime: string; endTime: string; slotNumber: number }[];
   classes: { id: number; name: string; studentCount: number }[];
-  /** Empty = the school doesn't record rooms; lessons are placed without one */
-  rooms: { id: number; name: string; capacity: number }[];
+  /** Empty = the school doesn't record rooms; lessons are placed without one.
+   *  Labs and halls (isLab) are only used when no ordinary room is free. */
+  rooms: { id: number; name: string; capacity: number; isLab?: boolean }[];
   teachers: {
     id: number;
     name: string;

@@ -10,7 +10,8 @@
     "test": "vitest run",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
-    "seed": "tsx src/seed.ts"
+    "demo": "tsx src/demo/server.ts",
+    "demo:reset": "tsx src/demo/server.ts --reset"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.2.0",

@@ -28,7 +28,7 @@ export const loadTimetableInput = async (db: Db, schoolId: number): Promise<Time
         },
       },
     }),
-    db.classroom.findMany({ where: { schoolId }, select: { id: true, name: true, capacity: true } }),
+    db.classroom.findMany({ where: { schoolId }, select: { id: true, name: true, capacity: true, labs: true } }),
     db.teacher.findMany({
       where: { schoolId, NOT: { status: 'Inactive' } },
       select: {
@@ -72,7 +72,7 @@ export const loadTimetableInput = async (db: Db, schoolId: number): Promise<Time
   return {
     slots,
     classes: classes.map(({ id, name, studentCount }) => ({ id, name, studentCount })),
-    rooms,
+    rooms: rooms.map(({ labs, ...room }) => ({ ...room, isLab: labs.length > 0 })),
     teachers,
     lessons,
   };

@@ -40,7 +40,10 @@ export const generateTimetable = (
   );
   const classById = new Map(input.classes.map((c) => [c.id, c]));
   const teacherById = new Map(input.teachers.map((t) => [t.id, t]));
-  const roomsBySize = [...input.rooms].sort((a, b) => a.capacity - b.capacity);
+  // ordinary classrooms first, smallest that fits; labs and halls last
+  const roomsBySize = [...input.rooms].sort(
+    (a, b) => Number(!!a.isLab) - Number(!!b.isLab) || a.capacity - b.capacity,
+  );
 
   const available = (teacherId: number, slot: Slot) => {
     const windows = teacherById.get(teacherId)?.availability ?? [];

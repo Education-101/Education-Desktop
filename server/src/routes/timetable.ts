@@ -1,11 +1,10 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { Db } from '../db';
 import { access } from '../lib/auth';
-import { badRequest } from '../lib/errors';
 import { resolvers } from '../lib/resolvers';
 import { SchoolParams } from '../lib/validation';
-import { generateTimetable } from '../timetable/generate';
 import { loadTimetableInput } from '../timetable/load';
+import { generateAndSaveTimetable } from '../timetable/save';
 
 const entrySelect = {
   id: true,
@@ -45,38 +44,12 @@ export const timetableRoutes =
     /** Build a new timetable, replacing the saved one. */
     app.post('/timetable/generate', access({ school: r.school() }), async (request) => {
       const { schoolId } = SchoolParams.parse(request.params);
-      const input = await loadTimetableInput(db, schoolId);
-      if (input.slots.length === 0) {
-        throw badRequest('Set up the weekly schedule (time slots) first');
-      }
-      if (input.lessons.length === 0) {
-        throw badRequest('There is nothing to schedule yet: add classes and give their levels subjects');
-      }
-
-      const result = generateTimetable(input);
-      const day = new Map(input.slots.map((s) => [s.id, s.dayOfWeek]));
-      const generatedAt = new Date();
-      await db.$transaction(async (tx) => {
-        await tx.timetable.deleteMany({ where: { schoolId } });
-        await tx.timetable.createMany({
-          data: result.placements.map((p) => ({
-            schoolId,
-            classId: p.classId,
-            subjectId: p.subjectId,
-            teacherId: p.teacherId,
-            classroomId: p.roomId,
-            timeSlotId: p.slotId,
-            dayOfWeek: day.get(p.slotId) as number,
-            generatedAt,
-          })),
-        });
-      });
-
+      const result = await generateAndSaveTimetable(db, schoolId);
       return {
         success: true,
         data: {
           entries: await entries(schoolId),
-          generatedAt,
+          generatedAt: result.generatedAt,
           unplaced: result.unplaced,
           stats: result.stats,
         },

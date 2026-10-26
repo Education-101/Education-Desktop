@@ -3,3 +3,4 @@ generated
 .env
 .env.*
 !.env.example
+.demo-db

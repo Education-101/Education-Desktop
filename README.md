@@ -31,7 +31,7 @@ npx prisma generate
 npm run dev                   # http://127.0.0.1:4000
 ```
 
-Optional demo data: `npm run seed` (creates a "Demo School").
+To try the app without a database, see [Try it with dummy data](#try-it-with-dummy-data).
 
 ### 2. Desktop app
 
@@ -43,6 +43,36 @@ npm run dev
 
 `npm run server` from the repo root also starts the server.
 
+## Try it with dummy data
+
+No database needed: the demo runs a throwaway Postgres on your computer
+(`server/.demo-db`) and never touches `DATABASE_URL`.
+
+```bash
+cd server
+npm install
+npm run demo            # first run creates the dummy data; later runs keep your changes
+npm run demo:reset      # wipe and start over
+```
+
+Then start the desktop app (`npm run dev` in the repo root) and sign in with
+password `demo-password`:
+
+| Email | Role |
+|---|---|
+| owner@demo.school | Super admin |
+| amal@demo.school | Admin: manages Al Noor, can only view Riverside |
+| sami@demo.school | Admin: can only view Riverside |
+
+- **Al Noor School**: 17 teachers, 9 classes, complete and healthy; its timetable is
+  already generated (234 of 234 lessons).
+- **Riverside Academy**: planted problems for the Issues page: English 4 h/week
+  short, no Arabic teacher, too few classes for 95 students, an overfull class, an
+  art teacher with too few available hours, more classes than rooms.
+
+The data lives in `server/src/demo/seedDemo.ts`; `server/test/demo.test.ts` checks
+it still behaves as described.
+
 ## Scripts
 
 | Where | Command | What it does |
@@ -53,6 +83,8 @@ npm run dev
 | server | `npm run dev` | Run the API with reload |
 | server | `npm test` | API tests + desktop↔server contract tests (in-memory Postgres) |
 | server | `npm run typecheck` | TypeScript check |
+| server | `npm run demo` | Local demo server with dummy data (`demo:reset` to start over) |
+| root | `npm run demo` | Same, from the repo root |
 
 ## API layout
 
