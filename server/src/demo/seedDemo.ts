@@ -1,5 +1,6 @@
 import type { Db } from '../db';
 import { hashPassword } from '../lib/password';
+import { KIND_DEFAULTS } from '../lib/equipment';
 import { generateAndSaveTimetable } from '../timetable/save';
 import { LYCEE_NAME, seedLyceeLkbir } from './lyceeLkbir';
 
@@ -135,16 +136,23 @@ export const seedDemo = async (db: Db) => {
     }
   };
 
-  const rooms = (schoolId: number, list: [string, number, string[]?][]) =>
-    db.classroom.createMany({
-      data: list.map(([name, capacity, labs = []]) => ({
-        schoolId,
-        name,
-        capacity,
-        labs: labs as ('SCIENCE' | 'INFORMATIQUE' | 'SPORT' | 'PHYSIC' | 'TECHNIQUE')[],
-        building: name.startsWith('Room') ? 'Main building' : 'Annex',
-      })),
-    });
+  type Kind = 'SCIENCE' | 'INFORMATIQUE' | 'SPORT' | 'PHYSIC' | 'TECHNIQUE';
+  const rooms = async (schoolId: number, list: [string, number, Kind[]?][]) => {
+    for (const [name, capacity, labs = []] of list) {
+      // equipment of each kind the room is (a classroom gets a projector)
+      const equipment = (labs.length ? labs : (['NORMAL'] as const)).flatMap((k) => KIND_DEFAULTS[k].equipment);
+      await db.classroom.create({
+        data: {
+          schoolId,
+          name,
+          capacity,
+          labs,
+          building: name.startsWith('Room') ? 'Main building' : 'Annex',
+          equipment: { create: [...new Map(equipment.map((e) => [e.name, e])).values()] },
+        },
+      });
+    }
+  };
 
   // ── Al Noor School: complete and healthy ──────────────────────────────────
   const alNoor = await school('Al Noor School', {

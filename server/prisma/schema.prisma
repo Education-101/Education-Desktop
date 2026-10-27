@@ -158,8 +158,8 @@ model Subject {
   schoolId      Int
   name          String
   code          String?
-  /// Lessons must take place in a room of this type (e.g. INFORMATIQUE lab); null = any classroom
-  roomType      LabType?
+  /// Lessons only in rooms that have this equipment (e.g. "PCs"); null = any classroom
+  requiredEquipment String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -243,21 +243,38 @@ model Classroom {
   id            Int       @id @default(autoincrement())
   schoolId      Int
   name          String
+  code          String?   // short tag shown in timetables, e.g. S12, INF1
   building      String?
   floor         Int?
   capacity      Int       // Maximum students
-  hasProjector  Boolean   @default(true)
-  labs         LabType[]
+  hasProjector  Boolean   @default(true) // superseded by equipment
+  labs          LabType[] // room kind for counts (empty = classroom); matching uses equipment
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
   school        School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
   timetables    Timetable[]
   availability  ClassroomAvailability[]
+  equipment     RoomEquipment[]
 
   @@unique([schoolId, name])
+  @@unique([schoolId, code])
   @@index([schoolId, capacity])
 }
+// ============ RoomEquipment ============
+// What a room has: "PCs" ×30, "Projector / smart board", "Lab benches (SVT)", any custom item.
+
+model RoomEquipment {
+  id          Int       @id @default(autoincrement())
+  classroomId Int
+  name        String
+  quantity    Int       @default(1)
+
+  classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+
+  @@unique([classroomId, name])
+}
+
 // ============ ClassroomAvailability ============
 
 model ClassroomAvailability {

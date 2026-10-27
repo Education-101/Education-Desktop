@@ -35,14 +35,14 @@ export const useSubjectForm = ({
       return {
         name: initialData.name,
         code: initialData.code ?? '',
-        roomType: initialData.roomType ?? null,
+        requiredEquipment: initialData.requiredEquipment ?? '',
       };
     }
     // default form for create mode
     return {
       code: '',
       name: "",
-      roomType: null,
+      requiredEquipment: '',
     };
   });
 
@@ -87,8 +87,7 @@ export const useSubjectForm = ({
   // Handle input change
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    // room type: empty choice = no requirement
-    setFormData((prev) => ({ ...prev, [name]: name === 'roomType' ? value || null : value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name as keyof SubjectFormData])
       setErrors((prev) => ({ ...prev, [name]: undefined }));
   };

@@ -1,5 +1,4 @@
 import { FlowNetwork } from './maxFlow';
-import { ROOM_TYPE_NAMES } from '../timetable/generate';
 import type { Analysis, Issue, SchoolSnapshot, Severity, SubjectCoverage } from './types';
 
 const hours = (n: number) => `${n} h/week`;
@@ -378,38 +377,66 @@ export const analyzeSchool = (school: SchoolSnapshot): Analysis => {
     }
   }
 
-  // ── Labs: enough specialised rooms for the subjects that need them? ───────
-  const labNeed = new Map<string, { hours: number; subjects: string[] }>();
+  // ── Equipment: enough rooms with what the subjects need? ──────────────────
+  const itemKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, ' ');
+  const slug = (name: string) => itemKey(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const need = new Map<string, { item: string; hours: number; subjects: string[]; subjectIds: number[] }>();
   for (const s of school.subjects) {
     const hoursNeeded = demand.get(s.id) ?? 0;
-    if (!s.roomType || hoursNeeded === 0) continue;
-    const entry = labNeed.get(s.roomType) ?? { hours: 0, subjects: [] };
+    if (!s.requiredEquipment || hoursNeeded === 0) continue;
+    const entry = need.get(itemKey(s.requiredEquipment)) ?? {
+      item: s.requiredEquipment,
+      hours: 0,
+      subjects: [],
+      subjectIds: [],
+    };
     entry.hours += hoursNeeded;
     entry.subjects.push(s.name);
-    labNeed.set(s.roomType, entry);
+    entry.subjectIds.push(s.id);
+    need.set(itemKey(s.requiredEquipment), entry);
   }
-  for (const [type, need] of labNeed) {
-    const what = ROOM_TYPE_NAMES[type] ?? `${type} room`;
-    const labs = school.classrooms.filter((r) => r.labs?.includes(type)).length;
-    if (labs === 0) {
+  for (const [k, n] of need) {
+    const rooms = school.classrooms.filter((r) => r.equipment?.some((e) => itemKey(e.name) === k));
+    const what = `room${rooms.length === 1 ? '' : 's'} with ${n.item}`;
+    if (rooms.length === 0) {
       add({
-        id: `lab-missing-${type}`,
+        id: `equipment-missing-${slug(n.item)}`,
         severity: 'warning',
         category: 'rooms',
-        title: `No ${what} for ${list(need.subjects)}`,
-        detail: `${list(need.subjects)} need${need.subjects.length === 1 ? 's' : ''} a ${what} (${hours(need.hours)}); until there is one, these lessons use ordinary classrooms.`,
-        solutions: [`Add ${what}s in the school's room counts`, `Or remove the room requirement from ${list(need.subjects)}`],
+        title: `No room has ${n.item} for ${list(n.subjects)}`,
+        detail: `${list(n.subjects)} need${n.subjects.length === 1 ? 's' : ''} ${n.item} (${hours(n.hours)}); until a room has it, these lessons use ordinary classrooms.`,
+        solutions: [`Add ${n.item} to a room's equipment (Classrooms page)`, `Or remove the requirement from ${list(n.subjects)}`],
       });
-    } else if (school.weeklySlotHours !== null && need.hours > labs * school.weeklySlotHours) {
-      const missing = Math.ceil(need.hours / school.weeklySlotHours) - labs;
+      continue;
+    }
+    if (school.weeklySlotHours !== null && n.hours > rooms.length * school.weeklySlotHours) {
+      const missing = Math.ceil(n.hours / school.weeklySlotHours) - rooms.length;
       add({
-        id: `lab-short-${type}`,
+        id: `equipment-short-${slug(n.item)}`,
         severity: 'error',
         category: 'rooms',
-        title: `Not enough ${what}s: ${hours(need.hours)} needed`,
-        detail: `${list(need.subjects)} need ${hours(need.hours)} in a ${what}; ${labs} × ${school.weeklySlotHours} periods give ${hours(labs * school.weeklySlotHours)}.`,
-        solutions: [`Add ${missing} more ${what}${missing === 1 ? '' : 's'}`, `Or reduce the weekly hours of ${list(need.subjects)}`],
+        title: `Not enough rooms with ${n.item}: ${hours(n.hours)} needed`,
+        detail: `${list(n.subjects)} need ${hours(n.hours)} in a room with ${n.item}; ${rooms.length} ${what} × ${school.weeklySlotHours} periods give ${hours(rooms.length * school.weeklySlotHours)}.`,
+        solutions: [`Add ${n.item} to ${missing} more room${missing === 1 ? '' : 's'}`, `Or reduce the weekly hours of ${list(n.subjects)}`],
       });
+    }
+    // countable equipment (PCs): more than 2 students per item is crowded
+    const most = Math.max(...rooms.map((r) => r.equipment!.find((e) => itemKey(e.name) === k)!.quantity));
+    if (most > 1) {
+      const crowded = school.classes.filter((c) =>
+        (levelById.get(c.levelId)?.curriculum ?? []).some((cs) => n.subjectIds.includes(cs.subjectId)) &&
+        c.studentCount > 2 * most,
+      );
+      if (crowded.length) {
+        add({
+          id: `equipment-crowded-${slug(n.item)}`,
+          severity: 'warning',
+          category: 'rooms',
+          title: `${crowded.length} class${crowded.length === 1 ? '' : 'es'} have more than 2 students per ${n.item.replace(/s$/, '')}`,
+          detail: `The best-equipped room has ${most} ${n.item}; ${list(crowded.slice(0, 4).map((c) => `${c.name} (${c.studentCount})`))}${crowded.length > 4 ? '…' : ''} would share them.`,
+          solutions: [`Add ${n.item} so a room has at least ${Math.ceil(Math.max(...crowded.map((c) => c.studentCount)) / 2)}`, 'Or split those lessons into half-groups'],
+        });
+      }
     }
   }
 

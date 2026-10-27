@@ -17,7 +17,7 @@ const entrySelect = {
   class: { select: { id: true, name: true } },
   subject: { select: { id: true, name: true } },
   teacher: { select: { id: true, name: true } },
-  classroom: { select: { id: true, name: true } },
+  classroom: { select: { id: true, name: true, code: true } },
 } as const;
 
 /** /schools/:schoolId/timetable */

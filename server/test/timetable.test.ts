@@ -197,18 +197,18 @@ describe('rooms', () => {
     expect(result.placements.every((p) => p.roomId === 11)).toBe(true);
   });
 
-  it('puts lab subjects only in labs of their type, other lessons in the home room', () => {
+  it('puts subjects needing equipment only in rooms that have it (any spelling), other lessons in the home room', () => {
     const input = base({
       classes: [{ id: 1, name: '7A', studentCount: 20 }, { id: 2, name: '7B', studentCount: 20 }],
       rooms: [
         { id: 10, name: 'Salle 1', capacity: 30 },
         { id: 11, name: 'Salle 2', capacity: 30 },
-        { id: 20, name: 'Labo Informatique 1', capacity: 30, isLab: true, labs: ['INFORMATIQUE'] },
+        { id: 20, name: 'Labo Informatique 1', capacity: 30, isLab: true, equipment: ['PCs', 'Projector / smart board'] },
       ],
       teachers: [teacher(1, 'Amal'), teacher(2, 'Omar')],
       lessons: [
-        { ...lesson(1, 1, 1, 4), roomType: 'INFORMATIQUE' },
-        { ...lesson(2, 1, 1, 4), roomType: 'INFORMATIQUE' },
+        { ...lesson(1, 1, 1, 4), requiredEquipment: 'pcs' },
+        { ...lesson(2, 1, 1, 4), requiredEquipment: 'pcs' },
         lesson(1, 2, 2, 5),
         lesson(2, 2, 2, 5),
       ],
@@ -231,23 +231,23 @@ describe('rooms', () => {
       classes: [{ id: 1, name: '7A', studentCount: 20 }, { id: 2, name: '7B', studentCount: 20 }],
       rooms: [
         { id: 10, name: 'Salle 1', capacity: 30 },
-        { id: 20, name: 'Labo Technologie 1', capacity: 30, isLab: true, labs: ['TECHNIQUE'] },
+        { id: 20, name: 'Labo Technologie 1', capacity: 30, isLab: true, equipment: ['Technology workshop'] },
       ],
       teachers: [teacher(1, 'Amal'), teacher(2, 'Omar')],
-      lessons: [{ ...lesson(1, 1, 1, 3), roomType: 'TECHNIQUE' }, { ...lesson(2, 1, 2, 3), roomType: 'TECHNIQUE' }],
+      lessons: [{ ...lesson(1, 1, 1, 3), requiredEquipment: 'Technology workshop' }, { ...lesson(2, 1, 2, 3), requiredEquipment: 'Technology workshop' }],
     });
     const result = generateTimetable(input);
     expect(validate(input, result)).toEqual([]);
     expect(result.stats.lessonsPlaced).toBe(4); // the lab has 4 periods
-    expect(result.unplaced[0].reason).toMatch(/^No technology lab for 20 students is free/);
+    expect(result.unplaced[0].reason).toMatch(/^No room with Technology workshop for 20 students is free/);
   });
 
-  it('ignores a room type the school does not have', () => {
+  it('ignores equipment no room has', () => {
     const input = base({
       classes: [{ id: 1, name: '7A', studentCount: 20 }],
       rooms: [{ id: 10, name: 'Salle 1', capacity: 30 }],
       teachers: [teacher(1, 'Amal')],
-      lessons: [{ ...lesson(1, 1, 1, 2), roomType: 'SPORT' }],
+      lessons: [{ ...lesson(1, 1, 1, 2), requiredEquipment: 'Sports ground / gym' }],
     });
     const result = generateTimetable(input);
     expect(result.unplaced).toEqual([]);

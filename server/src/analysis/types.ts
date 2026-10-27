@@ -9,8 +9,8 @@ export interface SchoolSnapshot {
     /** Hours per week covered by availability slots; null = none recorded (no limit) */
     availableHours: number | null;
   }[];
-  /** roomType: lessons need a room with this lab type (e.g. INFORMATIQUE) */
-  subjects: { id: number; name: string; roomType?: string | null }[];
+  /** requiredEquipment: lessons need a room with this equipment (e.g. "PCs") */
+  subjects: { id: number; name: string; requiredEquipment?: string | null }[];
   levels: {
     id: number;
     label: string; // "Level 7 – Science"
@@ -26,7 +26,12 @@ export interface SchoolSnapshot {
     subjectId: number;
     maxHoursPerWeek: number | null;
   }[];
-  classrooms: { id: number; name: string; capacity: number; labs?: string[] }[];
+  classrooms: {
+    id: number;
+    name: string;
+    capacity: number;
+    equipment?: { name: string; quantity: number }[];
+  }[];
   /** Total teaching hours in the weekly timetable; null = no time slots defined */
   weeklySlotHours: number | null;
 }

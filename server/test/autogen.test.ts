@@ -54,8 +54,8 @@ describe('one click: classes, teachers, timetable', () => {
       periods: [['08:00', '09:00'], ['09:00', '10:00'], ['10:00', '11:00'], ['11:00', '12:00'], ['14:00', '15:00'], ['15:00', '16:00']].map(([startTime, endTime]) => ({ startTime, endTime })),
     });
     const subjects: Record<string, number> = {};
-    for (const [name, roomType] of [['Maths', null], ['Arabe', null], ['Informatique', 'INFORMATIQUE'], ['Sport', 'SPORT']] as const) {
-      subjects[name] = (await create(`/schools/${school}/subjects`, { name, roomType })).id;
+    for (const [name, requiredEquipment] of [['Maths', null], ['Arabe', null], ['Informatique', 'PCs'], ['Sport', 'Sports ground / gym']] as const) {
+      subjects[name] = (await create(`/schools/${school}/subjects`, { name, requiredEquipment })).id;
     }
     // 2 levels, classes NOT created by hand
     for (const [levelNumber, totalStudents] of [[1, 100], [2, 70]]) {

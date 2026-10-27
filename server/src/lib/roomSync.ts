@@ -1,4 +1,5 @@
 import type { LabType } from '../../generated/prisma/client';
+import { KIND_DEFAULTS } from './equipment';
 
 /*
  * A school's rooms from simple counts: "37 classrooms, 4 technology labs,
@@ -28,7 +29,7 @@ export type SchoolCountField =
 
 export type RoomCounts = Record<RoomKind, number>;
 
-type Room = { id: number; name: string; labs: LabType[] };
+type Room = { id: number; name: string; code?: string | null; labs: LabType[] };
 
 export const kindOf = (room: Pick<Room, 'labs'>): RoomKind => room.labs[0] ?? 'NORMAL';
 
@@ -39,13 +40,14 @@ export const countRooms = (rooms: Pick<Room, 'labs'>[]): RoomCounts => {
 };
 
 export interface RoomSyncPlan {
-  create: { name: string; kind: RoomKind }[];
+  create: { name: string; code: string; kind: RoomKind }[];
   remove: { id: number; name: string; kind: RoomKind }[];
   counts: RoomCounts; // after applying
 }
 
 export const planRoomSync = (rooms: Room[], wanted: Partial<RoomCounts>): RoomSyncPlan => {
   const taken = new Set(rooms.map((r) => r.name.toLowerCase()));
+  const takenCodes = new Set(rooms.map((r) => (r.code ?? '').toLowerCase()).filter(Boolean));
   const create: RoomSyncPlan['create'] = [];
   const remove: RoomSyncPlan['remove'] = [];
   const counts = countRooms(rooms);
@@ -59,9 +61,11 @@ export const planRoomSync = (rooms: Room[], wanted: Partial<RoomCounts>): RoomSy
     }
     for (let n = 1; mine.length + create.filter((c) => c.kind === kind).length < want; n++) {
       const name = `${prefix} ${n}`;
-      if (taken.has(name.toLowerCase())) continue;
+      const code = `${KIND_DEFAULTS[kind].tag}${n}`;
+      if (taken.has(name.toLowerCase()) || takenCodes.has(code.toLowerCase())) continue;
       taken.add(name.toLowerCase());
-      create.push({ name, kind });
+      takenCodes.add(code.toLowerCase());
+      create.push({ name, code, kind });
     }
     counts[kind] = want;
   }

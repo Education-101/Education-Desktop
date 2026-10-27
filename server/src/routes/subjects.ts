@@ -15,8 +15,8 @@ import {
 const SubjectBody = z.object({
   name: z.string().trim().min(1, 'Name is required'),
   code: optionalText,
-  /** lessons need a room of this type (computer lab, sports hall…); null = any classroom */
-  roomType: z.enum(['PHYSIC', 'SCIENCE', 'INFORMATIQUE', 'SPORT', 'TECHNIQUE']).nullish(),
+  /** lessons only in rooms with this equipment ("PCs"); null = any classroom */
+  requiredEquipment: optionalText.pipe(z.string().max(60).nullable()),
 });
 
 /** /schools/:schoolId/subjects */

@@ -9,22 +9,45 @@ export interface SchoolClass {
 
 export type LabType = 'PHYSIC' | 'SCIENCE' | 'INFORMATIQUE' | 'SPORT' | 'TECHNIQUE';
 
-export const LAB_LABELS: Record<LabType, string> = {
-  SCIENCE: 'Science lab',
-  PHYSIC: 'Physics lab',
-  INFORMATIQUE: 'Computer lab',
-  TECHNIQUE: 'Technical workshop',
-  SPORT: 'Sports hall',
+/** Room kinds used by the counts ("30 rooms, 3 computer labs…"). NORMAL = ordinary room. */
+export type RoomKind = 'NORMAL' | LabType;
+
+export const ROOM_KIND_LABELS: Record<RoomKind, string> = {
+  NORMAL: 'Ordinary rooms',
+  SCIENCE: 'Science labs (SVT)',
+  PHYSIC: 'Physics labs',
+  INFORMATIQUE: 'Computer labs',
+  TECHNIQUE: 'Technology workshops',
+  SPORT: 'Sports halls / grounds',
 };
+
+export const kindOf = (room: { labs: LabType[] }): RoomKind => room.labs[0] ?? 'NORMAL';
+
+export interface EquipmentItem {
+  name: string;
+  quantity: number;
+}
+
+/** Items offered as checkboxes; anything else is typed by hand. */
+export const STANDARD_EQUIPMENT = [
+  'PCs',
+  'Projector / smart board',
+  'Lab benches (physique)',
+  'Lab benches (SVT)',
+  'Sports ground / gym',
+  'Technology workshop',
+];
 
 export interface ClassroomRecord {
   id: number;
   name: string;
+  /** short tag, e.g. S12 */
+  code: string | null;
   building: string | null;
   floor: number | null;
   capacity: number;
-  hasProjector: boolean;
   labs: LabType[];
+  equipment: EquipmentItem[];
 }
 
 export interface TimeSlotRecord {

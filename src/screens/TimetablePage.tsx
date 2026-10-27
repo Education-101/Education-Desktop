@@ -13,7 +13,7 @@ interface Entry {
   class: { id: number; name: string };
   subject: { id: number; name: string };
   teacher: { id: number; name: string };
-  classroom: { id: number; name: string } | null;
+  classroom: { id: number; name: string; code: string | null } | null;
 }
 
 interface Unplaced {
@@ -323,7 +323,7 @@ const TimetablePage: React.FC = () => {
                                 {view === "class" && e.teacher.name}
                                 {view === "teacher" && e.class.name}
                                 {view === "room" && `${e.class.name} · ${e.teacher.name}`}
-                                {view !== "room" && e.classroom && ` · ${e.classroom.name}`}
+                                {view !== "room" && e.classroom && ` · ${(e.classroom.code ?? e.classroom.name)}`}
                               </p>
                             </div>
                           )}

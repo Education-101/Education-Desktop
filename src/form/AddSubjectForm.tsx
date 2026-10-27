@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Save, X, BookMarked, ChevronRight } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import SuccessMessage from '../components/SuccessMessage';
@@ -6,8 +6,6 @@ import FormInput from '../components/FormInput';
 import InfoBox from '../components/InfoBox';
 import Button from '../components/Button';
 import { useSubjectForm } from '../hooks/useSubject';
-import FormSelect from '../components/FormSelect';
-import { ROOM_TYPE_LABELS, RoomType } from '../types/subjectTypes';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAppSelector } from '../redux/hooks';
 // Define props
@@ -29,6 +27,12 @@ const AddSubjectForm: React.FC = () => {
     handleBlur,
     handleSubmit,
   } = useSubjectForm({ initialData:pickedSubject });
+  const schoolId = useAppSelector((state) => state.school.currentSchoolId);
+  const [equipmentNames, setEquipmentNames] = useState<string[]>([]);
+  useEffect(() => {
+    if (!schoolId) return;
+    window.api.getEquipmentNames(schoolId).then((r) => r.success && setEquipmentNames(r.data));
+  }, [schoolId]);
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -79,17 +83,27 @@ const AddSubjectForm: React.FC = () => {
             error={errors.code}
             optional
           />
-          <FormSelect
-            label="Needs a special room"
-            name="roomType"
-            value={formData.roomType ?? ''}
-            onChange={handleChange}
-            placeholder="No — any classroom"
-            options={(Object.keys(ROOM_TYPE_LABELS) as RoomType[]).map((type) => ({
-              value: type,
-              label: ROOM_TYPE_LABELS[type],
-            }))}
-          />
+          <label className="block">
+            <span className="block text-sm font-semibold text-gray-700 mb-2">
+              Needs equipment <span className="text-gray-400 font-normal">(optional)</span>
+            </span>
+            <input
+              name="requiredEquipment"
+              list="equipment-names"
+              value={formData.requiredEquipment}
+              onChange={handleChange}
+              placeholder="Nothing special — any room"
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-green-500"
+            />
+            <datalist id="equipment-names">
+              {equipmentNames.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
+            <span className="block text-xs text-gray-500 mt-1">
+              Pick or type an item (PCs, Lab benches (SVT)…). Lessons go only to rooms that have it — set room equipment on the Classrooms page.
+            </span>
+          </label>
           <InfoBox
             variant="green"
             title="Next Steps"

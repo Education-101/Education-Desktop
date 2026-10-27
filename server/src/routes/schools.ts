@@ -6,6 +6,7 @@ import { resolvers } from '../lib/resolvers';
 import { conflict, notFound } from '../lib/errors';
 import { idParams, optionalText } from '../lib/validation';
 import { countRooms, planRoomSync, ROOM_KINDS, type RoomKind } from '../lib/roomSync';
+import { createPlannedRooms } from '../lib/roomCreate';
 
 const count = z.number().int().min(0);
 
@@ -68,7 +69,7 @@ export const schoolRoutes =
         .parse(request.body);
 
       const [rooms, biggestClass] = await Promise.all([
-        db.classroom.findMany({ where: { schoolId: id }, select: { id: true, name: true, labs: true } }),
+        db.classroom.findMany({ where: { schoolId: id }, select: { id: true, name: true, code: true, labs: true } }),
         db.level.aggregate({ where: { schoolId: id }, _max: { maxStudents: true } }),
       ]);
       const plan = planRoomSync(rooms, counts);
@@ -78,15 +79,7 @@ export const schoolRoutes =
         await db.$transaction(async (tx) => {
           // lessons in a removed room keep their slot and lose the room (regenerate to re-place)
           await tx.classroom.deleteMany({ where: { id: { in: plan.remove.map((r) => r.id) } } });
-          await tx.classroom.createMany({
-            data: plan.create.map((c) => ({
-              schoolId: id,
-              name: c.name,
-              capacity: seats,
-              labs: c.kind === 'NORMAL' ? [] : [c.kind],
-              hasProjector: c.kind === 'NORMAL',
-            })),
-          });
+          await createPlannedRooms(tx, id, plan.create, seats);
           await tx.school.update({
             where: { id },
             data: Object.fromEntries(ROOM_KINDS.map((k) => [k.schoolField, plan.counts[k.kind]])),

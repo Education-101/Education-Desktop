@@ -1,5 +1,7 @@
 import type { Db } from '../db';
 import { planRoomSync, ROOM_KINDS } from '../lib/roomSync';
+import { createPlannedRooms } from '../lib/roomCreate';
+import { EQUIPMENT } from '../lib/equipment';
 
 /*
  * Lycée Lkbir — a Tunisian secondary school (1ère to 4ème année / Bac), 35 classes.
@@ -34,11 +36,11 @@ const SUBJECTS: [name: string, code: string][] = [
   ['Italien', 'ITA'],
 ];
 
-/** Subjects taught only in a room of a given type. */
-const ROOM_TYPE_OF: Record<string, 'INFORMATIQUE' | 'TECHNIQUE' | 'SPORT'> = {
-  Informatique: 'INFORMATIQUE',
-  Technologie: 'TECHNIQUE',
-  'Éducation physique': 'SPORT',
+/** Subjects taught only in rooms with this equipment. */
+const NEEDS: Record<string, string> = {
+  Informatique: EQUIPMENT.PCS,
+  Technologie: EQUIPMENT.TECHNOLOGY,
+  'Éducation physique': EQUIPMENT.SPORT,
 };
 
 /** One row per level/section: number, branch, curriculum, class names. */
@@ -157,8 +159,8 @@ export const seedLyceeLkbir = async (db: Db) => {
 
   const subjectId = new Map<string, number>();
   for (const [name, code] of SUBJECTS) {
-    const roomType = ROOM_TYPE_OF[name] ?? null;
-    subjectId.set(name, (await db.subject.create({ data: { schoolId, name, code, roomType } })).id);
+    const requiredEquipment = NEEDS[name] ?? null;
+    subjectId.set(name, (await db.subject.create({ data: { schoolId, name, code, requiredEquipment } })).id);
   }
 
   // ── levels: total students only — Generate creates the classes ────────────
@@ -231,14 +233,11 @@ export const seedLyceeLkbir = async (db: Db) => {
   // ── rooms: from counts, the way the School form creates them ──────────────
   const counts = { NORMAL: 30, PHYSIC: 2, SCIENCE: 2, INFORMATIQUE: 3, TECHNIQUE: 2, SPORT: 3 };
   const plan = planRoomSync([], counts);
-  await db.classroom.createMany({
-    data: plan.create.map((r) => ({
-      schoolId,
-      name: r.name,
-      capacity: 36,
-      labs: r.kind === 'NORMAL' ? [] : [r.kind],
-      hasProjector: r.kind === 'NORMAL',
-    })),
+  await createPlannedRooms(db, schoolId, plan.create, 36);
+  // 18 PCs per computer lab: at most 2 students per PC in a 34-student class
+  await db.roomEquipment.updateMany({
+    where: { name: EQUIPMENT.PCS, classroom: { schoolId } },
+    data: { quantity: 18 },
   });
   await db.school.update({
     where: { id: schoolId },

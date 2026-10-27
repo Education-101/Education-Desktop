@@ -102,7 +102,9 @@ GET  /health
      /schools/:schoolId/dashboard
      /schools/:schoolId/analysis
      /schools/:schoolId/classes       list (?levelId), create
-     /schools/:schoolId/classrooms    list, create
+     /schools/:schoolId/classrooms    list, create (with tag and equipment)
+     /schools/:schoolId/rooms/sync    preview / apply room counts
+     /schools/:schoolId/equipment     equipment names in use (for suggestions)
      /schools/:schoolId/time-slots    list, add one; PUT .../time-slots/week replaces the week
      /classes/:id  /classrooms/:id  /time-slots/:id             update / delete
      /teachers/:id  /subjects/:id  /levels/:id                  update, delete
@@ -150,6 +152,7 @@ The logic is a pure function in `server/src/analysis/analyze.ts`, tested in
 | Students & classes | Enough classes for the level's students at the max size; classes below the min size; class totals vs. the level total; over-full classes |
 | Assignments | Classes missing a teacher per subject (with the best free teacher suggested), teachers over their weekly limit or availability, inactive teachers still assigned, assignments outside the curriculum |
 | Rooms / schedule | Classes bigger than every room, more classes than rooms, a level's weekly hours longer than the timetable |
+| Equipment | A subject needs equipment no room has, not enough equipped rooms for the hours that need them (e.g. PCs: 40 h/week needed), too many students per item (e.g. more than 2 students per PC) |
 
 ## Timetable generator
 
@@ -174,20 +177,26 @@ tests: `server/test/timetable.test.ts`.
 
 Enter only what a school really knows:
 
-1. **School → room counts**: classrooms, computer labs, technology labs, science and
-   physics labs, sports halls. Saving creates the rooms (Salle 1…, Labo Informatique 1…)
-   and asks before removing any.
+1. **Classrooms → room counts**: ordinary rooms, computer labs, technology workshops,
+   science and physics labs, sports halls (also on the School form). Applying creates
+   the rooms with a tag and their usual equipment (Salle 1 = S1 with a projector,
+   Labo Informatique 1 = INF1 with 15 PCs…) and asks before removing any. Then edit any
+   room: name, tag, seats, and its equipment — standard items (PCs with a number,
+   projector / smart board, lab benches physique / SVT, sports ground / gym) or any
+   item you type.
 2. **Levels**: total students and the maximum per class, plus their subjects and hours.
-3. **Subjects**: which ones need a special room (Informatique → computer lab,
-   Technologie → technology lab, Éducation physique → sports hall).
+3. **Subjects**: the equipment each one needs, if any (Informatique → PCs,
+   Technologie → Technology workshop, Éducation physique → Sports ground / gym).
+   Their lessons go only to rooms that have it.
 4. **Teachers**: their subjects and weekly limit.
 5. **Weekly schedule**: days and periods.
 
 Then **Timetable → Generate** with *Create classes from each level's total students* and
 *Assign teachers where a class has none* ticked. It creates the classes, gives every
 class subject a qualified teacher with free hours (never over their limit), and builds
-the timetable with lab subjects only in their labs. The **Issues** page warns when
-there are not enough labs for the hours that need them.
+the timetable with each subject only in rooms that have its equipment (timetable cells
+show the room tag). The **Issues** page warns when there are not enough equipped rooms
+for the hours that need them.
 
 The demo's Lycée Lkbir is entered exactly this way (no classes, no assignments): one
 Generate gives 35 classes, 390 assignments and all 1010 weekly lessons.

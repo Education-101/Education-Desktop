@@ -80,7 +80,7 @@ const ClassesPage: React.FC = () => {
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Classes</h2>
+          <h2 className="text-3xl font-bold text-gray-900">Student groups (classes)</h2>
           <p className="text-gray-600 mt-1">Each class belongs to a level and studies that level's subjects.</p>
         </div>
         {canManage && levels.length > 0 && (

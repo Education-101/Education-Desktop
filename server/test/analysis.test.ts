@@ -257,25 +257,29 @@ describe('rooms and the week', () => {
     expect(issue(s, 'rooms-too-few').title).toBe('3 classes share 1 classroom');
   });
 
-  it('checks labs against the hours that need them', () => {
+  it('checks equipped rooms against the hours that need them, and PCs per student', () => {
     const s = school({
       subjects: [
         { id: ENGLISH, name: 'English' },
-        { id: MATH, name: 'Informatique', roomType: 'INFORMATIQUE' },
-        { id: PHYSICS, name: 'Sport', roomType: 'SPORT' },
+        { id: MATH, name: 'Informatique', requiredEquipment: 'PCs' },
+        { id: PHYSICS, name: 'Sport', requiredEquipment: 'Sports ground / gym' },
       ],
       levels: [level(7, [[MATH, 4], [PHYSICS, 2]])],
       classes: classesFor(7, 10), // 40 h of Informatique, 20 h of Sport
       classrooms: [
         { id: 1, name: 'R1', capacity: 40 },
-        { id: 2, name: 'Labo Informatique 1', capacity: 40, labs: ['INFORMATIQUE'] },
+        { id: 2, name: 'Labo Informatique 1', capacity: 40, equipment: [{ name: 'PCs', quantity: 10 }] },
       ],
       weeklySlotHours: 30,
     });
-    const short = issue(s, 'lab-short-INFORMATIQUE');
-    expect(short.title).toBe('Not enough computer labs: 40 h/week needed');
-    expect(short.solutions[0]).toBe('Add 1 more computer lab');
-    expect(issue(s, 'lab-missing-SPORT')).toMatchObject({ severity: 'warning', title: 'No sports hall for Sport' });
+    const short = issue(s, 'equipment-short-pcs');
+    expect(short.title).toBe('Not enough rooms with PCs: 40 h/week needed');
+    expect(short.solutions[0]).toBe('Add PCs to 1 more room');
+    expect(issue(s, 'equipment-missing-sports-ground-gym')).toMatchObject({ severity: 'warning', title: 'No room has Sports ground / gym for Sport' });
+    // 20 students per class, 10 PCs: 2 per PC is fine
+    expect(ids(s)).not.toContain('equipment-crowded-pcs');
+    const crowded = { ...s, classes: s.classes.map((c) => ({ ...c, studentCount: 25 })) };
+    expect(issue(crowded, 'equipment-crowded-pcs').title).toBe('10 classes have more than 2 students per PC');
   });
 
   it('catches a curriculum longer than the timetable', () => {

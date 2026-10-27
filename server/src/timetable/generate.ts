@@ -20,13 +20,6 @@ const SAME_DAY_PENALTY = 100; // same subject twice on one day
 const LATE_PENALTY = 4; // per period later in the day
 const ROOM_CHANGE_PENALTY = 2; // not the class's home room
 
-export const ROOM_TYPE_NAMES: Record<string, string> = {
-  INFORMATIQUE: 'computer lab',
-  TECHNIQUE: 'technology lab',
-  SCIENCE: 'science lab',
-  PHYSIC: 'physics lab',
-  SPORT: 'sports hall',
-};
 
 /** Small deterministic PRNG (mulberry32). */
 const random = (seed: number) => () => {
@@ -52,17 +45,18 @@ export const generateTimetable = (
   const roomsBySize = [...input.rooms].sort(
     (a, b) => Number(!!a.isLab) - Number(!!b.isLab) || a.capacity - b.capacity,
   );
-  // rooms by type, for subjects that need one (computer lab, sports hall…)
+  // rooms by equipment, for subjects that need some ("PCs", "Sports ground / gym"…)
+  const key = (name: string) => name.trim().toLowerCase().replace(/\s+/g, ' ');
   const roomsOfType = new Map<string, typeof roomsBySize>();
   for (const room of roomsBySize) {
-    for (const type of room.labs ?? []) {
-      roomsOfType.set(type, [...(roomsOfType.get(type) ?? []), room]);
+    for (const item of room.equipment ?? []) {
+      roomsOfType.set(key(item), [...(roomsOfType.get(key(item)) ?? []), room]);
     }
   }
-  /** The room type this lesson must use; null when it can go anywhere
-   *  (no requirement, or the school has no room of that type). */
-  const requiredType = (l: { roomType?: string | null }) =>
-    l.roomType && roomsOfType.has(l.roomType) ? l.roomType : null;
+  /** The equipment this lesson's room must have; null when it can go anywhere
+   *  (no requirement, or no room in the school has that equipment). */
+  const requiredType = (l: { requiredEquipment?: string | null }) =>
+    l.requiredEquipment && roomsOfType.has(key(l.requiredEquipment)) ? key(l.requiredEquipment) : null;
 
   const available = (teacherId: number, slot: Slot) => {
     const windows = teacherById.get(teacherId)?.availability ?? [];
@@ -257,7 +251,7 @@ export const generateTimetable = (
       }
       const type = requiredType(l);
       const candidates = type ? roomsOfType.get(type)! : roomsBySize;
-      const what = type ? ROOM_TYPE_NAMES[type] ?? `${type} room` : 'room';
+      const what = type ? `room with ${l.requiredEquipment}` : 'room';
       if (candidates.length && !candidates.some((r) => r.capacity >= cls.studentCount)) {
         return `No ${what} holds ${cls.studentCount} students`;
       }

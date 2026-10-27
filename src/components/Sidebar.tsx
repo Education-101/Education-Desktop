@@ -48,7 +48,7 @@ const Sidebar: React.FC = () => {
     { id: 'teachers', path: '/teachers', icon: Users, label: 'Teachers' },
     { id: 'subjects', path: '/subjects', icon: BookMarked, label: 'Subjects' },
     { id: 'levels', path: '/levels', icon: School, label: 'Levels' },
-    { id: 'classes', path: '/classes', icon: GraduationCap, label: 'Classes' },
+    { id: 'classes', path: '/classes', icon: GraduationCap, label: 'Student groups' },
     { id: 'classrooms', path: '/classrooms', icon: DoorOpen, label: 'Classrooms' },
     { id: 'schedule', path: '/schedule', icon: Clock, label: 'Weekly schedule' },
     { id: 'timetable', path: '/timetable', icon: Calendar, label: 'Timetable' },

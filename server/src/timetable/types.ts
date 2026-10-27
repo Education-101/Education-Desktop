@@ -3,8 +3,9 @@ export interface TimetableInput {
   slots: { id: number; dayOfWeek: number; startTime: string; endTime: string; slotNumber: number }[];
   classes: { id: number; name: string; studentCount: number }[];
   /** Empty = the school doesn't record rooms; lessons are placed without one.
-   *  Labs and halls (isLab) are only used when no ordinary room is free. */
-  rooms: { id: number; name: string; capacity: number; isLab?: boolean; labs?: string[] }[];
+   *  Labs and halls (isLab) are only used when no ordinary room is free.
+   *  equipment: item names ("PCs", "Projector / smart board"…) */
+  rooms: { id: number; name: string; capacity: number; isLab?: boolean; equipment?: string[] }[];
   teachers: {
     id: number;
     name: string;
@@ -18,8 +19,8 @@ export interface TimetableInput {
     subjectId: number;
     subjectName: string;
     teacherId: number | null; // null = nobody assigned yet
-    /** Must use a room with this lab type (e.g. INFORMATIQUE); ignored if the school has none */
-    roomType?: string | null;
+    /** Must use a room with this equipment (e.g. "PCs"); ignored if no room has it */
+    requiredEquipment?: string | null;
     periods: number;
   }[];
 }
