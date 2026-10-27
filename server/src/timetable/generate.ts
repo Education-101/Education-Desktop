@@ -20,6 +20,14 @@ const SAME_DAY_PENALTY = 100; // same subject twice on one day
 const LATE_PENALTY = 4; // per period later in the day
 const ROOM_CHANGE_PENALTY = 2; // not the class's home room
 
+export const ROOM_TYPE_NAMES: Record<string, string> = {
+  INFORMATIQUE: 'computer lab',
+  TECHNIQUE: 'technology lab',
+  SCIENCE: 'science lab',
+  PHYSIC: 'physics lab',
+  SPORT: 'sports hall',
+};
+
 /** Small deterministic PRNG (mulberry32). */
 const random = (seed: number) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
@@ -44,6 +52,17 @@ export const generateTimetable = (
   const roomsBySize = [...input.rooms].sort(
     (a, b) => Number(!!a.isLab) - Number(!!b.isLab) || a.capacity - b.capacity,
   );
+  // rooms by type, for subjects that need one (computer lab, sports hall…)
+  const roomsOfType = new Map<string, typeof roomsBySize>();
+  for (const room of roomsBySize) {
+    for (const type of room.labs ?? []) {
+      roomsOfType.set(type, [...(roomsOfType.get(type) ?? []), room]);
+    }
+  }
+  /** The room type this lesson must use; null when it can go anywhere
+   *  (no requirement, or the school has no room of that type). */
+  const requiredType = (l: { roomType?: string | null }) =>
+    l.roomType && roomsOfType.has(l.roomType) ? l.roomType : null;
 
   const available = (teacherId: number, slot: Slot) => {
     const windows = teacherById.get(teacherId)?.availability ?? [];
@@ -84,6 +103,14 @@ export const generateTimetable = (
     const pickRoom = (l: Lesson, s: Slot): { ok: boolean; roomId: number | null } => {
       if (roomsBySize.length === 0) return { ok: true, roomId: null };
       const size = classById.get(l.classId)!.studentCount;
+      const type = requiredType(l);
+      if (type) {
+        // lab subjects: only a free room of their type
+        const lab = roomsOfType
+          .get(type)!
+          .find((r) => r.capacity >= size && !roomAt.has(`${r.id}:${s.id}`));
+        return lab ? { ok: true, roomId: lab.id } : { ok: false, roomId: null };
+      }
       const free = roomsBySize.filter((r) => r.capacity >= size && !roomAt.has(`${r.id}:${s.id}`));
       const home = homeRoom.get(l.classId);
       // own home room, else one no other class calls home, else any that fits
@@ -98,7 +125,10 @@ export const generateTimetable = (
     const score = (l: Lesson, s: Slot, roomId: number | null) =>
       SAME_DAY_PENALTY * (subjectDay.get(sdKey(l, s)) ?? 0) +
       LATE_PENALTY * (s.slotNumber - 1) +
-      (roomId !== null && homeRoom.has(l.classId) && homeRoom.get(l.classId) !== roomId
+      (roomId !== null &&
+      !requiredType(l) &&
+      homeRoom.has(l.classId) &&
+      homeRoom.get(l.classId) !== roomId
         ? ROOM_CHANGE_PENALTY
         : 0);
 
@@ -114,7 +144,8 @@ export const generateTimetable = (
       teacherAt.set(`${l.teacherId}:${s.id}`, u);
       if (roomId !== null) {
         roomAt.set(`${roomId}:${s.id}`, u);
-        if (!homeRoom.has(l.classId)) homeRoom.set(l.classId, roomId);
+        // a class's home room is an ordinary room, never a lab it visits
+        if (!requiredType(l) && !homeRoom.has(l.classId)) homeRoom.set(l.classId, roomId);
       }
       unitSlot.set(u, s);
       unitRoom.set(u, roomId);
@@ -183,9 +214,16 @@ export const generateTimetable = (
     };
 
     // hardest first: tight teachers, then big lessons; random among equals
+    // lab lessons first (few rooms can take them), then tight teachers, then big lessons
     const order = units
-      .map((li, u) => ({ u, slack: slack.get(lessons[li].teacherId) ?? 0, size: lessons[li].periods, r: rng() }))
-      .sort((a, b) => a.slack - b.slack || b.size - a.size || a.r - b.r)
+      .map((li, u) => ({
+        u,
+        lab: requiredType(lessons[li]) ? 1 : 0,
+        slack: slack.get(lessons[li].teacherId) ?? 0,
+        size: lessons[li].periods,
+        r: rng(),
+      }))
+      .sort((a, b) => b.lab - a.lab || a.slack - b.slack || b.size - a.size || a.r - b.r)
       .map((x) => x.u);
 
     const failed = order.filter((u) => !place(u) && !repair(u));
@@ -199,7 +237,10 @@ export const generateTimetable = (
     for (const [u, s] of unitSlot) {
       const room = unitRoom.get(u);
       penalty += LATE_PENALTY * (s.slotNumber - 1);
-      if (room !== null && room !== homeRoom.get(lessons[units[u]].classId)) penalty += ROOM_CHANGE_PENALTY;
+      const lesson = lessons[units[u]];
+      if (room !== null && !requiredType(lesson) && room !== homeRoom.get(lesson.classId)) {
+        penalty += ROOM_CHANGE_PENALTY;
+      }
     }
 
     /** Why the remaining lessons of this class/subject could not be placed. */
@@ -214,10 +255,13 @@ export const generateTimetable = (
       if (bothFree.length === 0) {
         return `No period left where ${cls.name} and ${teacher.name} are both free`;
       }
-      if (roomsBySize.length && !roomsBySize.some((r) => r.capacity >= cls.studentCount)) {
-        return `No room holds ${cls.studentCount} students`;
+      const type = requiredType(l);
+      const candidates = type ? roomsOfType.get(type)! : roomsBySize;
+      const what = type ? ROOM_TYPE_NAMES[type] ?? `${type} room` : 'room';
+      if (candidates.length && !candidates.some((r) => r.capacity >= cls.studentCount)) {
+        return `No ${what} holds ${cls.studentCount} students`;
       }
-      return `No room for ${cls.studentCount} students is free when ${cls.name} and ${teacher.name} are`;
+      return `No ${what} for ${cls.studentCount} students is free when ${cls.name} and ${teacher.name} are`;
     };
 
     return { placements, failed, penalty, reason };

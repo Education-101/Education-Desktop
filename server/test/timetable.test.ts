@@ -197,6 +197,63 @@ describe('rooms', () => {
     expect(result.placements.every((p) => p.roomId === 11)).toBe(true);
   });
 
+  it('puts lab subjects only in labs of their type, other lessons in the home room', () => {
+    const input = base({
+      classes: [{ id: 1, name: '7A', studentCount: 20 }, { id: 2, name: '7B', studentCount: 20 }],
+      rooms: [
+        { id: 10, name: 'Salle 1', capacity: 30 },
+        { id: 11, name: 'Salle 2', capacity: 30 },
+        { id: 20, name: 'Labo Informatique 1', capacity: 30, isLab: true, labs: ['INFORMATIQUE'] },
+      ],
+      teachers: [teacher(1, 'Amal'), teacher(2, 'Omar')],
+      lessons: [
+        { ...lesson(1, 1, 1, 4), roomType: 'INFORMATIQUE' },
+        { ...lesson(2, 1, 1, 4), roomType: 'INFORMATIQUE' },
+        lesson(1, 2, 2, 5),
+        lesson(2, 2, 2, 5),
+      ],
+    });
+    const result = generateTimetable(input);
+    expect(validate(input, result)).toEqual([]);
+    expect(result.unplaced).toEqual([]);
+    const computer = result.placements.filter((p) => p.subjectId === 1);
+    expect(computer.every((p) => p.roomId === 20)).toBe(true);
+    for (const cls of [1, 2]) {
+      const rooms = new Set(result.placements.filter((p) => p.classId === cls && p.subjectId === 2).map((p) => p.roomId));
+      expect(rooms.size).toBe(1);
+      expect(rooms.has(20)).toBe(false);
+    }
+  });
+
+  it('explains when there are not enough lab periods', () => {
+    const input = base({
+      slots: week(1, 4), // one day, 4 periods
+      classes: [{ id: 1, name: '7A', studentCount: 20 }, { id: 2, name: '7B', studentCount: 20 }],
+      rooms: [
+        { id: 10, name: 'Salle 1', capacity: 30 },
+        { id: 20, name: 'Labo Technologie 1', capacity: 30, isLab: true, labs: ['TECHNIQUE'] },
+      ],
+      teachers: [teacher(1, 'Amal'), teacher(2, 'Omar')],
+      lessons: [{ ...lesson(1, 1, 1, 3), roomType: 'TECHNIQUE' }, { ...lesson(2, 1, 2, 3), roomType: 'TECHNIQUE' }],
+    });
+    const result = generateTimetable(input);
+    expect(validate(input, result)).toEqual([]);
+    expect(result.stats.lessonsPlaced).toBe(4); // the lab has 4 periods
+    expect(result.unplaced[0].reason).toMatch(/^No technology lab for 20 students is free/);
+  });
+
+  it('ignores a room type the school does not have', () => {
+    const input = base({
+      classes: [{ id: 1, name: '7A', studentCount: 20 }],
+      rooms: [{ id: 10, name: 'Salle 1', capacity: 30 }],
+      teachers: [teacher(1, 'Amal')],
+      lessons: [{ ...lesson(1, 1, 1, 2), roomType: 'SPORT' }],
+    });
+    const result = generateTimetable(input);
+    expect(result.unplaced).toEqual([]);
+    expect(result.placements.every((p) => p.roomId === 10)).toBe(true);
+  });
+
   it('places lessons without rooms when the school records none', () => {
     const input = base({
       classes: [{ id: 1, name: '7A', studentCount: 35 }],

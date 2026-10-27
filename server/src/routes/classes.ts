@@ -2,8 +2,8 @@ import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 import type { Db } from '../db';
 import { access } from '../lib/auth';
-import { badRequest, conflict, notFound } from '../lib/errors';
-import { planClasses } from '../lib/classPlan';
+import { conflict, notFound } from '../lib/errors';
+import { buildLevelClasses, planLevelClasses } from '../lib/classBuild';
 import { resolvers } from '../lib/resolvers';
 import { Id, idParams, SchoolParams } from '../lib/validation';
 
@@ -82,28 +82,13 @@ export const classItemRoutes =
     // ── Classes from the level's student numbers ─────────────────────────────
     const LevelParams = idParams('levelId');
 
-    const plan = async (levelId: number) => {
-      const level = await db.level.findUnique({
-        where: { id: levelId },
-        include: { classes: { select: { id: true, name: true }, orderBy: { name: 'asc' } } },
-      });
-      if (!level) throw notFound('Level');
-      // natural order: 3Sc2 before 3Sc10
-      const existing = [...level.classes].sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, { numeric: true }),
-      );
-      const result = planClasses({ ...level, existing });
-      if ('error' in result) throw badRequest(result.error);
-      return { level, plan: result };
-    };
-
     /** Preview: what Build would create and how students would be split. */
     app.get(
       '/levels/:levelId/classes/plan',
       access({ school: r.level('levelId') }),
       async (request) => {
         const { levelId } = LevelParams.parse(request.params);
-        return { success: true, data: (await plan(levelId)).plan };
+        return { success: true, data: (await planLevelClasses(db, levelId)).plan };
       },
     );
 
@@ -113,18 +98,7 @@ export const classItemRoutes =
       access({ school: r.level('levelId') }),
       async (request) => {
         const { levelId } = LevelParams.parse(request.params);
-        const { level, plan: result } = await plan(levelId);
-        await db.$transaction(async (tx) => {
-          for (const c of result.classes) {
-            if (c.id !== null) {
-              await tx.class.update({ where: { id: c.id }, data: { studentCount: c.studentCount } });
-            } else {
-              await tx.class.create({
-                data: { name: c.name, studentCount: c.studentCount, levelId, schoolId: level.schoolId },
-              });
-            }
-          }
-        });
+        const result = await buildLevelClasses(db, levelId);
         const classes = await db.class.findMany({
           where: { levelId },
           include: classInclude,

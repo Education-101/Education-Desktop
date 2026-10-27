@@ -257,6 +257,27 @@ describe('rooms and the week', () => {
     expect(issue(s, 'rooms-too-few').title).toBe('3 classes share 1 classroom');
   });
 
+  it('checks labs against the hours that need them', () => {
+    const s = school({
+      subjects: [
+        { id: ENGLISH, name: 'English' },
+        { id: MATH, name: 'Informatique', roomType: 'INFORMATIQUE' },
+        { id: PHYSICS, name: 'Sport', roomType: 'SPORT' },
+      ],
+      levels: [level(7, [[MATH, 4], [PHYSICS, 2]])],
+      classes: classesFor(7, 10), // 40 h of Informatique, 20 h of Sport
+      classrooms: [
+        { id: 1, name: 'R1', capacity: 40 },
+        { id: 2, name: 'Labo Informatique 1', capacity: 40, labs: ['INFORMATIQUE'] },
+      ],
+      weeklySlotHours: 30,
+    });
+    const short = issue(s, 'lab-short-INFORMATIQUE');
+    expect(short.title).toBe('Not enough computer labs: 40 h/week needed');
+    expect(short.solutions[0]).toBe('Add 1 more computer lab');
+    expect(issue(s, 'lab-missing-SPORT')).toMatchObject({ severity: 'warning', title: 'No sports hall for Sport' });
+  });
+
   it('catches a curriculum longer than the timetable', () => {
     const s = school({
       levels: [level(7, [[ENGLISH, 20], [MATH, 15]])],

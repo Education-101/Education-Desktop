@@ -5,6 +5,7 @@ import { access, isSuperAdmin, type AuthUser } from '../lib/auth';
 import { resolvers } from '../lib/resolvers';
 import { conflict, notFound } from '../lib/errors';
 import { idParams, optionalText } from '../lib/validation';
+import { countRooms, planRoomSync, ROOM_KINDS, type RoomKind } from '../lib/roomSync';
 
 const count = z.number().int().min(0);
 
@@ -37,13 +38,62 @@ export const schoolRoutes =
         orderBy: { name: 'asc' },
         include: {
           _count: { select: { teachers: true, classes: true, levels: true } },
+          classrooms: { select: { labs: true } },
         },
       });
-      const data = schools.map((s) => ({
+      const data = schools.map(({ classrooms, ...s }) => ({
         ...s,
+        // what the school really has, by kind (the stored totals can be stale)
+        roomCounts: countRooms(classrooms),
         access: isSuperAdmin(user) ? 'MANAGE' : user.schools.get(s.id),
       }));
       return { success: true, data };
+    });
+
+    /**
+     * Make the school's rooms match the counts per kind.
+     * apply=false (default) only previews what would be created or removed.
+     */
+    app.post('/schools/:id/rooms/sync', access({ school: r.school('id') }), async (request) => {
+      const { id } = Params.parse(request.params);
+      const count = z.number().int().min(0).max(500).optional();
+      const { counts, capacity, apply } = z
+        .object({
+          counts: z.object(
+            Object.fromEntries(ROOM_KINDS.map((k) => [k.kind, count])) as Record<RoomKind, typeof count>,
+          ),
+          capacity: z.number().int().min(1).max(500).optional(),
+          apply: z.boolean().default(false),
+        })
+        .parse(request.body);
+
+      const [rooms, biggestClass] = await Promise.all([
+        db.classroom.findMany({ where: { schoolId: id }, select: { id: true, name: true, labs: true } }),
+        db.level.aggregate({ where: { schoolId: id }, _max: { maxStudents: true } }),
+      ]);
+      const plan = planRoomSync(rooms, counts);
+      const seats = capacity ?? biggestClass._max.maxStudents ?? 36;
+
+      if (apply) {
+        await db.$transaction(async (tx) => {
+          // lessons in a removed room keep their slot and lose the room (regenerate to re-place)
+          await tx.classroom.deleteMany({ where: { id: { in: plan.remove.map((r) => r.id) } } });
+          await tx.classroom.createMany({
+            data: plan.create.map((c) => ({
+              schoolId: id,
+              name: c.name,
+              capacity: seats,
+              labs: c.kind === 'NORMAL' ? [] : [c.kind],
+              hasProjector: c.kind === 'NORMAL',
+            })),
+          });
+          await tx.school.update({
+            where: { id },
+            data: Object.fromEntries(ROOM_KINDS.map((k) => [k.schoolField, plan.counts[k.kind]])),
+          });
+        });
+      }
+      return { success: true, data: { ...plan, capacity: seats, applied: apply } };
     });
 
     app.post('/schools', access({ superAdmin: true }), async (request, reply) => {

@@ -22,6 +22,7 @@ const AddSchoolForm: React.FC = () => {
     handleBlur,
     handleSubmit,
     totalClasses,
+    roomSummary,
   } = useSchoolForm({ initialData: pickedSchool });
   const isEditing = !!pickedSchool;
 
@@ -42,12 +43,12 @@ const AddSchoolForm: React.FC = () => {
     name: Exclude<keyof typeof formData, (typeof detailFields)[number]['name']>;
     label: string;
   }[] = [
-    { name: 'totalNormalClassesNumber', label: 'Normal Classes' },
-    { name: 'totalSportClassesNumber', label: 'Sport Classes' },
-    { name: 'totalScienceClassesNumber', label: 'Science Classes' },
-    { name: 'totalPhysicClassesNumber', label: 'Physic Classes' },
-    { name: 'totalInformatiqueClassesNumber', label: 'Informatique Classes' },
-    { name: 'totalTechniqueClassesNumber', label: 'Technique Classes' },
+    { name: 'totalNormalClassesNumber', label: 'Classrooms' },
+    { name: 'totalSportClassesNumber', label: 'Sports halls' },
+    { name: 'totalScienceClassesNumber', label: 'Science labs (SVT)' },
+    { name: 'totalPhysicClassesNumber', label: 'Physics labs' },
+    { name: 'totalInformatiqueClassesNumber', label: 'Computer labs (informatique)' },
+    { name: 'totalTechniqueClassesNumber', label: 'Technology labs' },
   ];
 
   return (
@@ -64,7 +65,7 @@ const AddSchoolForm: React.FC = () => {
         <PageHeader
           icon={SchoolIcon}
           title={isEditing ? 'Edit School' : 'Add New School'}
-          subtitle="School details and number of classes per type"
+          subtitle="School details and how many rooms of each kind it has"
           gradient="from-violet-600 to-purple-600"
         />
 
@@ -98,7 +99,7 @@ const AddSchoolForm: React.FC = () => {
           {/* Live total badge */}
           <div className="flex items-center justify-between bg-violet-50 border border-violet-200 rounded-xl px-5 py-3">
             <span className="text-sm font-medium text-violet-700">
-              Total Classes
+              Total rooms
             </span>
             <span className="text-2xl font-bold text-violet-700">
               {totalClasses}
@@ -121,10 +122,20 @@ const AddSchoolForm: React.FC = () => {
             ))}
           </div>
 
+          {showSuccess && roomSummary && (
+
+            <p role="status" className="text-sm text-violet-800 bg-violet-50 border border-violet-200 rounded-lg px-4 py-2">
+
+              Rooms: {roomSummary}
+
+            </p>
+
+          )}
+
           <InfoBox
             variant="green"
             title="Note"
-            message="These numbers define the capacity of your school. You can update them at any time."
+            message="Saving creates the rooms to match these numbers (Salle 1, Labo Informatique 1…). Lowering a number asks before removing rooms. The timetable puts lab subjects only in their labs."
           />
 
           <div className="flex gap-4 mt-8 pt-6 border-t border-gray-200">

@@ -43,25 +43,41 @@ describe('demo data', () => {
     expect(timetable.lessonsRequested).toBeGreaterThan(200);
   });
 
-  it('Lycée Lkbir: 35 classes, teachers within 20 h, healthy, fully schedulable', async () => {
+  it('Lycée Lkbir: one Generate creates 35 classes, assigns teachers, schedules everything', async () => {
     const id = ids.lyceeId;
-    const classes = await get(`/schools/${id}/classes`);
-    expect(classes).toHaveLength(35);
-
+    // entered like a real school: no classes, no assignments yet
+    expect(await get(`/schools/${id}/classes`)).toHaveLength(0);
     const teachers = await server.db.teacher.findMany({ where: { schoolId: id } });
     expect(teachers.every((t) => t.maxHoursPerWeek === 20)).toBe(true);
 
+    const started = Date.now();
+    const generated = await server.call(
+      'POST',
+      `/schools/${id}/timetable/generate`,
+      { buildClasses: true, assignTeachers: true },
+      owner,
+    );
+    const seconds = (Date.now() - started) / 1000;
+    const { stats, unplaced, steps, entries } = generated.body.data;
+    console.log(`Lycée Lkbir: ${steps.classesCreated.length} classes, ${steps.teachersAssigned} assignments, ${teachers.length} teachers, ${stats.lessonsPlaced}/${stats.lessonsRequested} lessons in ${seconds}s`);
+    for (const m of steps.teachersMissing) console.log(`  no teacher: ${m.className} ${m.subjectName}: ${m.reason}`);
+    for (const u of unplaced) console.log(`  ${u.className} ${u.subjectName} ×${u.missing}: ${u.reason}`);
+
+    expect(steps.classesCreated).toHaveLength(35);
+    expect(steps.teachersMissing).toEqual([]);
+    expect(unplaced).toEqual([]);
+
+    // lab subjects only in their rooms
+    const roomsFor = (subject: string) =>
+      new Set(entries.filter((e: { subject: { name: string } }) => e.subject.name === subject).map((e: { classroom: { name: string } }) => e.classroom.name.replace(/ \d+$/, '')));
+    expect([...roomsFor('Informatique')]).toEqual(['Labo Informatique']);
+    expect([...roomsFor('Technologie')]).toEqual(['Labo Technologie']);
+    expect([...roomsFor('Éducation physique')]).toEqual(['Salle de sport']);
+
+    // and the school is healthy afterwards
     const analysis = await get(`/schools/${id}/analysis`);
     const problems = analysis.issues.filter((i: { severity: string }) => i.severity !== 'info');
     expect(problems.map((i: { title: string }) => i.title)).toEqual([]);
-
-    const started = Date.now();
-    const generated = await server.call('POST', `/schools/${id}/timetable/generate`, undefined, owner);
-    const seconds = (Date.now() - started) / 1000;
-    const { stats, unplaced } = generated.body.data;
-    console.log(`Lycée Lkbir: ${teachers.length} teachers, ${stats.lessonsPlaced}/${stats.lessonsRequested} lessons placed in ${seconds}s; penalty ${stats.penalty}`);
-    for (const u of unplaced) console.log(`  ${u.className} ${u.subjectName} ×${u.missing}: ${u.reason}`);
-    expect(unplaced).toEqual([]);
   }, 120_000);
 
   it('Riverside shows the planted problems', async () => {

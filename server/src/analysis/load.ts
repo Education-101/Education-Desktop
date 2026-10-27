@@ -14,7 +14,7 @@ export const loadSnapshot = async (db: Db, schoolId: number): Promise<SchoolSnap
       include: { subjects: { select: { subjectId: true } }, availability: true },
       orderBy: { name: 'asc' },
     }),
-    db.subject.findMany({ where: { schoolId }, select: { id: true, name: true } }),
+    db.subject.findMany({ where: { schoolId }, select: { id: true, name: true, roomType: true } }),
     db.level.findMany({
       where: { schoolId },
       include: { levelSubjects: { select: { subjectId: true, hoursPerWeek: true } } },
@@ -31,7 +31,7 @@ export const loadSnapshot = async (db: Db, schoolId: number): Promise<SchoolSnap
     }),
     db.classroom.findMany({
       where: { schoolId },
-      select: { id: true, name: true, capacity: true },
+      select: { id: true, name: true, capacity: true, labs: true },
     }),
     db.timeSlot.findMany({ where: { schoolId }, select: { durationMinutes: true } }),
   ]);

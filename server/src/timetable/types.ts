@@ -4,7 +4,7 @@ export interface TimetableInput {
   classes: { id: number; name: string; studentCount: number }[];
   /** Empty = the school doesn't record rooms; lessons are placed without one.
    *  Labs and halls (isLab) are only used when no ordinary room is free. */
-  rooms: { id: number; name: string; capacity: number; isLab?: boolean }[];
+  rooms: { id: number; name: string; capacity: number; isLab?: boolean; labs?: string[] }[];
   teachers: {
     id: number;
     name: string;
@@ -18,6 +18,8 @@ export interface TimetableInput {
     subjectId: number;
     subjectName: string;
     teacherId: number | null; // null = nobody assigned yet
+    /** Must use a room with this lab type (e.g. INFORMATIQUE); ignored if the school has none */
+    roomType?: string | null;
     periods: number;
   }[];
 }

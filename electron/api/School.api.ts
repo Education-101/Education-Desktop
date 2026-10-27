@@ -22,3 +22,11 @@ export const schoolApi = {
     http.put(`/schools/${id}`, data),
   deleteSchool: (id: number) => http.delete(`/schools/${id}`),
 };
+
+export type RoomKind = 'NORMAL' | 'SCIENCE' | 'PHYSIC' | 'INFORMATIQUE' | 'TECHNIQUE' | 'SPORT';
+
+export const roomsApi = {
+  /** Make the school's rooms match counts per kind; apply=false only previews. */
+  syncRooms: (schoolId: number, counts: Partial<Record<RoomKind, number>>, apply: boolean) =>
+    http.post(`/schools/${schoolId}/rooms/sync`, { counts, apply }),
+};

@@ -24,6 +24,12 @@ interface Unplaced {
   reason: string;
 }
 
+interface GenerateSteps {
+  classesCreated: string[];
+  teachersAssigned: number;
+  teachersMissing: { className: string; subjectName: string; hours: number; reason: string }[];
+}
+
 type View = "class" | "teacher" | "room";
 
 // stable colour per subject
@@ -50,6 +56,9 @@ const TimetablePage: React.FC = () => {
     placed: 0,
   });
   const [report, setReport] = useState<Unplaced[] | null>(null); // from the last Generate
+  // what Generate does first: build classes from level totals, assign missing teachers
+  const [genOptions, setGenOptions] = useState({ buildClasses: true, assignTeachers: true });
+  const [steps, setSteps] = useState<GenerateSteps | null>(null);
   const [view, setView] = useState<View>("class");
   const [selected, setSelected] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -75,11 +84,12 @@ const TimetablePage: React.FC = () => {
     if (!schoolId) return;
     if (entries.length && !window.confirm("Replace the current timetable with a new one?")) return;
     setBusy(true);
-    const result = await window.api.generateTimetable(schoolId);
+    const result = await window.api.generateTimetable(schoolId, genOptions);
     setBusy(false);
     if (!result.success) return setError(result.error);
     setError(null);
     setReport(result.data.unplaced);
+    setSteps(result.data.steps);
     await load();
   };
 
@@ -159,6 +169,57 @@ const TimetablePage: React.FC = () => {
       {error && (
         <div role="alert" className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm print:hidden">
           {error}
+        </div>
+      )}
+
+      {canManage && slots.length > 0 && (
+        <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-700 print:hidden">
+          <span className="font-semibold text-gray-900">Before generating:</span>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              name="buildClasses"
+              checked={genOptions.buildClasses}
+              onChange={(e) => setGenOptions({ ...genOptions, buildClasses: e.target.checked })}
+            />
+            Create classes from each level's total students
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              name="assignTeachers"
+              checked={genOptions.assignTeachers}
+              onChange={(e) => setGenOptions({ ...genOptions, assignTeachers: e.target.checked })}
+            />
+            Assign teachers where a class has none (within their weekly hours)
+          </label>
+        </div>
+      )}
+
+      {steps && (steps.classesCreated.length > 0 || steps.teachersAssigned > 0 || steps.teachersMissing.length > 0) && (
+        <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-5 text-sm space-y-1 print:hidden">
+          {steps.classesCreated.length > 0 && (
+            <p>
+              <span className="font-semibold">Classes created:</span> {steps.classesCreated.join(", ")}
+            </p>
+          )}
+          {steps.teachersAssigned > 0 && (
+            <p>
+              <span className="font-semibold">Teacher assignments made:</span> {steps.teachersAssigned}
+            </p>
+          )}
+          {steps.teachersMissing.length > 0 && (
+            <>
+              <p className="font-semibold text-amber-900">No teacher could be assigned to:</p>
+              <ul className="list-disc ml-5 text-gray-800">
+                {steps.teachersMissing.map((m) => (
+                  <li key={`${m.className}-${m.subjectName}`}>
+                    {m.className} · {m.subjectName} ({m.hours} h): {m.reason}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       )}
 

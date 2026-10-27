@@ -1,9 +1,12 @@
 import type { Db } from '../db';
+import { planRoomSync, ROOM_KINDS } from '../lib/roomSync';
 
 /*
  * Lycée Lkbir — a Tunisian secondary school (1ère to 4ème année / Bac), 35 classes.
  * Weekly hours per section are realistic approximations of the official loads.
- * Every teacher works at most 20 h/week. The timetable is left for the user to generate.
+ * Entered like a real school: room counts, students per level, subjects with
+ * hours, teachers (max 20 h/week). No classes, no assignments: Generate (with
+ * its options on) creates the classes, assigns teachers and builds the timetable.
  */
 
 export const LYCEE_NAME = 'Lycée Lkbir';
@@ -30,6 +33,13 @@ const SUBJECTS: [name: string, code: string][] = [
   ['Éducation artistique', 'ART'],
   ['Italien', 'ITA'],
 ];
+
+/** Subjects taught only in a room of a given type. */
+const ROOM_TYPE_OF: Record<string, 'INFORMATIQUE' | 'TECHNIQUE' | 'SPORT'> = {
+  Informatique: 'INFORMATIQUE',
+  Technologie: 'TECHNIQUE',
+  'Éducation physique': 'SPORT',
+};
 
 /** One row per level/section: number, branch, curriculum, class names. */
 const SECTIONS: { year: number; branch: string | null; prefix: string; classes: number; curriculum: Curriculum }[] = [
@@ -147,23 +157,22 @@ export const seedLyceeLkbir = async (db: Db) => {
 
   const subjectId = new Map<string, number>();
   for (const [name, code] of SUBJECTS) {
-    subjectId.set(name, (await db.subject.create({ data: { schoolId, name, code } })).id);
+    const roomType = ROOM_TYPE_OF[name] ?? null;
+    subjectId.set(name, (await db.subject.create({ data: { schoolId, name, code, roomType } })).id);
   }
 
-  // ── levels and classes ────────────────────────────────────────────────────
-  const work: { classId: number; subject: string; hours: number }[] = [];
-  let sizeSeed = 7;
-  const nextSize = () => 28 + ((sizeSeed = (sizeSeed * 31 + 11) % 97) % 7); // 28–34 students
+  // ── levels: total students only — Generate creates the classes ────────────
+  // 32 students per expected class at max 34 per class → exactly that many classes
+  const work: { classId: string; subject: string; hours: number }[] = [];
   for (const section of SECTIONS) {
-    const sizes = Array.from({ length: section.classes }, nextSize);
     const level = await db.level.create({
       data: {
         schoolId,
         levelNumber: section.year,
         branch: section.branch,
         minStudents: 20,
-        maxStudents: 36,
-        totalStudents: sizes.reduce((a, b) => a + b, 0),
+        maxStudents: 34,
+        totalStudents: section.classes * 32,
       },
     });
     await db.levelSubject.createMany({
@@ -173,12 +182,10 @@ export const seedLyceeLkbir = async (db: Db) => {
         hoursPerWeek,
       })),
     });
-    for (const [i, studentCount] of sizes.entries()) {
-      const cls = await db.class.create({
-        data: { schoolId, levelId: level.id, name: `${section.prefix}${i + 1}`, studentCount },
-      });
+    // the classes this level will get, only to size the teaching staff
+    for (let i = 1; i <= section.classes; i++) {
       for (const [subject, hours] of Object.entries(section.curriculum)) {
-        work.push({ classId: cls.id, subject, hours });
+        work.push({ classId: `${section.prefix}${i}`, subject, hours });
       }
     }
   }
@@ -215,34 +222,27 @@ export const seedLyceeLkbir = async (db: Db) => {
       const fits = teachers
         .filter((t) => t.load + item.hours <= MAX_TEACHER_HOURS)
         .sort((a, b) => a.load - b.load)[0];
+      // sizing only: Generate assigns teachers to the real classes
       const teacher = fits ?? (await hire());
       teacher.load += item.hours;
-      await db.teacherClass.create({
-        data: { teacherId: teacher.id, classId: item.classId, subjectId: subjectId.get(item.subject) as number },
-      });
     }
   }
 
-  // ── rooms ─────────────────────────────────────────────────────────────────
-  type Lab = 'SCIENCE' | 'PHYSIC' | 'INFORMATIQUE' | 'TECHNIQUE' | 'SPORT';
-  const rooms: { name: string; capacity: number; building: string; floor: number; labs?: Lab[] }[] = [
-    ...Array.from({ length: 28 }, (_, i) => ({
-      name: `Salle ${String(i + 1).padStart(2, '0')}`,
-      capacity: 36,
-      building: i < 14 ? 'Bloc A' : 'Bloc B',
-      floor: Math.floor((i % 14) / 7),
-    })),
-    { name: 'Labo Physique 1', capacity: 36, building: 'Bloc C', floor: 0, labs: ['PHYSIC'] },
-    { name: 'Labo Physique 2', capacity: 36, building: 'Bloc C', floor: 0, labs: ['PHYSIC'] },
-    { name: 'Labo SVT 1', capacity: 36, building: 'Bloc C', floor: 1, labs: ['SCIENCE'] },
-    { name: 'Labo SVT 2', capacity: 36, building: 'Bloc C', floor: 1, labs: ['SCIENCE'] },
-    { name: 'Salle Info 1', capacity: 36, building: 'Bloc D', floor: 0, labs: ['INFORMATIQUE'] },
-    { name: 'Salle Info 2', capacity: 36, building: 'Bloc D', floor: 0, labs: ['INFORMATIQUE'] },
-    { name: 'Atelier Technologie', capacity: 36, building: 'Bloc D', floor: 1, labs: ['TECHNIQUE'] },
-    { name: 'Terrain de sport', capacity: 80, building: 'Extérieur', floor: 0, labs: ['SPORT'] },
-  ];
+  // ── rooms: from counts, the way the School form creates them ──────────────
+  const counts = { NORMAL: 30, PHYSIC: 2, SCIENCE: 2, INFORMATIQUE: 3, TECHNIQUE: 2, SPORT: 3 };
+  const plan = planRoomSync([], counts);
   await db.classroom.createMany({
-    data: rooms.map((r) => ({ schoolId, ...r, labs: r.labs ?? [], hasProjector: !r.labs })),
+    data: plan.create.map((r) => ({
+      schoolId,
+      name: r.name,
+      capacity: 36,
+      labs: r.kind === 'NORMAL' ? [] : [r.kind],
+      hasProjector: r.kind === 'NORMAL',
+    })),
+  });
+  await db.school.update({
+    where: { id: schoolId },
+    data: Object.fromEntries(ROOM_KINDS.map((k) => [k.schoolField, plan.counts[k.kind]])),
   });
 
   // ── week: Monday–Friday 08–12 and 14–18, Saturday 08–12 ───────────────────

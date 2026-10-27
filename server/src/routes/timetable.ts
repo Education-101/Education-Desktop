@@ -5,6 +5,9 @@ import { resolvers } from '../lib/resolvers';
 import { SchoolParams } from '../lib/validation';
 import { loadTimetableInput } from '../timetable/load';
 import { generateAndSaveTimetable } from '../timetable/save';
+import { buildLevelClasses } from '../lib/classBuild';
+import { autoAssignTeachers } from '../lib/autoAssign';
+import { z } from 'zod';
 
 const entrySelect = {
   id: true,
@@ -41,9 +44,27 @@ export const timetableRoutes =
       };
     });
 
-    /** Build a new timetable, replacing the saved one. */
+    /**
+     * Build a new timetable, replacing the saved one. Optionally first:
+     *  buildClasses   – create each level's classes from its total students
+     *  assignTeachers – give class subjects without a teacher a qualified one
+     */
     app.post('/timetable/generate', access({ school: r.school() }), async (request) => {
       const { schoolId } = SchoolParams.parse(request.params);
+      const { buildClasses, assignTeachers } = z
+        .object({ buildClasses: z.boolean().default(false), assignTeachers: z.boolean().default(false) })
+        .parse(request.body ?? {});
+
+      const classesCreated: string[] = [];
+      if (buildClasses) {
+        const levels = await db.level.findMany({
+          where: { schoolId, totalStudents: { gt: 0 }, maxStudents: { gt: 0 } },
+          select: { id: true },
+        });
+        for (const level of levels) classesCreated.push(...(await buildLevelClasses(db, level.id)).create);
+      }
+      const assigned = assignTeachers ? await autoAssignTeachers(db, schoolId) : null;
+
       const result = await generateAndSaveTimetable(db, schoolId);
       return {
         success: true,
@@ -52,6 +73,11 @@ export const timetableRoutes =
           generatedAt: result.generatedAt,
           unplaced: result.unplaced,
           stats: result.stats,
+          steps: {
+            classesCreated,
+            teachersAssigned: assigned?.created ?? 0,
+            teachersMissing: assigned?.missing ?? [],
+          },
         },
       };
     });

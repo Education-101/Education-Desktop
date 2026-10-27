@@ -158,6 +158,8 @@ model Subject {
   schoolId      Int
   name          String
   code          String?
+  /// Lessons must take place in a room of this type (e.g. INFORMATIQUE lab); null = any classroom
+  roomType      LabType?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 

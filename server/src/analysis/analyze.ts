@@ -1,4 +1,5 @@
 import { FlowNetwork } from './maxFlow';
+import { ROOM_TYPE_NAMES } from '../timetable/generate';
 import type { Analysis, Issue, SchoolSnapshot, Severity, SubjectCoverage } from './types';
 
 const hours = (n: number) => `${n} h/week`;
@@ -374,6 +375,41 @@ export const analyzeSchool = (school: SchoolSnapshot): Analysis => {
           ],
         });
       }
+    }
+  }
+
+  // ── Labs: enough specialised rooms for the subjects that need them? ───────
+  const labNeed = new Map<string, { hours: number; subjects: string[] }>();
+  for (const s of school.subjects) {
+    const hoursNeeded = demand.get(s.id) ?? 0;
+    if (!s.roomType || hoursNeeded === 0) continue;
+    const entry = labNeed.get(s.roomType) ?? { hours: 0, subjects: [] };
+    entry.hours += hoursNeeded;
+    entry.subjects.push(s.name);
+    labNeed.set(s.roomType, entry);
+  }
+  for (const [type, need] of labNeed) {
+    const what = ROOM_TYPE_NAMES[type] ?? `${type} room`;
+    const labs = school.classrooms.filter((r) => r.labs?.includes(type)).length;
+    if (labs === 0) {
+      add({
+        id: `lab-missing-${type}`,
+        severity: 'warning',
+        category: 'rooms',
+        title: `No ${what} for ${list(need.subjects)}`,
+        detail: `${list(need.subjects)} need${need.subjects.length === 1 ? 's' : ''} a ${what} (${hours(need.hours)}); until there is one, these lessons use ordinary classrooms.`,
+        solutions: [`Add ${what}s in the school's room counts`, `Or remove the room requirement from ${list(need.subjects)}`],
+      });
+    } else if (school.weeklySlotHours !== null && need.hours > labs * school.weeklySlotHours) {
+      const missing = Math.ceil(need.hours / school.weeklySlotHours) - labs;
+      add({
+        id: `lab-short-${type}`,
+        severity: 'error',
+        category: 'rooms',
+        title: `Not enough ${what}s: ${hours(need.hours)} needed`,
+        detail: `${list(need.subjects)} need ${hours(need.hours)} in a ${what}; ${labs} × ${school.weeklySlotHours} periods give ${hours(labs * school.weeklySlotHours)}.`,
+        solutions: [`Add ${missing} more ${what}${missing === 1 ? '' : 's'}`, `Or reduce the weekly hours of ${list(need.subjects)}`],
+      });
     }
   }
 

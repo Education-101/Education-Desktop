@@ -52,12 +52,13 @@ const toFormData = (s: School): SchoolFormData => ({
   address: s.address ?? '',
   phone: s.phone ?? '',
   email: s.email ?? '',
-  totalNormalClassesNumber: s.totalNormalClassesNumber,
-  totalSportClassesNumber: s.totalSportClassesNumber,
-  totalScienceClassesNumber: s.totalScienceClassesNumber,
-  totalPhysicClassesNumber: s.totalPhysicClassesNumber,
-  totalInformatiqueClassesNumber: s.totalInformatiqueClassesNumber,
-  totalTechniqueClassesNumber: s.totalTechniqueClassesNumber,
+  // start from the rooms the school really has (stored totals can be stale)
+  totalNormalClassesNumber: s.roomCounts?.NORMAL ?? s.totalNormalClassesNumber,
+  totalSportClassesNumber: s.roomCounts?.SPORT ?? s.totalSportClassesNumber,
+  totalScienceClassesNumber: s.roomCounts?.SCIENCE ?? s.totalScienceClassesNumber,
+  totalPhysicClassesNumber: s.roomCounts?.PHYSIC ?? s.totalPhysicClassesNumber,
+  totalInformatiqueClassesNumber: s.roomCounts?.INFORMATIQUE ?? s.totalInformatiqueClassesNumber,
+  totalTechniqueClassesNumber: s.roomCounts?.TECHNIQUE ?? s.totalTechniqueClassesNumber,
 });
 
 export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
@@ -76,6 +77,7 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [roomSummary, setRoomSummary] = useState<string | null>(null);
 
   // Sync when initialData changes (list → edit navigation)
   useEffect(() => {
@@ -137,11 +139,39 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
     // on first render if Redux hasn't hydrated yet when the hook initialised
     const editId = pickedSchool?.id ?? options.initialData?.id;
     try {
-      if (editId) {
-        await dispatch(updateSchool({ id: editId, ...formData })).unwrap();
+      const saved = editId
+        ? await dispatch(updateSchool({ id: editId, ...formData })).unwrap()
+        : await dispatch(createSchool(formData)).unwrap();
+
+      // make the school's rooms match the counts (confirm before removing any)
+      const counts = {
+        NORMAL: formData.totalNormalClassesNumber,
+        SPORT: formData.totalSportClassesNumber,
+        SCIENCE: formData.totalScienceClassesNumber,
+        PHYSIC: formData.totalPhysicClassesNumber,
+        INFORMATIQUE: formData.totalInformatiqueClassesNumber,
+        TECHNIQUE: formData.totalTechniqueClassesNumber,
+      };
+      const preview = await window.api.syncRooms(saved.id, counts, false);
+      if (!preview.success) throw new Error(preview.error);
+      const { create, remove } = preview.data as { create: { name: string }[]; remove: { name: string }[] };
+      const ok =
+        remove.length === 0 ||
+        window.confirm(
+          `This removes ${remove.length} room(s): ${remove.map((r) => r.name).join(', ')}.\nLessons in them keep their time but lose the room until you regenerate the timetable. Continue?`,
+        );
+      if (ok && (create.length || remove.length)) {
+        const applied = await window.api.syncRooms(saved.id, counts, true);
+        if (!applied.success) throw new Error(applied.error);
+        setRoomSummary(
+          [create.length && `${create.length} room(s) created`, remove.length && `${remove.length} removed`]
+            .filter(Boolean)
+            .join(', ') + '.',
+        );
       } else {
-        await dispatch(createSchool(formData)).unwrap();
+        setRoomSummary(ok ? 'Rooms already match.' : 'Rooms left unchanged.');
       }
+      await dispatch(fetchSchool());
       setShowSuccess(true);
       setTimeout(() => setShowSuccess(false), 3000);
     } catch (err) {
@@ -202,6 +232,7 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
     handleChange,
     handleBlur,
     handleSubmit,
+    roomSummary,
     totalClasses,
     // page
     schools,

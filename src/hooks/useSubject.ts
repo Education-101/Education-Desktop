@@ -34,13 +34,15 @@ export const useSubjectForm = ({
       // Map Level to LevelFormData, providing defaults for missing optional fields
       return {
         name: initialData.name,
-        code: initialData.code ,
+        code: initialData.code ?? '',
+        roomType: initialData.roomType ?? null,
       };
     }
     // default form for create mode
     return {
       code: '',
-      name: ""
+      name: "",
+      roomType: null,
     };
   });
 
@@ -83,9 +85,10 @@ export const useSubjectForm = ({
   };
 
   // Handle input change
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    // room type: empty choice = no requirement
+    setFormData((prev) => ({ ...prev, [name]: name === 'roomType' ? value || null : value }));
     if (errors[name as keyof SubjectFormData])
       setErrors((prev) => ({ ...prev, [name]: undefined }));
   };

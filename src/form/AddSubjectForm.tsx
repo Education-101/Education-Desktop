@@ -6,6 +6,8 @@ import FormInput from '../components/FormInput';
 import InfoBox from '../components/InfoBox';
 import Button from '../components/Button';
 import { useSubjectForm } from '../hooks/useSubject';
+import FormSelect from '../components/FormSelect';
+import { ROOM_TYPE_LABELS, RoomType } from '../types/subjectTypes';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAppSelector } from '../redux/hooks';
 // Define props
@@ -76,6 +78,17 @@ const AddSubjectForm: React.FC = () => {
             onBlur={handleBlur}
             error={errors.code}
             optional
+          />
+          <FormSelect
+            label="Needs a special room"
+            name="roomType"
+            value={formData.roomType ?? ''}
+            onChange={handleChange}
+            placeholder="No — any classroom"
+            options={(Object.keys(ROOM_TYPE_LABELS) as RoomType[]).map((type) => ({
+              value: type,
+              label: ROOM_TYPE_LABELS[type],
+            }))}
           />
           <InfoBox
             variant="green"

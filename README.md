@@ -169,3 +169,25 @@ tests: `server/test/timetable.test.ts`.
   kept, so the same data always gives the same timetable.
 - Anything not placed is reported with the reason (no teacher assigned, weekly limit
   reached, no common free period, no room big enough).
+
+## From the basics to a timetable in one click
+
+Enter only what a school really knows:
+
+1. **School → room counts**: classrooms, computer labs, technology labs, science and
+   physics labs, sports halls. Saving creates the rooms (Salle 1…, Labo Informatique 1…)
+   and asks before removing any.
+2. **Levels**: total students and the maximum per class, plus their subjects and hours.
+3. **Subjects**: which ones need a special room (Informatique → computer lab,
+   Technologie → technology lab, Éducation physique → sports hall).
+4. **Teachers**: their subjects and weekly limit.
+5. **Weekly schedule**: days and periods.
+
+Then **Timetable → Generate** with *Create classes from each level's total students* and
+*Assign teachers where a class has none* ticked. It creates the classes, gives every
+class subject a qualified teacher with free hours (never over their limit), and builds
+the timetable with lab subjects only in their labs. The **Issues** page warns when
+there are not enough labs for the hours that need them.
+
+The demo's Lycée Lkbir is entered exactly this way (no classes, no assignments): one
+Generate gives 35 classes, 390 assignments and all 1010 weekly lessons.

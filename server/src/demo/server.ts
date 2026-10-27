@@ -23,11 +23,28 @@ if (process.argv.includes('--reset')) rmSync(dataDir, { recursive: true, force: 
 const fresh = !existsSync(dataDir);
 
 const pg = await PGlite.create(dataDir);
-if (fresh) {
-  for (const dir of readdirSync(migrationsDir).filter((d) => /^\d+_/.test(d)).sort()) {
-    await pg.exec(readFileSync(join(migrationsDir, dir, 'migration.sql'), 'utf8'));
+
+// Apply migrations the demo database hasn't had yet, and remember them.
+// Demo databases created before this tracking existed had every migration up
+// to LAST_UNTRACKED, so those are recorded as applied.
+const LAST_UNTRACKED = '20261027090000_timetable_optional_room';
+await pg.exec('CREATE TABLE IF NOT EXISTS "_demo_migrations" ("name" TEXT PRIMARY KEY)');
+const tracked = new Set(
+  (await pg.query<{ name: string }>('SELECT "name" FROM "_demo_migrations"')).rows.map((r) => r.name),
+);
+const migrations = readdirSync(migrationsDir).filter((d) => /^\d+_/.test(d)).sort();
+const pending: string[] = [];
+for (const dir of migrations) {
+  if (tracked.has(dir)) continue;
+  if (!fresh && tracked.size === 0 && dir <= LAST_UNTRACKED) {
+    await pg.query('INSERT INTO "_demo_migrations" ("name") VALUES ($1)', [dir]);
+    continue;
   }
+  await pg.exec(readFileSync(join(migrationsDir, dir, 'migration.sql'), 'utf8'));
+  await pg.query('INSERT INTO "_demo_migrations" ("name") VALUES ($1)', [dir]);
+  pending.push(dir);
 }
+if (!fresh && pending.length) console.log(`Updated the demo database: ${pending.join(', ')}`);
 const socket = new PGLiteSocketServer({ db: pg, port: DB_PORT, host: '127.0.0.1' });
 await socket.start();
 

@@ -25,7 +25,7 @@ export interface ClassPlan {
   warnings: string[];
 }
 
-const SMALL_WORDS = new Set(['de', 'des', 'du', 'et', 'la', 'le', 'les', 'and', 'of', 'the']);
+const SMALL_WORDS = new Set(['de', 'des', 'du', 'd', 'et', 'la', 'le', 'les', 'l', 'and', 'of', 'the']);
 
 /** "Sciences expérimentales" → "SE", "Économie et gestion" → "EG", "Lettres" → "L" */
 const abbreviate = (branch: string) =>
