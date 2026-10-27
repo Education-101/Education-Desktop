@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu } from 'electron';
+import { app, BrowserWindow, ipcMain, Menu } from 'electron';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import 'dotenv/config';
@@ -58,6 +58,15 @@ app.whenReady().then(() => {
     // the server rejected the saved login: send every window to sign-in
     onSignedOut: () =>
       BrowserWindow.getAllWindows().forEach((w) => w.webContents.send('auth:expired')),
+  });
+
+  // after a confirm()/alert() popup on Windows, text fields stop taking keys
+  // until the window is focused again
+  ipcMain.handle('window:refocus', (event) => {
+    const w = BrowserWindow.fromWebContents(event.sender);
+    w?.blur();
+    w?.focus();
+    event.sender.focus();
   });
 
   // THEN create the window

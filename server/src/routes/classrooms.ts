@@ -4,6 +4,7 @@ import type { Db } from '../db';
 import { access } from '../lib/auth';
 import { equipmentKey, STANDARD_EQUIPMENT } from '../lib/equipment';
 import { resolvers } from '../lib/resolvers';
+import { kindOf, nextFreeCode } from '../lib/roomSync';
 import { idParams, optionalText, SchoolParams } from '../lib/validation';
 
 const Equipment = z
@@ -53,6 +54,12 @@ export const classroomCollectionRoutes =
     app.post('/classrooms', access({ school: r.school() }), async (request, reply) => {
       const { schoolId } = SchoolParams.parse(request.params);
       const { equipment = [], ...data } = ClassroomBody.parse(request.body);
+      if (!data.code) {
+        // no tag typed: give the next free one for its kind (S5, INF4…)
+        const rooms = await db.classroom.findMany({ where: { schoolId }, select: { code: true } });
+        const taken = new Set(rooms.map((r) => (r.code ?? '').toLowerCase()).filter(Boolean));
+        data.code = nextFreeCode(kindOf({ labs: data.labs ?? [] }), taken);
+      }
       const classroom = await db.classroom.create({
         data: { ...data, schoolId, equipment: { create: equipment } },
         include,

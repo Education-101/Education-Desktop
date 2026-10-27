@@ -39,6 +39,14 @@ export const countRooms = (rooms: Pick<Room, 'labs'>[]): RoomCounts => {
   return counts;
 };
 
+/** First unused tag for a room of this kind: S1, S2… (taken = lower-cased tags). */
+export const nextFreeCode = (kind: RoomKind, taken: Set<string>) => {
+  for (let n = 1; ; n++) {
+    const code = `${KIND_DEFAULTS[kind].tag}${n}`;
+    if (!taken.has(code.toLowerCase())) return code;
+  }
+};
+
 export interface RoomSyncPlan {
   create: { name: string; code: string; kind: RoomKind }[];
   remove: { id: number; name: string; kind: RoomKind }[];

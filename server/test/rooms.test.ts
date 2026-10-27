@@ -56,6 +56,16 @@ describe('rooms: counts, tags and equipment', () => {
     ]);
   });
 
+  it('gives a room added by hand the next free tag of its kind', async () => {
+    const plain = await call('POST', `/schools/${school}/classrooms`, { name: 'Annexe', capacity: 30 });
+    expect(plain.status, JSON.stringify(plain.body)).toBe(201);
+    expect(plain.body.data.code).toBe('S3');
+    const lab = await call('POST', `/schools/${school}/classrooms`, { name: 'Labo SVT', capacity: 30, labs: ['SCIENCE'], code: '' });
+    expect(lab.body.data.code).toBe('SVT1');
+    await call('DELETE', `/classrooms/${plain.body.data.id}`);
+    await call('DELETE', `/classrooms/${lab.body.data.id}`);
+  });
+
   it('keeps tags unique in a school', async () => {
     const rooms: Room[] = (await call('GET', `/schools/${school}/classrooms`)).body.data;
     const salle2 = rooms.find((r) => r.code === 'S2')!;

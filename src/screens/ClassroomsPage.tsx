@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, DoorOpen, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import Button from "../components/Button";
 import Pagination from "../components/Pagination";
@@ -48,6 +48,15 @@ const ClassroomsPage: React.FC = () => {
   const [kindFilter, setKindFilter] = useState<RoomKind | "ALL">("ALL");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // opening the form (add or edit): bring it into view, cursor in Name
+  const draftKey = draft ? draft.id ?? "new" : null;
+  useEffect(() => {
+    if (draftKey === null) return;
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    formRef.current?.querySelector<HTMLInputElement>('input[name="roomName"]')?.focus();
+  }, [draftKey]);
 
   const currentCounts = useMemo(() => {
     const c = noCounts();
@@ -217,6 +226,7 @@ const ClassroomsPage: React.FC = () => {
 
       {draft && (
         <form
+          ref={formRef}
           onSubmit={(e) => {
             e.preventDefault();
             save();
@@ -231,7 +241,7 @@ const ClassroomsPage: React.FC = () => {
             </label>
             <label className="text-sm">
               <span className="block font-semibold text-gray-700 mb-1">Tag</span>
-              <input name="roomCode" maxLength={12} placeholder="S12" className={input} value={draft.code ?? ""} onChange={(e) => setDraft({ ...draft, code: e.target.value })} />
+              <input name="roomCode" maxLength={12} placeholder={draft.id === null ? "Automatic" : "S12"} className={input} value={draft.code ?? ""} onChange={(e) => setDraft({ ...draft, code: e.target.value })} />
             </label>
             <label className="text-sm">
               <span className="block font-semibold text-gray-700 mb-1">Capacity *</span>

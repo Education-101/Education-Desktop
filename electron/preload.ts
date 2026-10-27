@@ -30,6 +30,8 @@ const api = {
       ipcRenderer.off("auth:expired", listener);
     };
   },
+  /** Give keyboard focus back to the page (after a native popup). */
+  refocus: () => ipcRenderer.invoke("window:refocus") as Promise<void>,
   ...schoolApi,
   ...teacherApi,
   ...subjectApi,
