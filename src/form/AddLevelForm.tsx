@@ -26,6 +26,9 @@ const AddLevelForm: React.FC = () => {
     handleChange,
     handleBlur,
     handleSubmit,
+    buildClasses,
+    setBuildClasses,
+    buildSummary,
   } = useLevelForm({ initialData:pickedLevel });
 
   return (
@@ -42,8 +45,8 @@ const AddLevelForm: React.FC = () => {
       <div className="bg-white rounded-2xl shadow-lg border border-gray-200">
         <PageHeader
           icon={School}
-          title="Add New Level"
-          subtitle="Create a new educational level"
+          title={pickedLevel ? 'Edit Level' : 'Add New Level'}
+          subtitle={pickedLevel ? 'Change this level and its classes' : 'Create a new educational level'}
           gradient="from-purple-600 to-violet-600"
         />
         {/* Success Message */}
@@ -57,6 +60,11 @@ const AddLevelForm: React.FC = () => {
             show={showSuccess}
             message="Level added successfully!"
           />
+        )}
+        {showSuccess && buildSummary && (
+          <div role="status" className="mx-8 mt-4 p-3 bg-indigo-50 border border-indigo-200 text-indigo-800 rounded-lg text-sm">
+            {buildSummary}
+          </div>
         )}
         <div className="p-8 space-y-6">
           <FormInput
@@ -119,6 +127,24 @@ const AddLevelForm: React.FC = () => {
             placeholder="e.g. 140"
             optional
           />
+
+          <label className="flex items-start gap-3 p-4 bg-indigo-50 border border-indigo-100 rounded-lg text-sm text-gray-800">
+            <input
+              type="checkbox"
+              name="buildClasses"
+              className="mt-0.5"
+              checked={buildClasses}
+              onChange={(e) => setBuildClasses(e.target.checked)}
+            />
+            <span>
+              <span className="font-semibold">Create the classes from the total students</span>
+              <span className="block text-gray-600">
+                {formData.totalStudents && formData.maxStudents
+                  ? `${formData.totalStudents} students, at most ${formData.maxStudents} per class → ${Math.ceil(formData.totalStudents / formData.maxStudents)} classes, students split evenly. Existing classes are kept; none are deleted.`
+                  : 'Fill in the total students and the maximum per class to use this.'}
+              </span>
+            </span>
+          </label>
 
           <InfoBox
             variant="purple"

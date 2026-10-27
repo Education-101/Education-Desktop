@@ -40,3 +40,12 @@ export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Sa
 
 export const levelLabel = (l: { levelNumber: number; branch: string | null }) =>
   `Level ${l.levelNumber}${l.branch ? ` – ${l.branch}` : ''}`;
+
+/** What "Build classes" will do for a level (from GET /levels/:id/classes/plan). */
+export interface ClassPlan {
+  needed: number;
+  classes: { id: number | null; name: string; studentCount: number }[];
+  create: string[];
+  surplus: string[];
+  warnings: string[];
+}

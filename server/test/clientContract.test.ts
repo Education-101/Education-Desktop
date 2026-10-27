@@ -122,6 +122,12 @@ describe('window.api contract', () => {
     const analysis = (await ok('getSchoolAnalysis', school.id)).data;
     expect(analysis.issues.map((i: { id: string }) => i.id)).not.toContain('rooms-none');
 
+    // classes from the level's student numbers: 8A exists, 50 students at max 30 → add 8B
+    await ok('updateLevel', { id: level.id, levelNumber: 8, branch: '', minStudents: 0, maxStudents: 30, totalStudents: 50 });
+    expect((await ok('planLevelClasses', level.id)).data.create).toEqual(['8B']);
+    const built = (await ok('buildLevelClasses', level.id)).data;
+    expect(built.classes.map((c: { name: string; studentCount: number }) => `${c.name}:${c.studentCount}`)).toEqual(['8A:25', '8B:25']);
+
     await ok('deleteClassroom', room.id);
     await ok('deleteClass', cls.id);
   });

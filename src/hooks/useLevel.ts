@@ -55,6 +55,9 @@ export const useLevelForm = ({
   const [errors, setErrors] = useState<FormErrors<LevelFormData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // build the level's classes from its total students after saving
+  const [buildClasses, setBuildClasses] = useState(true);
+  const [buildSummary, setBuildSummary] = useState<string | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
 
   // ref so refreshList() reloads the page the user is on now, not the one
@@ -124,11 +127,10 @@ export const useLevelForm = ({
 
   // Handle form submit
   const handleSubmit = async (e?: React.FormEvent) => {
-    console.log('working ....', initialData?.id);
     e?.preventDefault();
     setSubmitError(null);
+    setBuildSummary(null);
     const isValid = await validateForm();
-    console.log(isValid, 'isValid');
     if (!isValid) {
       setSubmitError('Please correct the highlighted fields.');
       return;
@@ -139,7 +141,29 @@ export const useLevelForm = ({
         ? updateLevel({ id: initialData.id, ...formData })
         : createLevel(formData);
 
-      await dispatch(action).unwrap();
+      const saved = await dispatch(action).unwrap();
+      const levelId = initialData?.id ?? (saved as Level).id;
+
+      // create / rebalance the level's classes from its student numbers
+      if (buildClasses && formData.totalStudents && formData.maxStudents) {
+        const built = await window.api.buildLevelClasses(levelId);
+        if (built.success) {
+          const { create, classes, warnings } = built.data as {
+            create: string[];
+            classes: { studentCount: number }[];
+            warnings: string[];
+          };
+          setBuildSummary(
+            [
+              create.length ? `Created classes ${create.join(', ')}.` : 'No new classes needed.',
+              `${classes.length} classes of ${classes.map((c) => c.studentCount).join(', ')} students.`,
+              ...warnings,
+            ].join(' '),
+          );
+        } else {
+          setSubmitError(`Level saved, but its classes were not built: ${built.error}`);
+        }
+      }
 
       setShowSuccess(true);
       refreshList();
@@ -174,6 +198,9 @@ const handleAssignSubjectsToLevel = async (
     errors,
     isSubmitting,
     submitError,
+    buildClasses,
+    setBuildClasses,
+    buildSummary,
     showSuccess,
     levels,
     loading,

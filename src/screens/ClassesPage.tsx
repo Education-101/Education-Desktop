@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Check, GraduationCap, Pencil, Plus, Trash2, Users, X } from "lucide-react";
+import { Check, GraduationCap, Pencil, Plus, Trash2, Users, Wand2, X } from "lucide-react";
 import Button from "../components/Button";
 import ClassTeachersPanel from "../components/ClassTeachersPanel";
 import Pagination from "../components/Pagination";
 import { useAppSelector } from "../redux/hooks";
 import { useCanManage } from "../hooks/useCanManage";
 import { Level } from "../types/levelTypes";
-import { levelLabel, SchoolClass } from "../types/managementTypes";
+import { ClassPlan, levelLabel, SchoolClass } from "../types/managementTypes";
 
 type Draft = { name: string; levelId: number; studentCount: number };
 const input = "border border-gray-300 rounded-lg px-3 py-2 text-sm";
@@ -20,6 +20,22 @@ const ClassesPage: React.FC = () => {
   const [draft, setDraft] = useState<Draft | null>(null); // new class
   const [editing, setEditing] = useState<{ id: number } & Draft | null>(null);
   const [openTeachers, setOpenTeachers] = useState<number | null>(null);
+  const [buildPlan, setBuildPlan] = useState<{ levelId: number; plan: ClassPlan } | null>(null);
+
+  /** Show what "Build classes" would do before changing anything. */
+  const previewBuild = async (levelId: number) => {
+    const result = await window.api.planLevelClasses(levelId);
+    if (!result.success) return setError(result.error);
+    setError(null);
+    setBuildPlan({ levelId, plan: result.data });
+  };
+
+  const applyBuild = async (levelId: number) => {
+    const result = await window.api.buildLevelClasses(levelId);
+    if (!result.success) return setError(result.error);
+    setBuildPlan(null);
+    await load();
+  };
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -127,13 +143,44 @@ const ClassesPage: React.FC = () => {
                 <GraduationCap className="w-5 h-5 text-indigo-600" />
                 {levelLabel({ levelNumber: level.levelNumber, branch: level.branch ?? null })}
               </h3>
-              <p className="text-sm text-gray-600">
-                {levelClasses.length} class{levelClasses.length === 1 ? "" : "es"} ·{" "}
-                {placed}
-                {level.totalStudents ? ` / ${level.totalStudents}` : ""} students
-                {level.maxStudents ? ` · max ${level.maxStudents} per class` : ""}
-              </p>
+              <div className="flex items-center gap-3">
+                <p className="text-sm text-gray-600">
+                  {levelClasses.length} class{levelClasses.length === 1 ? "" : "es"} ·{" "}
+                  {placed}
+                  {level.totalStudents ? ` / ${level.totalStudents}` : ""} students
+                  {level.maxStudents ? ` · max ${level.maxStudents} per class` : ""}
+                </p>
+                {canManage && level.totalStudents && level.maxStudents ? (
+                  <button
+                    onClick={() => previewBuild(level.id)}
+                    className="px-3 py-1.5 text-sm text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg flex items-center gap-1.5"
+                  >
+                    <Wand2 className="w-4 h-4" /> Build classes
+                  </button>
+                ) : null}
+              </div>
             </header>
+            {buildPlan?.levelId === level.id && (
+              <div role="dialog" aria-label="Build classes" className="px-5 py-4 bg-indigo-50 border-b border-indigo-100 text-sm space-y-2">
+                <p className="font-medium text-gray-900">
+                  {level.totalStudents} students, at most {level.maxStudents} per class → {buildPlan.plan.needed} class
+                  {buildPlan.plan.needed === 1 ? "" : "es"}.
+                </p>
+                <p className="text-gray-700">
+                  {buildPlan.plan.create.length
+                    ? `Will create ${buildPlan.plan.create.join(", ")}. `
+                    : "No new classes needed. "}
+                  Sizes: {buildPlan.plan.classes.map((c) => `${c.name} ${c.studentCount}`).join(" · ")}
+                </p>
+                {buildPlan.plan.warnings.map((w) => (
+                  <p key={w} className="text-amber-800">⚠ {w}</p>
+                ))}
+                <div className="flex gap-2 pt-1">
+                  <Button size="sm" icon={Check} onClick={() => applyBuild(level.id)}>Apply</Button>
+                  <Button size="sm" variant="outline" icon={X} onClick={() => setBuildPlan(null)}>Cancel</Button>
+                </div>
+              </div>
+            )}
             {levelClasses.length === 0 ? (
               <p className="px-5 py-4 text-sm text-gray-500">No classes yet.</p>
             ) : (
