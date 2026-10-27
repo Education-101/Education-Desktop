@@ -6,20 +6,22 @@ import FormInput from '../components/FormInput';
 import InfoBox from '../components/InfoBox';
 import Button from '../components/Button';
 import { useLevelForm } from '../hooks/useLevel';
-import { branchType } from '../types/levelTypes';
-import {  useNavigate } from 'react-router-dom';
-import FormSelect from '../components/FormSelect';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAppSelector } from '../redux/hooks';
 
 const AddLevelForm: React.FC = () => {
   const navigate = useNavigate();
 
-  const { pickedLevel } = useAppSelector((state) => state.levels);
+  // the URL decides: /edit/:id edits that record, /add always starts empty
+  const { id } = useParams();
+  const lastPicked = useAppSelector((state) => state.levels.pickedLevel);
+  const pickedLevel = id && lastPicked?.id === Number(id) ? lastPicked : null;
     
   const {
     formData,
     errors,
     isSubmitting,
+    submitError,
     showSuccess,
     handleChange,
     handleBlur,
@@ -65,70 +67,70 @@ const AddLevelForm: React.FC = () => {
             onChange={handleChange}
             onBlur={handleBlur}
             error={errors.levelNumber}
-            placeholder="e.g., 1, 2, 3, ..., 12"
+            placeholder="e.g. 1 to 4 for a Tunisian lycée"
             min={1}
-            max={12}
+            max={13}
             required
           />
 
-          <FormSelect
-            label="Branch"
+          <FormInput
+            label="Section / branch"
             name="branch"
-            value={formData.branch} // allow empty string placeholder
+            value={formData.branch}
             onChange={handleChange}
             onBlur={handleBlur}
             error={errors.branch}
-            required
-            options={Object.values(branchType).map((b) => ({
-              value: b,
-              label: b
-                .replace(/_/g, ' ')
-                .toLowerCase()
-                .replace(/^\w/, (c) => c.toUpperCase()),
-            }))}
+            placeholder="e.g. Sciences expérimentales — leave empty if none"
+            optional
           />
 
           <FormInput
-            label="minStudents"
+            label="Minimum students per class"
             name="minStudents"
-            type="text"
-            value={formData.minStudents}
+            type="number"
+            value={formData.minStudents ?? ''}
             onChange={handleChange}
             onBlur={handleBlur}
             error={errors.minStudents}
-            placeholder="e.g., 30 ....."
-            required
+            placeholder="e.g. 15"
+            optional
           />
 
           <FormInput
-            label="maxStudents"
+            label="Maximum students per class"
             name="maxStudents"
-            type="text"
-            value={formData.maxStudents}
+            type="number"
+            value={formData.maxStudents ?? ''}
             onChange={handleChange}
             onBlur={handleBlur}
             error={errors.maxStudents}
-            placeholder="e.g., 20 ....."
-            required
+            placeholder="e.g. 36"
+            optional
           />
 
           <FormInput
-            label="totalStudents"
+            label="Total students in this level"
             name="totalStudents"
-            type="text"
-            value={formData.totalStudents}
+            type="number"
+            value={formData.totalStudents ?? ''}
             onChange={handleChange}
             onBlur={handleBlur}
             error={errors.totalStudents}
-            placeholder="e.g., 25 ....."
+            placeholder="e.g. 140"
             optional
           />
 
           <InfoBox
             variant="purple"
             title="Note"
-            message="Each level can have multiple branches. For example, Level 11 might have Science, Arts, and Commerce branches."
+            message="A year can have several sections, each its own level: for example 3ème année Mathématiques and 3ème année Lettres."
           />
+
+          {submitError && (
+            <div role="alert" className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
+              {submitError}
+            </div>
+          )}
 
           <div className="flex gap-4 mt-8 pt-6 border-t border-gray-200">
             <Button

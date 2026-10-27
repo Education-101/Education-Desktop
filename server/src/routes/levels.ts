@@ -58,21 +58,41 @@ export const levelCollectionRoutes =
         ];
       }
 
-      const [levels, totalCount] = await Promise.all([
+      const [levels, totalCount, students, subjectsAssigned, classes] = await Promise.all([
         db.level.findMany({
           where,
           skip: (page - 1) * pageSize,
           take: pageSize,
-          include: { levelSubjects: { include: { subject: true } } },
+          include: {
+            levelSubjects: { include: { subject: true } },
+            _count: { select: { classes: true } },
+          },
           orderBy: [{ levelNumber: 'asc' }, { branch: 'asc' }],
         }),
         db.level.count({ where }),
+        // the statistics cover every matching level, not just this page
+        db.level.aggregate({ where, _sum: { totalStudents: true } }),
+        db.levelSubject.count({ where: { level: where } }),
+        db.class.findMany({
+          where: { level: where },
+          select: { studentCount: true, level: { select: { maxStudents: true } } },
+        }),
       ]);
+
+      // how full the classes are: students / (classes × max per class)
+      const sized = classes.filter((c) => c.level.maxStudents);
+      const places = sized.reduce((n, c) => n + (c.level.maxStudents ?? 0), 0);
+      const seated = sized.reduce((n, c) => n + c.studentCount, 0);
 
       return {
         success: true,
         data: levels,
         pagination: paginate(page, pageSize, totalCount),
+        summary: {
+          totalStudents: students._sum.totalStudents ?? 0,
+          subjectsAssigned,
+          classFillPercent: places ? Math.round((seated / places) * 100) : 0,
+        },
       };
     });
 

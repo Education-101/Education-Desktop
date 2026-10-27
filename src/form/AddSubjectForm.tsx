@@ -6,18 +6,22 @@ import FormInput from '../components/FormInput';
 import InfoBox from '../components/InfoBox';
 import Button from '../components/Button';
 import { useSubjectForm } from '../hooks/useSubject';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAppSelector } from '../redux/hooks';
 // Define props
 
 
 const AddSubjectForm: React.FC = () => {
   const navigate = useNavigate();
-  const { pickedSubject } = useAppSelector((state) => state.subjects);
+  // the URL decides: /edit/:id edits that record, /add always starts empty
+  const { id } = useParams();
+  const lastPicked = useAppSelector((state) => state.subjects.pickedSubject);
+  const pickedSubject = id && lastPicked?.id === Number(id) ? lastPicked : null;
   const {
     formData,
     errors,
     isSubmitting,
+    submitError,
     showSuccess,
     handleChange,
     handleBlur,
@@ -78,6 +82,12 @@ const AddSubjectForm: React.FC = () => {
             title="Next Steps"
             message="After creating the subject, you can assign it to teachers and classes."
           />
+
+          {submitError && (
+            <div role="alert" className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
+              {submitError}
+            </div>
+          )}
 
           <div className="flex gap-4 mt-8 pt-6 border-t border-gray-200">
             <Button

@@ -5,9 +5,10 @@ import {
   updateTeacher,
   deleteTeacher,
 } from "../../api/teacher"
-import { Teacher } from '../../types/teacherType';
+import { Teacher, TeacherSummary } from '../../types/teacherType';
 
 interface TeacherState {
+  summary: TeacherSummary;
   teachers: Teacher[];
   pagination: {
     currentPage: number;
@@ -26,6 +27,7 @@ const initialState: TeacherState = {
   loading: false,
   error: null,
   pickedTeacher: null,
+  summary: { active: 0, inactive: 0 },
 };
 
 const teacherSlice = createSlice({
@@ -50,10 +52,11 @@ const teacherSlice = createSlice({
         state.loading = false;
         state.teachers = action.payload.data || [];
         state.pagination = action.payload.pagination || initialState.pagination;
+        state.summary = action.payload.summary ?? initialState.summary;
       })
       .addCase(fetchTeachers.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || 'Fetch failed';
+        state.error = (action.payload as string | undefined) || action.error.message || 'Fetch failed';
       })
 
       /** createTeacher **/
@@ -66,7 +69,7 @@ const teacherSlice = createSlice({
       })
       .addCase(createTeacher.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || 'Create failed';
+        state.error = (action.payload as string | undefined) || action.error.message || 'Create failed';
       })
 
       /** updateTeacher **/
@@ -79,7 +82,7 @@ const teacherSlice = createSlice({
       })
       .addCase(updateTeacher.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || 'Update failed';
+        state.error = (action.payload as string | undefined) || action.error.message || 'Update failed';
       })
 
       /** deleteTeacher **/
@@ -104,7 +107,7 @@ const teacherSlice = createSlice({
       })
       .addCase(deleteTeacher.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || 'Delete failed';
+        state.error = (action.payload as string | undefined) || action.error.message || 'Delete failed';
       });
   },
 });

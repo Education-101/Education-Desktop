@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import SubHeader from '../../components/sub-component/SubHeader';
 import { useCanManage } from '../../hooks/useCanManage';
+import { useAppSelector } from '../../redux/hooks';
 import StatsCards from '../../components/sub-component/StatsCards';
 import { Teacher } from '../../types/teacherType';
 import { useTeacherForm } from '../../hooks/useTeacher';
@@ -24,6 +25,7 @@ import FilterInput from '../../components/sub-component/FilterInput';
 
 const TeachersPage: React.FC = () => {
   const canManage = useCanManage(); // false in view-only schools
+  const summary = useAppSelector((state) => state.teachers.summary);
   const navigate = useNavigate();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
@@ -50,7 +52,7 @@ const TeachersPage: React.FC = () => {
   const filteredTeachers = teachers.filter(
     (teacher: Teacher) =>
       teacher.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      teacher.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      teacher.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       teacher?.subjects?.some((subject) =>
         subject.subject.name.toLowerCase().includes(searchQuery.toLowerCase()),
       ),
@@ -58,7 +60,7 @@ const TeachersPage: React.FC = () => {
 
   const handleEdit = (teacher: Teacher) => {
     pickNavigationToTeacher(teacher);
-    navigate(`/teachers/add/${teacher.id}`);
+    navigate(`/teachers/edit/${teacher.id}`);
   };
 
   const getInitials = (name: string): string => {
@@ -81,12 +83,8 @@ const TeachersPage: React.FC = () => {
     );
   }
 
-  const activeTeachers = teachers.filter(
-    (t: Teacher) => t.status === 'Active',
-  ).length;
-  const inactiveTeachers = teachers.filter(
-    (t: Teacher) => t.status === 'Inactive',
-  ).length;
+  // counted by the server over all teachers, not just this page
+  const { active: activeTeachers, inactive: inactiveTeachers } = summary;
 
   return (
     <div className="max-w-7xl mx-auto p-6 space-y-6">

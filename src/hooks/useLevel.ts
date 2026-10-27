@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { levelSchema } from '../utils/validationSchema';
-import { branchType, Level, LevelFormData } from '../types/levelTypes';
+import { Level, LevelFormData } from '../types/levelTypes';
 import { FormErrors } from '../types/types';
 import {
   assignLevelSubjects,
@@ -31,29 +31,30 @@ export const useLevelForm = ({
     pagination: reduxPagination,
     error: apiError,
   } = useAppSelector((state) => state.levels);
-const [formData, setFormData] = useState<LevelFormData>(() => {
-  if (initialData) {
-    // Map Level to LevelFormData, providing defaults for missing optional fields
+  const [formData, setFormData] = useState<LevelFormData>(() => {
+    if (initialData) {
+      // keep empty values empty — never invent a section or student numbers
+      return {
+        levelNumber: initialData.levelNumber,
+        branch: initialData.branch ?? '',
+        minStudents: initialData.minStudents ?? null,
+        maxStudents: initialData.maxStudents ?? null,
+        totalStudents: initialData.totalStudents ?? null,
+      };
+    }
+    // default form for create mode
     return {
-      levelNumber: initialData.levelNumber,
-      branch: initialData.branch ?? branchType.INFORMATIQUE, // provide default if undefined
-      minStudents: initialData.minStudents ?? 10,
-      maxStudents: initialData.maxStudents ?? 30,
-      totalStudents: initialData.totalStudents ?? 0,
+      levelNumber: 1,
+      branch: '',
+      minStudents: 15,
+      maxStudents: 30,
+      totalStudents: null,
     };
-  }
-  // default form for create mode
-  return {
-    levelNumber: 1,
-    branch: branchType.INFORMATIQUE,
-    minStudents: 10,
-    maxStudents: 30,
-    totalStudents: 0,
-  };
-});
+  });
 
   const [errors, setErrors] = useState<FormErrors<LevelFormData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
 
   // ref so refreshList() reloads the page the user is on now, not the one
@@ -102,7 +103,7 @@ const [formData, setFormData] = useState<LevelFormData>(() => {
         name === 'maxStudents' ||
         name === 'totalStudents'
           ? value === ''
-            ? undefined // clear field when empty
+            ? null // cleared field = not set
             : Number(value) // convert numeric fields
           : value, // leave strings as-is
     }));
@@ -125,9 +126,13 @@ const [formData, setFormData] = useState<LevelFormData>(() => {
   const handleSubmit = async (e?: React.FormEvent) => {
     console.log('working ....', initialData?.id);
     e?.preventDefault();
+    setSubmitError(null);
     const isValid = await validateForm();
     console.log(isValid, 'isValid');
-    if (!isValid) return; // Stop if there are errors
+    if (!isValid) {
+      setSubmitError('Please correct the highlighted fields.');
+      return;
+    }
     setIsSubmitting(true);
     try {
       const action = initialData?.id
@@ -139,7 +144,7 @@ const [formData, setFormData] = useState<LevelFormData>(() => {
       setShowSuccess(true);
       refreshList();
     } catch (err) {
-      console.error('API Submit failed', err);
+      setSubmitError(errorMessage(err));
     } finally {
       setIsSubmitting(false);
     }
@@ -168,6 +173,7 @@ const handleAssignSubjectsToLevel = async (
     formData,
     errors,
     isSubmitting,
+    submitError,
     showSuccess,
     levels,
     loading,

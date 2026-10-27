@@ -4,10 +4,10 @@ import { PaginationParams } from './Teacher.api';
 export type LevelCreateData = {
   schoolId: number;
   levelNumber: number;
-  branch: string;
-  minStudents: number;
-  maxStudents: number;
-  totalStudents: number;
+  branch: string | null;
+  minStudents: number | null;
+  maxStudents: number | null;
+  totalStudents: number | null;
 };
 
 export type LevelUpdateData = Omit<LevelCreateData, 'schoolId'> & { id: number };

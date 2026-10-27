@@ -33,12 +33,14 @@ const Sidebar: React.FC = () => {
   const dispatch = useAppDispatch();
   const user = useAppSelector((s) => s.auth.user);
   const isSuperAdmin = user?.role === 'SUPER_ADMIN';
-  const initials = (user?.name ?? '?')
-    .split(/\s+/)
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  // first letter of the first two words, ignoring "(Owner)"-style decorations
+  const initials =
+    (user?.name ?? '')
+      .split(/\s+/)
+      .map((part) => part.match(/\p{L}/u)?.[0] ?? '')
+      .join('')
+      .slice(0, 2)
+      .toUpperCase() || '?';
 
   const menuItems: MenuItem[] = [
     { id: 'dashboard', path: '/', icon: LayoutDashboard, label: 'Dashboard' },

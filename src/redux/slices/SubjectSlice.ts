@@ -49,7 +49,7 @@ const SubjectSlice = createSlice({
       })
       .addCase(fetchSubjects.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || 'Fetch failed';
+        state.error = (action.payload as string | undefined) || action.error.message || 'Fetch failed';
       })
 
       /** createSubject **/
@@ -62,7 +62,7 @@ const SubjectSlice = createSlice({
       })
       .addCase(createSubject.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || 'Create failed';
+        state.error = (action.payload as string | undefined) || action.error.message || 'Create failed';
       })
 
       /** updateSubject **/
@@ -75,7 +75,7 @@ const SubjectSlice = createSlice({
       })
       .addCase(updateSubject.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || 'Update failed';
+        state.error = (action.payload as string | undefined) || action.error.message || 'Update failed';
       })
 
       /** deleteSubject **/
@@ -100,7 +100,7 @@ const SubjectSlice = createSlice({
       })
       .addCase(deleteSubject.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || 'Delete failed';
+        state.error = (action.payload as string | undefined) || action.error.message || 'Delete failed';
       });
   },
 });

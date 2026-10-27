@@ -14,7 +14,7 @@ import { createDb } from '../db';
 import { addMissingDemoSchools, DEMO_PASSWORD, DEMO_USERS, seedDemo } from './seedDemo';
 
 const root = join(import.meta.dirname, '..', '..');
-const dataDir = join(root, '.demo-db');
+const dataDir = process.env.DEMO_DB_DIR ?? join(root, '.demo-db');
 const migrationsDir = join(root, 'prisma', 'migrations');
 const PORT = Number(process.env.PORT ?? 4000);
 const DB_PORT = Number(process.env.DEMO_DB_PORT ?? 54329);

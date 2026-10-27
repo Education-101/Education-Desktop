@@ -33,6 +33,7 @@ export const IssuesPage = lazyLoad(() => import('../screens/IssuesPage'));
 export const ClassesPage = lazyLoad(() => import('../screens/ClassesPage'));
 export const ClassroomsPage = lazyLoad(() => import('../screens/ClassroomsPage'));
 export const SchedulePage = lazyLoad(() => import('../screens/SchedulePage'));
+export const NotFound = lazyLoad(() => import('../screens/NotFound'));
 
 // Route interface
 export interface AppRoute {
@@ -88,6 +89,7 @@ export const routes: AppRoute[] = [
       { path: 'settings', element: SettingsPage },
       { path: 'users', element: UsersPage },
       { path: 'issues', element: IssuesPage },
+      { path: '*', element: NotFound },
     ],
   },
 ];

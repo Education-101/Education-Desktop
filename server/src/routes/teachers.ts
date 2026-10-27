@@ -56,7 +56,7 @@ export const teacherCollectionRoutes =
         ];
       }
 
-      const [teachers, totalCount] = await Promise.all([
+      const [teachers, totalCount, inactive] = await Promise.all([
         db.teacher.findMany({
           where,
           skip: (page - 1) * pageSize,
@@ -68,12 +68,15 @@ export const teacherCollectionRoutes =
           orderBy: { name: 'asc' },
         }),
         db.teacher.count({ where }),
+        // the statistics cover every matching teacher, not just this page
+        db.teacher.count({ where: { AND: [where, { status: 'Inactive' }] } }),
       ]);
 
       return {
         success: true,
         data: teachers,
         pagination: paginate(page, pageSize, totalCount),
+        summary: { active: totalCount - inactive, inactive },
       };
     });
 

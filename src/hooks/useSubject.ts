@@ -47,6 +47,7 @@ export const useSubjectForm = ({
   
   const [errors, setErrors] = useState<FormErrors<SubjectFormData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
 
   // ref so refreshList() reloads the page the user is on now, not the one
@@ -104,9 +105,13 @@ export const useSubjectForm = ({
   const handleSubmit = async (e?: React.FormEvent) => {
     // console.log('working ....', initialData?.id);
     e?.preventDefault();
+    setSubmitError(null);
     const isValid = await validateForm();
     // console.log(isValid, 'isValid');
-    if (!isValid) return; // Stop if there are errors
+    if (!isValid) {
+      setSubmitError('Please correct the highlighted fields.');
+      return;
+    }
     setIsSubmitting(true);
     try {
       const action = initialData?.id
@@ -118,7 +123,7 @@ export const useSubjectForm = ({
       setShowSuccess(true);
       refreshList();
     } catch (err) {
-      console.error('API Submit failed', err);
+      setSubmitError(errorMessage(err));
     } finally {
       setIsSubmitting(false);
     }
@@ -135,6 +140,7 @@ export const useSubjectForm = ({
     formData,
     errors,
     isSubmitting,
+    submitError,
     showSuccess,
     subjects,
     loading,

@@ -17,18 +17,22 @@ import InfoBox from "../components/InfoBox";
 import Button from "../components/Button";
 import AssignSubjectToTeacher from "../components/AssignSubjectToTeacher";
 import { useTeacherForm } from "../hooks/useTeacher";
-import {  useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useAppSelector } from "../redux/hooks";
 
 const AddTeacherForm: React.FC = () => {
   const navigate = useNavigate();
-  const { pickedTeacher } = useAppSelector((state) => state.teachers);
+  // the URL decides: /edit/:id edits that record, /add always starts empty
+  const { id } = useParams();
+  const lastPicked = useAppSelector((state) => state.teachers.pickedTeacher);
+  const pickedTeacher = id && lastPicked?.id === Number(id) ? lastPicked : null;
 
 
   const {
     formData,
     errors,
     isSubmitting,
+    submitError,
     showSuccess,
     showAssignModal,
     setShowAssignModal,
@@ -138,6 +142,11 @@ const AddTeacherForm: React.FC = () => {
               message="After adding the teacher, you can assign subjects and set their availability."
             />
           </div>
+          {submitError && (
+            <div role="alert" className="mt-6 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
+              {submitError}
+            </div>
+          )}
           {/* Action Buttons */}
           {!isTeacherSaved ? (
             <div className="flex gap-4 mt-8 pt-6 border-t border-gray-200">

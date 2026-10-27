@@ -224,3 +224,28 @@ describe('analysis', () => {
     expect(res.body.data.summary).toMatchObject({ hoursNeeded: 30, hoursCovered: 20 });
   });
 });
+
+describe('list statistics', () => {
+  it('cover every page, not just the one shown', async () => {
+    const school = (await create('/schools', { name: 'Stats School' })).id;
+    for (let n = 1; n <= 4; n++) {
+      const level = await create(`/schools/${school}/levels`, { levelNumber: n, totalStudents: 50, maxStudents: 25 });
+      await server.db.class.create({ data: { name: `${n}A`, levelId: level.id, schoolId: school, studentCount: 20 } });
+      await server.db.class.create({ data: { name: `${n}B`, levelId: level.id, schoolId: school, studentCount: 25 } });
+    }
+    for (const [name, status] of [['A', 'Active'], ['B', 'Active'], ['C', 'Inactive']]) {
+      await create(`/schools/${school}/teachers`, { name, status });
+    }
+
+    // one level per page: statistics are still about all four
+    const page1 = (await call('GET', `/schools/${school}/levels?pageSize=1&page=1`)).body;
+    const page3 = (await call('GET', `/schools/${school}/levels?pageSize=1&page=3`)).body;
+    expect(page1.data).toHaveLength(1);
+    expect(page1.data[0]._count.classes).toBe(2);
+    expect(page1.summary).toEqual({ totalStudents: 200, subjectsAssigned: 0, classFillPercent: 90 });
+    expect(page3.summary).toEqual(page1.summary);
+
+    const teachers = (await call('GET', `/schools/${school}/teachers?pageSize=1`)).body;
+    expect(teachers.summary).toEqual({ active: 2, inactive: 1 });
+  });
+});

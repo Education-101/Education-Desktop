@@ -104,7 +104,7 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
   };
 
   // Get branch style
-  const getBranchStyle = (branch?: string) => {
+  const getBranchStyle = (branch?: string | null) => {
     const styles = {
       informatique: 'from-blue-500 to-blue-600',
       science: 'from-green-500 to-green-600',
@@ -119,7 +119,7 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
     );
   };
 
-  const formatBranch = (branch?: string) => {
+  const formatBranch = (branch?: string | null) => {
     if (!branch) return 'General';
     return branch.charAt(0).toUpperCase() + branch.slice(1);
   };

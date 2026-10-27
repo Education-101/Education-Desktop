@@ -44,6 +44,7 @@ export const useTeacherForm = ({
   );
   const [errors, setErrors] = useState<FormErrors<TeacherFormData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
   const [showAssignModal, setShowAssignModal] = useState(false); // Added missing state
   const [savedTeacherId, setSavedTeacherId] = useState<number | null>(null);
@@ -109,8 +110,12 @@ export const useTeacherForm = ({
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
+    setSubmitError(null);
     const isValid = await validateForm();
-    if (!isValid) return; // Stop if there are errors
+    if (!isValid) {
+      setSubmitError('Please correct the highlighted fields.');
+      return;
+    }
     setIsSubmitting(true);
     try {
       const action = initialData?.id
@@ -126,7 +131,7 @@ export const useTeacherForm = ({
       setShowSuccess(true);
       refreshList();
     } catch (err) {
-      console.error("API Submit failed", err);
+      setSubmitError(errorMessage(err));
     } finally {
       setIsSubmitting(false);
     }
@@ -143,6 +148,7 @@ export const useTeacherForm = ({
     formData,
     errors,
     isSubmitting,
+    submitError,
     showSuccess,
     showAssignModal, // Now returned
     setShowAssignModal, // Now returned

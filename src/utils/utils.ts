@@ -1,5 +1,5 @@
 export // Get branch color and icon
-const getBranchStyle = (branch?: string) => {
+const getBranchStyle = (branch?: string | null) => {
   const styles = {
     informatique: {
       bg: 'bg-blue-100',

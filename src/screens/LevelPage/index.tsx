@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import SubHeader from '../../components/sub-component/SubHeader';
 import { useCanManage } from '../../hooks/useCanManage';
+import { useAppSelector } from '../../redux/hooks';
 import StatsCards from '../../components/sub-component/StatsCards';
 import Pagination from '../../components/Pagination';
 import LoadingScreen from '../../components/LoadingScreen';
@@ -27,6 +28,7 @@ import { getBranchStyle } from '../../utils/utils';
 
 const LevelPage: React.FC = () => {
   const canManage = useCanManage(); // false in view-only schools
+  const summary = useAppSelector((state) => state.levels.summary);
   const navigate = useNavigate();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
@@ -80,14 +82,17 @@ const LevelPage: React.FC = () => {
     });
   };
 
-  const formatBranch = (branch?: string) => {
+  const formatBranch = (branch?: string | null) => {
     if (!branch) return 'General';
     return branch.charAt(0).toUpperCase() + branch.slice(1);
   };
 
+  // places = classes × max students per class
+  const getPlaces = (level: Level) => (level._count?.classes ?? 0) * (level.maxStudents ?? 0);
   const getCapacityPercentage = (level: Level) => {
-    if (!level.totalStudents || !level.maxStudents) return 0;
-    return Math.round((level.totalStudents / level.maxStudents) * 100);
+    const places = getPlaces(level);
+    if (!level.totalStudents || !places) return 0;
+    return Math.round((level.totalStudents / places) * 100);
   };
 
   const getCapacityColor = (percentage: number) => {
@@ -96,22 +101,12 @@ const LevelPage: React.FC = () => {
     return 'text-green-600 bg-green-50';
   };
 
-  const totalStudents = levels.reduce(
-    (sum, level) => sum + (level.totalStudents || 0),
-    0,
-  );
-
-  const averageCapacity = levels.length
-    ? Math.round(
-        levels.reduce((sum, level) => sum + getCapacityPercentage(level), 0) /
-          levels.length,
-      )
-    : 0;
-
-  const totalSubjects = levels.reduce(
-    (sum, level) => sum + (level.levelSubjects?.length || 0),
-    0,
-  );
+  // computed by the server over all levels, not just this page
+  const {
+    totalStudents,
+    subjectsAssigned: totalSubjects,
+    classFillPercent: averageCapacity,
+  } = summary;
 
   if (loading && levels.length === 0) {
     return (
@@ -163,7 +158,7 @@ const LevelPage: React.FC = () => {
           Icon={BookOpen}
         />
         <StatsCards
-          title="Avg Capacity %"
+          title="Class fill %"
           number={averageCapacity}
           Icon={TrendingUp}
         />
@@ -265,8 +260,7 @@ const LevelPage: React.FC = () => {
                               />
                             </div>
                             <span className="text-xs text-slate-500 whitespace-nowrap">
-                              {level.totalStudents || 0}/
-                              {level.maxStudents || 0}
+                              {level.totalStudents || 0} / {getPlaces(level)}
                             </span>
                           </div>
                         </div>
@@ -478,8 +472,7 @@ const LevelPage: React.FC = () => {
                           </span>
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-semibold text-slate-900">
-                              {level.totalStudents || 0} /{' '}
-                              {level.maxStudents || 0}
+                              {level.totalStudents || 0} / {getPlaces(level)} places
                             </span>
                             <span
                               className={`px-2 py-0.5 rounded-full text-xs font-semibold ${capacityColor}`}
