@@ -10,19 +10,21 @@ import {
   AlertCircle,
   Loader2,
   ChevronDown,
+  Star,
 } from 'lucide-react';
 import { Level } from '../types/levelTypes';
 import { Subject } from '../types/subjectTypes';
-import { CurriculumItem, WEEK_LABELS, WeekType } from '../types/levelSubjectType';
+import { CurriculumItem, ExamLengths, WEEK_LABELS, WeekType } from '../types/levelSubjectType';
 import { errorMessage } from '../utils/errors';
 
-type Plan = { hoursPerWeek: number; week: WeekType };
-const DEFAULT_PLAN: Plan = { hoursPerWeek: 2, week: 'EVERY' };
+type Plan = Omit<CurriculumItem, 'subjectId'>;
+const DEFAULT_PLAN: Plan = { hoursPerWeek: 2, week: 'EVERY', isMain: false, examMinutes: null };
+const minutesInput = (v: string) => (v === '' ? null : Math.max(15, Math.min(480, Number(v) || 15)));
 
 interface AssignSubjectsToLevelProps {
   level: Level;
   availableSubjects: Subject[];
-  onSave: (levelId: number, items: CurriculumItem[]) => Promise<void>;
+  onSave: (levelId: number, items: CurriculumItem[], exams: ExamLengths) => Promise<void>;
   onCancel: () => void;
   isLoading?: boolean;
 }
@@ -39,6 +41,7 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
   const [selectedSubjects, setSelectedSubjects] = useState<Map<number, Plan>>(new Map());
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [exams, setExams] = useState<ExamLengths>({ mainExamMinutes: 120, secondaryExamMinutes: 60 });
   const [showSuccess, setShowSuccess] = useState(false);
   
   // Lazy loading states
@@ -49,8 +52,16 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
   useEffect(() => {
     if (level?.levelSubjects) {
       setSelectedSubjects(
-        new Map(level.levelSubjects.map((ls) => [ls.subject.id, { hoursPerWeek: ls.hoursPerWeek, week: ls.week ?? 'EVERY' }])),
+        new Map(
+          level.levelSubjects.map((ls) => [
+            ls.subject.id,
+            { hoursPerWeek: ls.hoursPerWeek, week: ls.week ?? 'EVERY', isMain: ls.isMain ?? false, examMinutes: ls.examMinutes ?? null },
+          ]),
+        ),
       );
+    }
+    if (level) {
+      setExams({ mainExamMinutes: level.mainExamMinutes ?? 120, secondaryExamMinutes: level.secondaryExamMinutes ?? 60 });
     }
   }, [level]);
 
@@ -104,7 +115,7 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
     setSaveError(null);
     try {
       const items = [...selectedSubjects].map(([subjectId, plan]) => ({ subjectId, ...plan }));
-      await onSave(level.id, items);
+      await onSave(level.id, items, exams);
 
       setShowSuccess(true);
       setTimeout(() => {
@@ -402,6 +413,38 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
                   {selectedSubjects.size !== 1 ? 's' : ''} assigned to this
                   level · {periodsPerWeek} periods a week
                 </p>
+                <div className="grid grid-cols-2 gap-2 mt-3">
+                  <label className="text-xs text-slate-600">
+                    <span className="block font-semibold mb-1">Main subject exam (min)</span>
+                    <input
+                      type="number"
+                      name="mainExamMinutes"
+                      min={15}
+                      max={480}
+                      step={15}
+                      value={exams.mainExamMinutes}
+                      onChange={(e) => setExams({ ...exams, mainExamMinutes: minutesInput(e.target.value) ?? 120 })}
+                      className="w-full px-2 py-1 border border-slate-300 rounded-md text-sm bg-white"
+                    />
+                  </label>
+                  <label className="text-xs text-slate-600">
+                    <span className="block font-semibold mb-1">Other subject exam (min)</span>
+                    <input
+                      type="number"
+                      name="secondaryExamMinutes"
+                      min={15}
+                      max={480}
+                      step={15}
+                      value={exams.secondaryExamMinutes}
+                      onChange={(e) => setExams({ ...exams, secondaryExamMinutes: minutesInput(e.target.value) ?? 60 })}
+                      className="w-full px-2 py-1 border border-slate-300 rounded-md text-sm bg-white"
+                    />
+                  </label>
+                </div>
+                <p className="text-xs text-slate-500 mt-2">
+                  <Star className="inline w-3 h-3 text-amber-500 fill-amber-500" /> marks a <strong>main</strong> subject
+                  (e.g. Maths and Physics in bac Math): its exams come first and last longer.
+                </p>
                 <p className="text-xs text-slate-500 mt-2">
                   Set each subject's hours. <strong>Week A</strong> and <strong>Week B</strong> subjects alternate in the
                   same periods: e.g. Islamic (A) one week, Art (B) the next.
@@ -458,6 +501,16 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
                           </button>
                           </div>
                           <div className="flex items-center gap-2 mt-2 pl-[52px]">
+                            <button
+                              type="button"
+                              aria-label={`${subject.name} is a main subject`}
+                              aria-pressed={plan.isMain}
+                              title={plan.isMain ? 'Main subject' : 'Mark as a main subject'}
+                              onClick={() => setPlan(subject.id, { isMain: !plan.isMain })}
+                              className={`p-1 rounded-md border ${plan.isMain ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-300'}`}
+                            >
+                              <Star className={`w-4 h-4 ${plan.isMain ? 'text-amber-500 fill-amber-500' : 'text-slate-400'}`} />
+                            </button>
                             <label className="flex items-center gap-1 text-xs text-slate-600">
                               <input
                                 type="number"
@@ -481,6 +534,21 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
                               ))}
                             </select>
                           </div>
+                          <label className="flex items-center gap-1 mt-1.5 pl-[52px] text-xs text-slate-600">
+                            Exam
+                            <input
+                              type="number"
+                              min={15}
+                              max={480}
+                              step={15}
+                              aria-label={`Exam minutes of ${subject.name}`}
+                              placeholder={String(plan.isMain ? exams.mainExamMinutes : exams.secondaryExamMinutes)}
+                              value={plan.examMinutes ?? ''}
+                              onChange={(e) => setPlan(subject.id, { examMinutes: minutesInput(e.target.value) })}
+                              className="w-16 px-2 py-0.5 border border-slate-300 rounded-md text-xs bg-white"
+                            />
+                            min {plan.examMinutes === null && <span className="text-slate-400">(level default)</span>}
+                          </label>
                         </div>
                         );
                       })}

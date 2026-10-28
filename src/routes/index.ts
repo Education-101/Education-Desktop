@@ -11,6 +11,7 @@ export const Layout = lazyLoad(() => import('../components/Layout'));
 // Pages
 export const Dashboard = lazyLoad(() => import('../screens/Dashboard'));
 export const TimetablePage = lazyLoad(() => import('../screens/TimetablePage'));
+export const ExamsPage = lazyLoad(() => import('../screens/ExamsPage'));
 export const SettingsPage = lazyLoad(() => import('../screens/SettingsPage'));
 export const TeachersPage = lazyLoad(() => import('../screens/TeachersPage'));
 export const SubjectPage = lazyLoad(() => import('../screens/SubjectPage'));
@@ -86,6 +87,7 @@ export const routes: AppRoute[] = [
       { path: 'classrooms', element: ClassroomsPage },
       { path: 'schedule', element: SchedulePage },
       { path: 'timetable', element: TimetablePage },
+      { path: 'exams', element: ExamsPage },
       { path: 'settings', element: SettingsPage },
       { path: 'users', element: UsersPage },
       { path: 'issues', element: IssuesPage },

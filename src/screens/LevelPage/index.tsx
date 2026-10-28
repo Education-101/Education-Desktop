@@ -352,6 +352,7 @@ const LevelPage: React.FC = () => {
                                   <div>
                                     <h5 className="font-semibold text-slate-900 text-sm group-hover:text-blue-600 transition-colors">
                                       {levelSubject.subject.name}
+                                      {levelSubject.isMain && <span title="Main subject" className="text-amber-500"> ★</span>}
                                     </h5>
                                     <p className="text-xs text-slate-500">
                                       {levelSubject.hoursPerWeek} h
@@ -571,6 +572,7 @@ const LevelPage: React.FC = () => {
                                   <div className="flex-1 min-w-0">
                                     <h5 className="font-semibold text-slate-900 text-sm truncate">
                                       {levelSubject.subject.name}
+                                      {levelSubject.isMain && <span title="Main subject" className="text-amber-500"> ★</span>}
                                     </h5>
                                     <p className="text-xs text-slate-500">
                                       {levelSubject.hoursPerWeek} h

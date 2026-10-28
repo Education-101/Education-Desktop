@@ -21,6 +21,8 @@ const LevelBody = z.object({
   minStudents: studentCount,
   maxStudents: studentCount,
   totalStudents: studentCount,
+  mainExamMinutes: z.number().int().min(15).max(480).optional(),
+  secondaryExamMinutes: z.number().int().min(15).max(480).optional(),
 });
 
 const curriculumInclude = {
@@ -38,6 +40,8 @@ const formatCurriculum = (rows: CurriculumRow[]) =>
     subjectId: ls.subjectId,
     hoursPerWeek: ls.hoursPerWeek,
     week: ls.week,
+    isMain: ls.isMain,
+    examMinutes: ls.examMinutes,
     subject: ls.subject,
   }));
 
@@ -202,13 +206,20 @@ export const levelItemRoutes =
                 subjectId: z.number().int().positive(),
                 hoursPerWeek: z.number().int().min(1, 'Hours: at least 1').max(40),
                 week: z.enum(['EVERY', 'A', 'B']).default('EVERY'),
+                /** a main (basic) subject of the level */
+                isMain: z.boolean().default(false),
+                /** this subject's exam length; null = the level's main / secondary length */
+                examMinutes: z.number().int().min(15).max(480).nullish(),
               }),
             )
             .optional(),
+          /** the level's exam lengths for main and other subjects */
+          mainExamMinutes: z.number().int().min(15).max(480).optional(),
+          secondaryExamMinutes: z.number().int().min(15).max(480).optional(),
         })
         .refine((b) => b.subjects || b.items, 'Send subjects or items')
         .parse(request.body);
-      const items = body.items ?? (body.subjects ?? []).map((subjectId) => ({ subjectId, hoursPerWeek: body.hoursPerWeek, week: 'EVERY' as const }));
+      const items = body.items ?? (body.subjects ?? []).map((subjectId) => ({ subjectId, hoursPerWeek: body.hoursPerWeek, week: 'EVERY' as const, isMain: false, examMinutes: null }));
       const subjects = [...new Set(items.map((i) => i.subjectId))];
 
       const level = await db.level.findUnique({ where: { id: levelId } });
@@ -222,6 +233,12 @@ export const levelItemRoutes =
       }
 
       const result = await db.$transaction(async (tx) => {
+        if (body.mainExamMinutes !== undefined || body.secondaryExamMinutes !== undefined) {
+          await tx.level.update({
+            where: { id: levelId },
+            data: { mainExamMinutes: body.mainExamMinutes, secondaryExamMinutes: body.secondaryExamMinutes },
+          });
+        }
         const existing = await tx.levelSubject.findMany({
           where: { levelId },
           select: { subjectId: true },
@@ -249,7 +266,7 @@ export const levelItemRoutes =
           for (const item of body.items.filter((i) => existingIds.has(i.subjectId))) {
             await tx.levelSubject.update({
               where: { levelId_subjectId: { levelId, subjectId: item.subjectId } },
-              data: { hoursPerWeek: item.hoursPerWeek, week: item.week },
+              data: { hoursPerWeek: item.hoursPerWeek, week: item.week, isMain: item.isMain, examMinutes: item.examMinutes ?? null },
             });
           }
         }

@@ -80,6 +80,28 @@ describe('demo data', () => {
     expect(problems.map((i: { title: string }) => i.title)).toEqual([]);
   }, 120_000);
 
+  it('Lycée Lkbir: plans the semester 1 exams (main subjects first, 2 supervisors a room)', async () => {
+    const id = ids.lyceeId;
+    const sessions = await get(`/schools/${id}/exam-sessions`);
+    expect(sessions.map((s: { name: string }) => s.name)).toEqual(['Semester 1 exams', 'Semester 2 exams']);
+    const started = Date.now();
+    const res = await server.call('POST', `/exam-sessions/${sessions[0].id}/generate`, {}, owner);
+    expect(res.status, JSON.stringify(res.body).slice(0, 300)).toBe(200);
+    const { stats, unplaced, papers } = res.body.data;
+    console.log(`Lycée Lkbir exams: ${stats.examsPlaced}/${stats.examsRequested} exams, ${stats.papers} papers, ${stats.supervisions} supervisions in ${(Date.now() - started) / 1000}s`);
+    for (const u of unplaced) console.log(`  ${u.levelLabel} ${u.subjectName}: ${u.reason}`);
+    expect(unplaced).toEqual([]);
+    expect(papers.every((p: { supervisors: unknown[]; classroom: unknown }) => p.supervisors.length === 2 && p.classroom)).toBe(true);
+
+    // bac Math: Maths and Physique are main, and come before its other exams
+    type Paper = { class: { name: string }; subject: { name: string }; isMain: boolean; date: string; startTime: string };
+    const fourM1 = papers.filter((p: Paper) => p.class.name === '4M1');
+    expect(fourM1.filter((p: Paper) => p.isMain).map((p: Paper) => p.subject.name).sort()).toEqual(['Mathématiques', 'Sciences physiques']);
+    const when = (p: Paper) => `${p.date} ${p.startTime}`;
+    const lastMain = fourM1.filter((p: Paper) => p.isMain).map(when).sort().at(-1)!;
+    expect(fourM1.filter((p: Paper) => !p.isMain).every((p: Paper) => when(p) > lastMain)).toBe(true);
+  }, 120_000);
+
   it('Riverside shows the planted problems', async () => {
     const analysis = await get(`/schools/${ids.riversideId}/analysis`);
     const titles = analysis.issues.map((i: { title: string }) => i.title);

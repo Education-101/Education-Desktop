@@ -6,7 +6,18 @@ export type LevelSubjectAssignData = {
   subjects?: number[];
   hoursPerWeek?: number;
   /** each subject's own hours, and week: EVERY, or A / B to alternate in one period */
-  items?: { subjectId: number; hoursPerWeek: number; week: 'EVERY' | 'A' | 'B' }[];
+  items?: {
+    subjectId: number;
+    hoursPerWeek: number;
+    week: 'EVERY' | 'A' | 'B';
+    /** a main (basic) subject of the level */
+    isMain?: boolean;
+    /** this subject's exam length; null = the level's main / secondary length */
+    examMinutes?: number | null;
+  }[];
+  /** the level's exam lengths, in minutes */
+  mainExamMinutes?: number;
+  secondaryExamMinutes?: number;
 };
 
 export type LevelSubjectUnassignData = {

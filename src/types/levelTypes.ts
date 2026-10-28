@@ -1,4 +1,4 @@
-import { CurriculumItem, LevelSubject } from './levelSubjectType';
+import { CurriculumItem, ExamLengths, LevelSubject } from './levelSubjectType';
 // Level Types
 export interface Level {
   id: number;
@@ -7,6 +7,8 @@ export interface Level {
   minStudents?: number;
   maxStudents?: number;
   totalStudents?: number;
+  mainExamMinutes?: number;
+  secondaryExamMinutes?: number;
   createdAt: string;
   updatedAt: string;
   levelSubjects?: LevelSubject[];
@@ -43,4 +45,6 @@ export interface AssignSubjectsPayload {
   levelId: number;
   /** each subject with its own hours and week */
   items: CurriculumItem[];
+  mainExamMinutes?: ExamLengths['mainExamMinutes'];
+  secondaryExamMinutes?: ExamLengths['secondaryExamMinutes'];
 }

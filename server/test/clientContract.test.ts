@@ -32,6 +32,7 @@ beforeAll(async () => {
     mod.classroomsApi,
     mod.timeSlotsApi,
     mod.timetableApi,
+    mod.examsApi,
     mod.schoolApi,
     mod.teacherApi,
     mod.subjectApi,

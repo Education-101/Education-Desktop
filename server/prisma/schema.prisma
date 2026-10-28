@@ -43,6 +43,7 @@ model School {
   classrooms    Classroom[]
   timeSlots     TimeSlot[]
   timetables    Timetable[]
+  examSessions  ExamSession[]
   userAccess    UserSchool[]
 }
 
@@ -118,6 +119,7 @@ model Teacher {
   subjects      TeacherSubject[]
   availability  TeacherAvailability[]
   timetables    Timetable[]
+  examSupervisions ExamSupervisor[]
   classes       TeacherClass[]
   @@index([schoolId])
   @@index([name, phone,email])
@@ -166,6 +168,7 @@ model Subject {
   school        School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
   teachers      TeacherSubject[]
   timetables    Timetable[]
+  examPapers    ExamPaper[]
   teacherClasses TeacherClass[]
   levelSubjects LevelSubject[]
 
@@ -183,12 +186,16 @@ model Level {
   minStudents   Int?      // Minimum students in a class at this level
   maxStudents   Int?      // Maximum students in a class at this level
   totalStudents Int?      // Total students in all classes of this level
+  /// exam length in minutes: main (basic) subjects, other subjects
+  mainExamMinutes      Int  @default(120)
+  secondaryExamMinutes Int  @default(60)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
   school        School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
   classes       Class[]
   levelSubjects LevelSubject[]
+  examPapers    ExamPaper[]
 
   @@unique([schoolId, levelNumber, branch])
   @@index([schoolId, levelNumber])
@@ -209,6 +216,10 @@ model LevelSubject {
   /// EVERY = each week; A / B = only in week A or week B. An A subject and a
   /// B subject share the same periods (Islamic one week, Art the next).
   week          WeekType  @default(EVERY)
+  /// a main (basic) subject of this level, e.g. Maths and Physics in bac Math
+  isMain        Boolean   @default(false)
+  /// exam length for this subject; null = the level's main / secondary length
+  examMinutes   Int?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -233,6 +244,7 @@ model Class {
   school        School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
   level         Level     @relation(fields: [levelId], references: [id], onDelete: Cascade)
   timetables    Timetable[]
+  examPapers    ExamPaper[]
   teachers      TeacherClass[]
 
   @@unique([name, levelId])
@@ -263,6 +275,7 @@ model Classroom {
 
   school        School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
   timetables    Timetable[]
+  examPapers    ExamPaper[]
   availability  ClassroomAvailability[]
   equipment     RoomEquipment[]
 
@@ -374,4 +387,75 @@ model Timetable {
   @@index([teacherId])
   @@index([classroomId])
   @@index([dayOfWeek])
+}
+
+// ============ Exams ============
+
+/// One exam period, e.g. "Semester 1 exams": the dates, the days of the week
+/// with exams and the daily sittings.
+model ExamSession {
+  id                 Int       @id @default(autoincrement())
+  schoolId           Int
+  name               String
+  startDate          String    // YYYY-MM-DD
+  endDate            String    // YYYY-MM-DD
+  days               Int[]     @default([0, 1, 2, 3, 4, 5]) // 0 = Monday
+  supervisorsPerRoom Int       @default(1)
+  generatedAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  school   School         @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  sittings ExamSitting[]
+  papers   ExamPaper[]
+
+  @@unique([schoolId, name])
+  @@index([schoolId])
+}
+
+/// A daily exam time window, e.g. 08:00–10:00.
+model ExamSitting {
+  id        Int    @id @default(autoincrement())
+  sessionId Int
+  startTime String // HH:MM
+  endTime   String
+
+  session ExamSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}
+
+/// One class sitting one subject's exam: when, where, who watches.
+/// All classes of a level sit the same subject at the same time.
+model ExamPaper {
+  id          Int     @id @default(autoincrement())
+  sessionId   Int
+  levelId     Int
+  classId     Int
+  subjectId   Int
+  date        String  // YYYY-MM-DD
+  startTime   String  // HH:MM
+  endTime     String
+  classroomId Int?
+
+  session     ExamSession      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  level       Level            @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  class       Class            @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject     Subject          @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  classroom   Classroom?       @relation(fields: [classroomId], references: [id], onDelete: SetNull)
+  supervisors ExamSupervisor[]
+
+  @@unique([sessionId, classId, subjectId])
+  @@index([sessionId])
+}
+
+model ExamSupervisor {
+  paperId   Int
+  teacherId Int
+
+  paper   ExamPaper @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  teacher Teacher   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@id([paperId, teacherId])
+  @@index([teacherId])
 }

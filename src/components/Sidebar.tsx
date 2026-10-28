@@ -16,6 +16,7 @@ import {
   AlertTriangle,
   DoorOpen,
   Clock,
+  ClipboardList,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { logout } from '../api/auth';
@@ -52,6 +53,7 @@ const Sidebar: React.FC = () => {
     { id: 'classrooms', path: '/classrooms', icon: DoorOpen, label: 'Classrooms' },
     { id: 'schedule', path: '/schedule', icon: Clock, label: 'Weekly schedule' },
     { id: 'timetable', path: '/timetable', icon: Calendar, label: 'Timetable' },
+    { id: 'exams', path: '/exams', icon: ClipboardList, label: 'Exams' },
     { id: 'school', path: '/school', icon: SchoolIcon, label: 'School' },
     ...(isSuperAdmin
       ? [{ id: 'users', path: '/users', icon: UserCog, label: 'Users' }]

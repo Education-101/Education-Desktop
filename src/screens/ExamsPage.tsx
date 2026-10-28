@@ -1,0 +1,499 @@
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { AlertTriangle, Check, CheckCircle2, ClipboardList, Pencil, Plus, Printer, Sparkles, Star, Trash2, X } from "lucide-react";
+import Button from "../components/Button";
+import { useAppSelector } from "../redux/hooks";
+import { useCanManage } from "../hooks/useCanManage";
+import { DAYS, levelLabel } from "../types/managementTypes";
+
+interface Sitting {
+  startTime: string;
+  endTime: string;
+}
+
+interface Session {
+  id: number;
+  name: string;
+  startDate: string;
+  endDate: string;
+  days: number[];
+  supervisorsPerRoom: number;
+  generatedAt: string | null;
+  sittings: Sitting[];
+  _count: { papers: number };
+}
+
+interface Paper {
+  id: number;
+  date: string;
+  startTime: string;
+  endTime: string;
+  isMain: boolean;
+  level: { id: number; levelNumber: number; branch: string | null };
+  class: { id: number; name: string; studentCount: number };
+  subject: { id: number; name: string };
+  classroom: { id: number; name: string; code: string | null } | null;
+  supervisors: { id: number; name: string }[];
+}
+
+interface Report {
+  stats: { examsRequested: number; examsPlaced: number; papers: number; supervisions: number };
+  unplaced: { levelLabel: string; subjectName: string; reason: string }[];
+}
+
+type Draft = Omit<Session, "id" | "generatedAt" | "_count"> & { id: number | null };
+type View = "level" | "class" | "teacher";
+
+const input = "border border-gray-300 rounded-lg px-3 py-2 text-sm w-full";
+const newDraft = (): Draft => ({
+  id: null,
+  name: "",
+  startDate: "",
+  endDate: "",
+  days: [0, 1, 2, 3, 4, 5],
+  supervisorsPerRoom: 1,
+  sittings: [
+    { startTime: "08:00", endTime: "10:00" },
+    { startTime: "10:30", endTime: "12:30" },
+    { startTime: "14:00", endTime: "16:00" },
+  ],
+});
+const niceDate = (date: string) =>
+  new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+const room = (p: Paper) => (p.classroom ? p.classroom.code ?? p.classroom.name : "—");
+
+const ExamsPage: React.FC = () => {
+  const schoolId = useAppSelector((s) => s.school.currentSchoolId);
+  const canManage = useCanManage();
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [sessionId, setSessionId] = useState<number | null>(null);
+  const [papers, setPapers] = useState<Paper[]>([]);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [report, setReport] = useState<Report | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<View>("level");
+  const [selected, setSelected] = useState<string>("");
+
+  const session = sessions.find((s) => s.id === sessionId) ?? null;
+
+  const loadSessions = useCallback(async () => {
+    if (!schoolId) return;
+    const result = await window.api.getExamSessions(schoolId);
+    if (!result.success) return setError(result.error);
+    setSessions(result.data);
+    setSessionId((current) =>
+      result.data.some((s: Session) => s.id === current) ? current : (result.data[0]?.id ?? null),
+    );
+  }, [schoolId]);
+
+  useEffect(() => {
+    loadSessions();
+  }, [loadSessions]);
+
+  useEffect(() => {
+    setReport(null);
+    if (!sessionId) return setPapers([]);
+    window.api.getExamTimetable(sessionId).then((result) => {
+      if (result.success) setPapers(result.data.papers);
+      else setError(result.error);
+    });
+  }, [sessionId]);
+
+  const save = async () => {
+    if (!draft || !schoolId) return;
+    const { id, ...data } = draft;
+    const result = id === null ? await window.api.createExamSession(schoolId, data) : await window.api.updateExamSession(id, data);
+    if (!result.success) return setError(result.error);
+    setError(null);
+    setDraft(null);
+    await loadSessions();
+    setSessionId(result.data.id);
+  };
+
+  const remove = async () => {
+    if (!session || !window.confirm(`Delete ${session.name} and its exam timetable?`)) return;
+    const result = await window.api.deleteExamSession(session.id);
+    if (!result.success) return setError(result.error);
+    await loadSessions();
+  };
+
+  const generate = async () => {
+    if (!session) return;
+    if (papers.length && !window.confirm(`Replace the current ${session.name} timetable with a new one?`)) return;
+    setBusy(true);
+    setError(null);
+    const result = await window.api.generateExams(session.id);
+    setBusy(false);
+    if (!result.success) return setError(result.error);
+    setPapers(result.data.papers);
+    setReport({ stats: result.data.stats, unplaced: result.data.unplaced });
+    await loadSessions();
+  };
+
+  // what can be picked in the current view
+  const options = useMemo(() => {
+    const unique = new Map<string, string>();
+    for (const p of papers) {
+      if (view === "level") unique.set(String(p.level.id), levelLabel(p.level));
+      if (view === "class") unique.set(String(p.class.id), p.class.name);
+      if (view === "teacher") for (const t of p.supervisors) unique.set(String(t.id), t.name);
+    }
+    return [...unique]
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  }, [papers, view]);
+
+  useEffect(() => {
+    if (!options.some((o) => o.id === selected)) setSelected(options[0]?.id ?? "");
+  }, [options, selected]);
+
+  const shown = papers.filter((p) =>
+    view === "level"
+      ? String(p.level.id) === selected
+      : view === "class"
+        ? String(p.class.id) === selected
+        : p.supervisors.some((t) => String(t.id) === selected),
+  );
+  const dates = [...new Set(shown.map((p) => p.date))].sort();
+  const sittings = session?.sittings ?? [];
+  // the level's exams per date × sitting (all its classes sit together)
+  const examAt = (date: string, sitting: Sitting) =>
+    shown.filter((p) => p.date === date && p.startTime >= sitting.startTime && p.startTime < sitting.endTime);
+
+  const setSitting = (i: number, change: Partial<Sitting>) =>
+    draft && setDraft({ ...draft, sittings: draft.sittings.map((s, j) => (j === i ? { ...s, ...change } : s)) });
+
+  return (
+    <div className="max-w-7xl mx-auto space-y-6">
+      <div className="flex items-center justify-between print:hidden">
+        <div>
+          <h2 className="text-3xl font-bold text-gray-900">Exams</h2>
+          <p className="text-gray-600 mt-1">
+            One exam session per semester. Every class of a level sits a subject together, each class in its own room,
+            with its supervisors. Main subjects come first.
+          </p>
+        </div>
+        {canManage && (
+          <Button icon={Plus} onClick={() => setDraft(newDraft())}>
+            New exam session
+          </Button>
+        )}
+      </div>
+
+      {error && (
+        <div role="alert" className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm print:hidden">
+          {error}
+        </div>
+      )}
+
+      {draft && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            save();
+          }}
+          className="bg-white rounded-xl border border-gray-200 p-5 space-y-4 print:hidden"
+        >
+          <h3 className="font-semibold text-gray-900">{draft.id === null ? "New exam session" : `Edit ${draft.name}`}</h3>
+          <div className="grid grid-cols-4 gap-4">
+            <label className="text-sm col-span-2">
+              <span className="block font-semibold text-gray-700 mb-1">Name *</span>
+              <input name="sessionName" placeholder="Semester 1 exams" className={input} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} required />
+            </label>
+            <label className="text-sm">
+              <span className="block font-semibold text-gray-700 mb-1">First day *</span>
+              <input name="startDate" type="date" className={input} value={draft.startDate} onChange={(e) => setDraft({ ...draft, startDate: e.target.value })} required />
+            </label>
+            <label className="text-sm">
+              <span className="block font-semibold text-gray-700 mb-1">Last day *</span>
+              <input name="endDate" type="date" className={input} value={draft.endDate} onChange={(e) => setDraft({ ...draft, endDate: e.target.value })} required />
+            </label>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            <span className="font-semibold text-gray-700">Exam days:</span>
+            {DAYS.map((day, i) => (
+              <label key={day} className="flex items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={draft.days.includes(i)}
+                  onChange={() =>
+                    setDraft({ ...draft, days: draft.days.includes(i) ? draft.days.filter((d) => d !== i) : [...draft.days, i].sort() })
+                  }
+                />
+                {day}
+              </label>
+            ))}
+          </div>
+          <div className="space-y-2">
+            <span className="block text-sm font-semibold text-gray-700">Sittings each day</span>
+            {draft.sittings.map((s, i) => (
+              <div key={i} className="flex items-center gap-2 text-sm">
+                <input aria-label={`Sitting ${i + 1} start`} type="time" className="border border-gray-300 rounded-lg px-2 py-1" value={s.startTime} onChange={(e) => setSitting(i, { startTime: e.target.value })} />
+                <span>–</span>
+                <input aria-label={`Sitting ${i + 1} end`} type="time" className="border border-gray-300 rounded-lg px-2 py-1" value={s.endTime} onChange={(e) => setSitting(i, { endTime: e.target.value })} />
+                <button
+                  type="button"
+                  aria-label={`Remove sitting ${i + 1}`}
+                  onClick={() => setDraft({ ...draft, sittings: draft.sittings.filter((_, j) => j !== i) })}
+                  className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+            <Button
+              variant="outline"
+              icon={Plus}
+              onClick={() => setDraft({ ...draft, sittings: [...draft.sittings, { startTime: "16:00", endTime: "17:00" }] })}
+            >
+              Add sitting
+            </Button>
+          </div>
+          <label className="text-sm block max-w-xs">
+            <span className="block font-semibold text-gray-700 mb-1">Supervisors per room</span>
+            <input
+              name="supervisorsPerRoom"
+              type="number"
+              min={0}
+              max={5}
+              className={input}
+              value={draft.supervisorsPerRoom}
+              onChange={(e) => setDraft({ ...draft, supervisorsPerRoom: Math.max(0, Math.min(5, Number(e.target.value) || 0)) })}
+            />
+          </label>
+          <p className="text-xs text-gray-500">
+            Exam lengths come from each level's subjects (Levels → Assign Subjects): main subjects and other subjects, or
+            a length set on one subject.
+          </p>
+          <div className="flex gap-3">
+            <Button type="submit" icon={Check} disabled={!draft.name.trim() || !draft.startDate || !draft.endDate}>
+              Save
+            </Button>
+            <Button variant="outline" icon={X} onClick={() => setDraft(null)}>
+              Cancel
+            </Button>
+          </div>
+        </form>
+      )}
+
+      {sessions.length === 0 && !draft ? (
+        <div className="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-600">
+          <ClipboardList className="w-10 h-10 text-gray-300 mx-auto mb-2" />
+          No exam sessions yet. Add one per semester, e.g. "Semester 1 exams".
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-wrap gap-2 print:hidden">
+            {sessions.map((s) => (
+              <button
+                key={s.id}
+                onClick={() => setSessionId(s.id)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium border ${s.id === sessionId ? "bg-blue-600 text-white border-blue-600" : "bg-white text-gray-700 border-gray-200 hover:border-blue-300"}`}
+              >
+                {s.name}
+                <span className="block text-xs opacity-80">
+                  {niceDate(s.startDate)} → {niceDate(s.endDate)}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {session && (
+            <div className="bg-white rounded-xl border border-gray-200 p-5 flex flex-wrap items-center justify-between gap-4 print:hidden">
+              <div className="text-sm text-gray-700">
+                <p className="font-semibold text-gray-900">{session.name}</p>
+                <p>
+                  {niceDate(session.startDate)} → {niceDate(session.endDate)} · {session.days.map((d) => DAYS[d].slice(0, 3)).join(", ")} ·{" "}
+                  {session.sittings.map((s) => `${s.startTime}–${s.endTime}`).join(", ")} · {session.supervisorsPerRoom} supervisor
+                  {session.supervisorsPerRoom === 1 ? "" : "s"} per room
+                </p>
+                <p className="text-gray-500">
+                  {session.generatedAt ? `Planned ${new Date(session.generatedAt).toLocaleString()} · ${papers.length} class exams` : "Not planned yet"}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                {papers.length > 0 && (
+                  <Button variant="outline" icon={Printer} onClick={() => window.print()}>
+                    Print
+                  </Button>
+                )}
+                {canManage && (
+                  <>
+                    <Button variant="outline" icon={Pencil} onClick={() => setDraft({ ...session })}>
+                      Edit
+                    </Button>
+                    <Button variant="outline" icon={Trash2} onClick={remove}>
+                      Delete
+                    </Button>
+                    <Button icon={Sparkles} onClick={generate} disabled={busy}>
+                      {busy ? "Planning…" : papers.length ? "Plan again" : "Plan exams"}
+                    </Button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
+          {report && (
+            <div
+              className={`rounded-xl border p-4 text-sm print:hidden ${report.unplaced.length ? "bg-amber-50 border-amber-200 text-amber-900" : "bg-emerald-50 border-emerald-200 text-emerald-900"}`}
+            >
+              <p className="flex items-center gap-2 font-semibold">
+                {report.unplaced.length ? <AlertTriangle className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
+                {report.stats.examsPlaced} of {report.stats.examsRequested} exams planned · {report.stats.papers} class exams ·{" "}
+                {report.stats.supervisions} supervisions
+              </p>
+              {report.unplaced.length > 0 && (
+                <ul className="mt-2 space-y-1 list-disc pl-5">
+                  {report.unplaced.map((u) => (
+                    <li key={`${u.levelLabel}-${u.subjectName}`}>
+                      <strong>
+                        {u.levelLabel} – {u.subjectName}:
+                      </strong>{" "}
+                      {u.reason}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          {papers.length > 0 && (
+            <>
+              <div className="flex flex-wrap items-center gap-3 print:hidden">
+                <div className="inline-flex bg-gray-100 rounded-lg p-1">
+                  {(
+                    [
+                      ["level", "By level"],
+                      ["class", "By class"],
+                      ["teacher", "Supervisors"],
+                    ] as const
+                  ).map(([v, label]) => (
+                    <button
+                      key={v}
+                      onClick={() => setView(v)}
+                      className={`px-4 py-1.5 rounded-md text-sm font-medium ${view === v ? "bg-white shadow text-gray-900" : "text-gray-600"}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <select
+                  aria-label="Show exams for"
+                  value={selected}
+                  onChange={(e) => setSelected(e.target.value)}
+                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                >
+                  {options.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.name}
+                    </option>
+                  ))}
+                </select>
+                {view === "teacher" && <span className="text-sm text-gray-600">{shown.length} supervision{shown.length === 1 ? "" : "s"}</span>}
+              </div>
+
+              <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
+                <h3 className="hidden print:block text-xl font-bold p-4">
+                  {session?.name} — {options.find((o) => o.id === selected)?.name}
+                </h3>
+                {view === "level" ? (
+                  <table className="w-full text-sm table-fixed">
+                    <thead className="bg-gray-50 text-gray-600">
+                      <tr>
+                        <th className="w-32 px-3 py-3 text-left font-semibold">Day</th>
+                        {sittings.map((s) => (
+                          <th key={s.startTime} className="px-3 py-3 text-left font-semibold">
+                            {s.startTime}–{s.endTime}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {dates.map((date) => (
+                        <tr key={date}>
+                          <td className="px-3 py-2 font-medium text-gray-700 whitespace-nowrap align-top">{niceDate(date)}</td>
+                          {sittings.map((s) => {
+                            const exam = examAt(date, s);
+                            const first = exam[0];
+                            return (
+                              <td key={s.startTime} className="px-2 py-1.5 align-top">
+                                {first && (
+                                  <div className={`border rounded-lg px-2 py-1.5 ${first.isMain ? "bg-indigo-50 border-indigo-200" : "bg-gray-50 border-gray-200"}`}>
+                                    <p className="font-semibold leading-tight flex items-center gap-1">
+                                      {first.isMain && <Star aria-label="Main subject" className="w-3.5 h-3.5 text-indigo-600 fill-indigo-600" />}
+                                      {first.subject.name}
+                                    </p>
+                                    <p className="text-xs text-gray-600 mb-1">
+                                      {first.startTime}–{first.endTime}
+                                    </p>
+                                    {exam
+                                      .sort((a, b) => a.class.name.localeCompare(b.class.name, undefined, { numeric: true }))
+                                      .map((p) => (
+                                        <p key={p.id} className="text-xs text-gray-700">
+                                          <strong>{p.class.name}</strong> · {room(p)}
+                                          {p.supervisors.length > 0 && ` · ${p.supervisors.map((t) => t.name).join(", ")}`}
+                                        </p>
+                                      ))}
+                                  </div>
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <table className="w-full text-sm">
+                    <thead className="bg-gray-50 text-left text-gray-600">
+                      <tr>
+                        <th className="px-4 py-3 font-semibold">Day</th>
+                        <th className="px-4 py-3 font-semibold">Time</th>
+                        {view === "teacher" && <th className="px-4 py-3 font-semibold">Class</th>}
+                        <th className="px-4 py-3 font-semibold">Subject</th>
+                        <th className="px-4 py-3 font-semibold">Room</th>
+                        <th className="px-4 py-3 font-semibold">{view === "teacher" ? "With" : "Supervisors"}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {[...shown]
+                        .sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`))
+                        .map((p) => (
+                          <tr key={p.id}>
+                            <td className="px-4 py-2 whitespace-nowrap">{niceDate(p.date)}</td>
+                            <td className="px-4 py-2 whitespace-nowrap">
+                              {p.startTime}–{p.endTime}
+                            </td>
+                            {view === "teacher" && <td className="px-4 py-2 font-medium">{p.class.name}</td>}
+                            <td className="px-4 py-2">
+                              <span className="inline-flex items-center gap-1">
+                                {p.isMain && <Star aria-label="Main subject" className="w-3.5 h-3.5 text-indigo-600 fill-indigo-600" />}
+                                {p.subject.name}
+                              </span>
+                            </td>
+                            <td className="px-4 py-2">{room(p)}</td>
+                            <td className="px-4 py-2 text-gray-600">
+                              {p.supervisors
+                                .filter((t) => view !== "teacher" || String(t.id) !== selected)
+                                .map((t) => t.name)
+                                .join(", ") || "—"}
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                )}
+                <p className="px-4 py-3 text-xs text-gray-600 border-t border-gray-100 flex items-center gap-1">
+                  <Star className="w-3.5 h-3.5 text-indigo-600 fill-indigo-600" /> = main subject of the level
+                </p>
+              </div>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+
+export default ExamsPage;

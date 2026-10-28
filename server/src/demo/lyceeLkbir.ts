@@ -43,6 +43,20 @@ const NEEDS: Record<string, string> = {
   'Éducation physique': EQUIPMENT.SPORT,
 };
 
+/** Main (basic) subjects of each section: first in the exam session, longer exams. */
+const MAIN_SUBJECTS: Record<string, string[]> = {
+  '': ['Arabe', 'Français', 'Mathématiques'], // 1ère année, tronc commun
+  Sciences: ['Mathématiques', 'Sciences physiques', 'SVT'],
+  Lettres: ['Arabe', 'Français', 'Philosophie', 'Anglais'],
+  'Économie et services': ['Économie', 'Gestion', 'Mathématiques'],
+  "Technologies de l'informatique": ['Informatique', 'Mathématiques', 'Sciences physiques'],
+  Mathématiques: ['Mathématiques', 'Sciences physiques'],
+  'Sciences expérimentales': ['SVT', 'Sciences physiques', 'Mathématiques'],
+  'Sciences techniques': ['Technologie', 'Mathématiques', 'Sciences physiques'],
+  "Sciences de l'informatique": ['Informatique', 'Mathématiques'],
+  'Économie et gestion': ['Économie', 'Gestion', 'Mathématiques'],
+};
+
 /** 1ère année subjects taught every other week, sharing one period. */
 const ALTERNATING_YEAR_1: Record<string, 'A' | 'B'> = { 'Pensée islamique': 'A', 'Éducation artistique': 'B' };
 
@@ -178,6 +192,8 @@ export const seedLyceeLkbir = async (db: Db) => {
         minStudents: 20,
         maxStudents: 34,
         totalStudents: section.classes * 32,
+        mainExamMinutes: 120,
+        secondaryExamMinutes: 60,
       },
     });
     await db.levelSubject.createMany({
@@ -187,6 +203,7 @@ export const seedLyceeLkbir = async (db: Db) => {
         hoursPerWeek,
         // 1ère année: Pensée islamique one week, Éducation artistique the next, same period
         week: section.year === 1 ? (ALTERNATING_YEAR_1[name] ?? 'EVERY') : 'EVERY',
+        isMain: MAIN_SUBJECTS[section.branch ?? ''].includes(name),
       })),
     });
     // the classes this level will get, only to size the teaching staff
@@ -262,6 +279,17 @@ export const seedLyceeLkbir = async (db: Db) => {
       })),
     ),
   });
+
+  // ── exams: one session per semester, 3 sittings a day, 2 supervisors a room ─
+  const sittings = [['08:00', '10:00'], ['10:30', '12:30'], ['14:00', '16:00']].map(([startTime, endTime]) => ({ startTime, endTime }));
+  for (const [name, startDate, endDate] of [
+    ['Semester 1 exams', '2026-12-07', '2026-12-19'],
+    ['Semester 2 exams', '2027-05-17', '2027-05-29'],
+  ]) {
+    await db.examSession.create({
+      data: { schoolId, name, startDate, endDate, days: [0, 1, 2, 3, 4, 5], supervisorsPerRoom: 2, sittings: { create: sittings } },
+    });
+  }
 
   return schoolId;
 };

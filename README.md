@@ -206,3 +206,33 @@ for the hours that need them.
 
 The demo's Lycée Lkbir is entered exactly this way (no classes, no assignments): one
 Generate gives 35 classes, 390 assignments and all 1010 weekly lessons.
+
+## Exam timetables
+
+Page: **Exams**. Logic: `server/src/exams/generate.ts` (pure), tests: `server/test/exams.test.ts`.
+
+1. **Levels → Assign Subjects**: mark each level's **main** subjects with the star
+   (bac Math: Mathématiques and Sciences physiques; Lettres: Arabe, Français,
+   Philosophie…) and set the exam lengths for main and other subjects (e.g. 120 / 60 min).
+   One subject can have its own length.
+2. **Exams → New exam session**, one per semester: first and last day, the weekdays with
+   exams, the daily sittings (e.g. 08:00–10:00, 10:30–12:30, 14:00–16:00) and how many
+   supervisors each room needs (1, 2…).
+3. **Plan exams**. Every class of a level sits a subject's exam at the same time, each class
+   in its own room big enough for it, with that many supervisors (any free teacher, shared
+   evenly; teachers' availability is respected). A level has one exam at a time, main
+   subjects come first and at most one exam a day while days are free. Anything that
+   can't be planned is listed with the reason (no sitting long enough, not enough rooms or
+   supervisors, no free sitting left).
+
+View the plan by level (days × sittings, with each class's room and supervisors), by class,
+or by supervisor (their duties), and print it.
+
+     /schools/:schoolId/exam-sessions          list, create
+     /exam-sessions/:id                        update, delete
+     /exam-sessions/:id/timetable              the saved exam timetable
+     /exam-sessions/:id/generate               plan it (replaces the saved one)
+
+The demo's Lycée Lkbir has its main subjects marked and two sessions (Semester 1 and
+Semester 2 exams, 2 supervisors a room): after the one-click timetable, **Plan exams**
+places all 175 exams (390 class exams, 780 supervisions).
