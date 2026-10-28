@@ -43,18 +43,22 @@ const validate = (input: TimetableInput, result: TimetableResult) => {
   const problems: string[] = [];
   const seen = new Set<string>();
   const slot = new Map(input.slots.map((s) => [s.id, s]));
-  const load = new Map<number, number>();
+  const load = new Map<string, number>(); // "teacher:week"
   for (const p of result.placements) {
-    for (const key of [`class ${p.classId}@${p.slotId}`, `teacher ${p.teacherId}@${p.slotId}`, ...(p.roomId ? [`room ${p.roomId}@${p.slotId}`] : [])]) {
-      if (seen.has(key)) problems.push(`double booked: ${key}`);
-      seen.add(key);
+    // an every-week lesson is there in week A and week B
+    const weeks = p.week === 'EVERY' ? ['A', 'B'] : [p.week];
+    for (const w of weeks) {
+      for (const key of [`class ${p.classId}@${p.slotId}${w}`, `teacher ${p.teacherId}@${p.slotId}${w}`, ...(p.roomId ? [`room ${p.roomId}@${p.slotId}${w}`] : [])]) {
+        if (seen.has(key)) problems.push(`double booked: ${key}`);
+        seen.add(key);
+      }
+      load.set(`${p.teacherId}:${w}`, (load.get(`${p.teacherId}:${w}`) ?? 0) + 1);
     }
     const t = input.teachers.find((x) => x.id === p.teacherId)!;
     const s = slot.get(p.slotId)!;
     if (t.availability.length && !t.availability.some((w) => w.dayOfWeek === s.dayOfWeek && w.startTime <= s.startTime && w.endTime >= s.endTime)) {
       problems.push(`teacher ${t.id} outside availability`);
     }
-    load.set(t.id, (load.get(t.id) ?? 0) + 1);
     if (p.roomId !== null) {
       const room = input.rooms.find((r) => r.id === p.roomId)!;
       const cls = input.classes.find((c) => c.id === p.classId)!;
@@ -62,7 +66,9 @@ const validate = (input: TimetableInput, result: TimetableResult) => {
     }
   }
   for (const t of input.teachers) {
-    if ((load.get(t.id) ?? 0) > t.maxHoursPerWeek) problems.push(`teacher ${t.id} over limit`);
+    for (const w of ['A', 'B']) {
+      if ((load.get(`${t.id}:${w}`) ?? 0) > t.maxHoursPerWeek) problems.push(`teacher ${t.id} over limit in week ${w}`);
+    }
   }
   // placed + missing = requested, per lesson
   for (const l of input.lessons) {
@@ -76,6 +82,59 @@ const validate = (input: TimetableInput, result: TimetableResult) => {
 const dayOf = (input: TimetableInput, slotId: number) => input.slots.find((s) => s.id === slotId)!.dayOfWeek;
 
 // ── tests ────────────────────────────────────────────────────────────────────
+describe('alternating weeks (A / B)', () => {
+  it('puts a week-A subject and a week-B subject in the same period', () => {
+    const input = base({
+      classes: [{ id: 1, name: '1A', studentCount: 30 }],
+      teachers: [teacher(1, 'Islamic'), teacher(2, 'Art'), teacher(3, 'Maths')],
+      lessons: [
+        { ...lesson(1, 1, 1, 1), week: 'A' as const },
+        { ...lesson(1, 2, 2, 1), week: 'B' as const },
+        lesson(1, 3, 3, 5),
+      ],
+    });
+    const result = generateTimetable(input);
+    expect(validate(input, result)).toEqual([]);
+    expect(result.unplaced).toEqual([]);
+    const islamic = result.placements.find((p) => p.subjectId === 1)!;
+    const art = result.placements.find((p) => p.subjectId === 2)!;
+    expect(islamic.week).toBe('A');
+    expect(art.week).toBe('B');
+    expect(art.slotId).toBe(islamic.slotId);
+    expect(result.placements.filter((p) => p.subjectId === 3).every((p) => p.week === 'EVERY')).toBe(true);
+  });
+
+  it('counts a teacher’s limit in each week, not across the two', () => {
+    // 2 h/week: week-A lessons in two classes and week-B lessons in two more
+    const input = base({
+      slots: week(1, 2),
+      classes: [1, 2, 3, 4].map((id) => ({ id, name: `C${id}`, studentCount: 20 })),
+      teachers: [teacher(1, 'Islamic', 2)],
+      lessons: [
+        { ...lesson(1, 1, 1, 1), week: 'A' as const },
+        { ...lesson(2, 1, 1, 1), week: 'A' as const },
+        { ...lesson(3, 1, 1, 1), week: 'B' as const },
+        { ...lesson(4, 1, 1, 1), week: 'B' as const },
+      ],
+    });
+    const result = generateTimetable(input);
+    expect(validate(input, result)).toEqual([]);
+    expect(result.stats.lessonsPlaced).toBe(4);
+  });
+
+  it('never lets an every-week lesson share a period with an A or B lesson', () => {
+    const input = base({
+      slots: week(1, 3),
+      classes: [{ id: 1, name: '1A', studentCount: 30 }],
+      teachers: [teacher(1, 'T1'), teacher(2, 'T2'), teacher(3, 'T3')],
+      lessons: [{ ...lesson(1, 1, 1, 2), week: 'A' as const }, { ...lesson(1, 2, 2, 1), week: 'B' as const }, lesson(1, 3, 3, 1)],
+    });
+    const result = generateTimetable(input);
+    expect(validate(input, result)).toEqual([]);
+    expect(result.unplaced).toEqual([]);
+  });
+});
+
 describe('a normal week', () => {
   const input = base({
     classes: [

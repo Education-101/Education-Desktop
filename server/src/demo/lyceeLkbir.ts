@@ -43,6 +43,9 @@ const NEEDS: Record<string, string> = {
   'Éducation physique': EQUIPMENT.SPORT,
 };
 
+/** 1ère année subjects taught every other week, sharing one period. */
+const ALTERNATING_YEAR_1: Record<string, 'A' | 'B'> = { 'Pensée islamique': 'A', 'Éducation artistique': 'B' };
+
 /** One row per level/section: number, branch, curriculum, class names. */
 const SECTIONS: { year: number; branch: string | null; prefix: string; classes: number; curriculum: Curriculum }[] = [
   {
@@ -182,6 +185,8 @@ export const seedLyceeLkbir = async (db: Db) => {
         levelId: level.id,
         subjectId: subjectId.get(name) as number,
         hoursPerWeek,
+        // 1ère année: Pensée islamique one week, Éducation artistique the next, same period
+        week: section.year === 1 ? (ALTERNATING_YEAR_1[name] ?? 'EVERY') : 'EVERY',
       })),
     });
     // the classes this level will get, only to size the teaching staff

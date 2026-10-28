@@ -9,6 +9,17 @@ const list = (names: string[]) =>
 
 const SEVERITY_ORDER: Record<Severity, number> = { error: 0, warning: 1, info: 2 };
 
+type CurriculumItem = SchoolSnapshot['levels'][number]['curriculum'][number];
+const alternates = (c: CurriculumItem) => c.week === 'A' || c.week === 'B';
+/** Average hours per week: a week-A / week-B subject is taught every other week. */
+const averageHours = (c: CurriculumItem) => (alternates(c) ? c.hoursPerWeek / 2 : c.hoursPerWeek);
+/** Periods a level's week takes: an A subject and a B subject share theirs. */
+const periodsPerWeek = (curriculum: CurriculumItem[]) => {
+  const sum = (week?: CurriculumItem['week']) =>
+    curriculum.filter((c) => (week ? c.week === week : !alternates(c))).reduce((n, c) => n + c.hoursPerWeek, 0);
+  return sum() + Math.max(sum('A'), sum('B'));
+};
+
 /**
  * Finds what stops this school from running its timetable, and suggests fixes.
  * Pure: same snapshot in, same issues out.
@@ -22,8 +33,10 @@ export const analyzeSchool = (school: SchoolSnapshot): Analysis => {
   const levelById = new Map(school.levels.map((l) => [l.id, l]));
   const classById = new Map(school.classes.map((c) => [c.id, c]));
   const classesOf = (levelId: number) => school.classes.filter((c) => c.levelId === levelId);
-  const curriculumHours = (levelId: number, subjectId: number) =>
-    levelById.get(levelId)?.curriculum.find((c) => c.subjectId === subjectId)?.hoursPerWeek;
+  const curriculumHours = (levelId: number, subjectId: number) => {
+    const item = levelById.get(levelId)?.curriculum.find((c) => c.subjectId === subjectId);
+    return item && averageHours(item);
+  };
 
   // ── Setup: nothing to analyse yet ─────────────────────────────────────────
   if (school.levels.length === 0) {
@@ -152,8 +165,9 @@ export const analyzeSchool = (school: SchoolSnapshot): Analysis => {
   const classCountForSubject = new Map<number, number>();
   for (const level of school.levels) {
     const n = classesOf(level.id).length;
-    for (const { subjectId, hoursPerWeek } of level.curriculum) {
-      demand.set(subjectId, (demand.get(subjectId) ?? 0) + hoursPerWeek * n);
+    for (const item of level.curriculum) {
+      const { subjectId } = item;
+      demand.set(subjectId, (demand.get(subjectId) ?? 0) + averageHours(item) * n);
       classCountForSubject.set(subjectId, (classCountForSubject.get(subjectId) ?? 0) + n);
     }
   }
@@ -328,11 +342,11 @@ export const analyzeSchool = (school: SchoolSnapshot): Analysis => {
         solutions: missing.map((m) => {
           const name = subjectName.get(m.subjectId);
           const best = active
-            .filter((t) => t.subjectIds.includes(m.subjectId) && freeHours(t) >= m.hoursPerWeek)
+            .filter((t) => t.subjectIds.includes(m.subjectId) && freeHours(t) >= averageHours(m))
             .sort((a, b) => freeHours(b) - freeHours(a))[0];
           return best
             ? `${name}: assign ${best.name} (${hours(freeHours(best))} free)`
-            : `${name}: no qualified teacher has ${hours(m.hoursPerWeek)} free — hire or free up a ${name} teacher`;
+            : `${name}: no qualified teacher has ${hours(averageHours(m))} free — hire or free up a ${name} teacher`;
         }),
       });
     }
@@ -454,7 +468,7 @@ export const analyzeSchool = (school: SchoolSnapshot): Analysis => {
     }
   } else {
     for (const level of school.levels) {
-      const weekly = level.curriculum.reduce((sum, c) => sum + c.hoursPerWeek, 0);
+      const weekly = periodsPerWeek(level.curriculum);
       if (weekly > school.weeklySlotHours && classesOf(level.id).length > 0) {
         add({
           id: `level-week-too-long-${level.id}`,

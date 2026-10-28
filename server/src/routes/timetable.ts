@@ -13,6 +13,7 @@ const entrySelect = {
   id: true,
   dayOfWeek: true,
   timeSlotId: true,
+  week: true,
   generatedAt: true,
   class: { select: { id: true, name: true } },
   subject: { select: { id: true, name: true } },

@@ -22,7 +22,7 @@ export const loadTimetableInput = async (db: Db, schoolId: number): Promise<Time
         level: {
           select: {
             levelSubjects: {
-              select: { subjectId: true, hoursPerWeek: true, subject: { select: { name: true, requiredEquipment: true } } },
+              select: { subjectId: true, hoursPerWeek: true, week: true, subject: { select: { name: true, requiredEquipment: true } } },
             },
           },
         },
@@ -52,22 +52,23 @@ export const loadTimetableInput = async (db: Db, schoolId: number): Promise<Time
   for (const cls of classes) {
     for (const ls of cls.level.levelSubjects) {
       const subjectName = ls.subject.name;
+      const week = ls.week;
       const assigned = assignments.filter(
         (a) => a.classId === cls.id && a.subjectId === ls.subjectId,
       );
       if (assigned.length === 0) {
-        lessons.push({ classId: cls.id, subjectId: ls.subjectId, subjectName, requiredEquipment: ls.subject.requiredEquipment, teacherId: null, periods: ls.hoursPerWeek });
+        lessons.push({ classId: cls.id, subjectId: ls.subjectId, subjectName, requiredEquipment: ls.subject.requiredEquipment, teacherId: null, periods: ls.hoursPerWeek, week });
         continue;
       }
       const fixed = assigned.filter((a) => a.maxHoursPerWeek !== null);
       const shared = assigned.filter((a) => a.maxHoursPerWeek === null);
       const rest = Math.max(0, ls.hoursPerWeek - fixed.reduce((n, a) => n + (a.maxHoursPerWeek ?? 0), 0));
       for (const a of fixed) {
-        lessons.push({ classId: cls.id, subjectId: ls.subjectId, subjectName, requiredEquipment: ls.subject.requiredEquipment, teacherId: a.teacherId, periods: a.maxHoursPerWeek as number });
+        lessons.push({ classId: cls.id, subjectId: ls.subjectId, subjectName, requiredEquipment: ls.subject.requiredEquipment, teacherId: a.teacherId, periods: a.maxHoursPerWeek as number, week });
       }
       shared.forEach((a, i) => {
         const periods = Math.floor(rest / shared.length) + (i < rest % shared.length ? 1 : 0);
-        lessons.push({ classId: cls.id, subjectId: ls.subjectId, subjectName, requiredEquipment: ls.subject.requiredEquipment, teacherId: a.teacherId, periods });
+        lessons.push({ classId: cls.id, subjectId: ls.subjectId, subjectName, requiredEquipment: ls.subject.requiredEquipment, teacherId: a.teacherId, periods, week });
       });
     }
   }

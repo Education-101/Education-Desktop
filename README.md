@@ -164,6 +164,9 @@ tests: `server/test/timetable.test.ts`.
   only in their availability and within their weekly limit; rooms seat the class.
 - **Preferred:** each subject on different days, early periods first (no gaps),
   each class in one home room.
+- **Two-week cycle:** an every-week lesson holds its period in weeks A and B; a week-A
+  and a week-B lesson of a class share one period (shown with an A / B badge). Teachers'
+  limits hold in each week; Issues counts alternating hours as half on average.
 - **Lessons per week** come from the level's curriculum, 1 period = 1 hour. When a
   class's subject has several teachers, an assignment's own hour limit is used and
   the rest is split evenly. Inactive teachers are ignored.
@@ -184,7 +187,10 @@ Enter only what a school really knows:
    room: name, tag, seats, and its equipment — standard items (PCs with a number,
    projector / smart board, lab benches physique / SVT, sports ground / gym) or any
    item you type.
-2. **Levels**: total students and the maximum per class, plus their subjects and hours.
+2. **Levels**: total students and the maximum per class, plus their subjects — each with
+   its own hours (4 bac technique: 4 h mécanique; 4 lettres: 2 h arabe) and its week:
+   *every week*, or *week A* / *week B* for subjects that alternate in the same period
+   (1ère: Pensée islamique in week A, Éducation artistique in week B).
 3. **Subjects**: the equipment each one needs, if any (Informatique → PCs,
    Technologie → Technology workshop, Éducation physique → Sports ground / gym).
    Their lessons go only to rooms that have it.

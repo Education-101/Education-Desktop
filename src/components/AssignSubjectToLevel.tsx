@@ -13,11 +13,16 @@ import {
 } from 'lucide-react';
 import { Level } from '../types/levelTypes';
 import { Subject } from '../types/subjectTypes';
+import { CurriculumItem, WEEK_LABELS, WeekType } from '../types/levelSubjectType';
+import { errorMessage } from '../utils/errors';
+
+type Plan = { hoursPerWeek: number; week: WeekType };
+const DEFAULT_PLAN: Plan = { hoursPerWeek: 2, week: 'EVERY' };
 
 interface AssignSubjectsToLevelProps {
   level: Level;
   availableSubjects: Subject[];
-  onSave: (levelId: number, subjectIds: number[]) => Promise<void>;
+  onSave: (levelId: number, items: CurriculumItem[]) => Promise<void>;
   onCancel: () => void;
   isLoading?: boolean;
 }
@@ -30,10 +35,10 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
   isLoading = false,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedSubjects, setSelectedSubjects] = useState<Set<number>>(
-    new Set(),
-  );
+  // subjectId → its hours and week in this level
+  const [selectedSubjects, setSelectedSubjects] = useState<Map<number, Plan>>(new Map());
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
   
   // Lazy loading states
@@ -43,8 +48,9 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
   // Initialize selected subjects from level data
   useEffect(() => {
     if (level?.levelSubjects) {
-      const subjectIds = level.levelSubjects.map((ls) => ls.subject.id);
-      setSelectedSubjects(new Set(subjectIds));
+      setSelectedSubjects(
+        new Map(level.levelSubjects.map((ls) => [ls.subject.id, { hoursPerWeek: ls.hoursPerWeek, week: ls.week ?? 'EVERY' }])),
+      );
     }
   }, [level]);
 
@@ -73,31 +79,39 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
   // Toggle subject selection
   const toggleSubject = (subjectId: number) => {
     setSelectedSubjects((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(subjectId)) {
-        newSet.delete(subjectId);
-      } else {
-        newSet.add(subjectId);
-      }
-      return newSet;
+      const next = new Map(prev);
+      if (next.has(subjectId)) next.delete(subjectId);
+      else next.set(subjectId, DEFAULT_PLAN);
+      return next;
     });
   };
+
+  const setPlan = (subjectId: number, change: Partial<Plan>) =>
+    setSelectedSubjects((prev) => new Map(prev).set(subjectId, { ...(prev.get(subjectId) ?? DEFAULT_PLAN), ...change }));
+
+  // periods a class of this level uses per week: A and B subjects share theirs
+  const plans = [...selectedSubjects.values()];
+  const hoursIn = (week: WeekType) => plans.filter((p) => p.week === week).reduce((n, p) => n + p.hoursPerWeek, 0);
+  const weekA = hoursIn('A');
+  const weekB = hoursIn('B');
+  const periodsPerWeek = hoursIn('EVERY') + Math.max(weekA, weekB);
 
   // Handle save
   const handleSave = async () => {
     if (!level?.id) return;
 
     setIsSaving(true);
+    setSaveError(null);
     try {
-      const subjectIds = Array.from(selectedSubjects);
-      await onSave(level.id, subjectIds);
+      const items = [...selectedSubjects].map(([subjectId, plan]) => ({ subjectId, ...plan }));
+      await onSave(level.id, items);
 
       setShowSuccess(true);
       setTimeout(() => {
         onCancel();
       }, 1500);
     } catch (error) {
-      console.error('Failed to assign subjects:', error);
+      setSaveError(errorMessage(error, 'Saving the subjects failed'));
     } finally {
       setIsSaving(false);
     }
@@ -204,6 +218,12 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
             </div>
           </div>
         </div>
+
+        {saveError && (
+          <div role="alert" className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
+            {saveError}
+          </div>
+        )}
 
         {/* Success Message */}
         {showSuccess && (
@@ -380,8 +400,18 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
                 <p className="text-sm text-slate-600 mt-1">
                   {selectedSubjects.size} subject
                   {selectedSubjects.size !== 1 ? 's' : ''} assigned to this
-                  level
+                  level · {periodsPerWeek} periods a week
                 </p>
+                <p className="text-xs text-slate-500 mt-2">
+                  Set each subject's hours. <strong>Week A</strong> and <strong>Week B</strong> subjects alternate in the
+                  same periods: e.g. Islamic (A) one week, Art (B) the next.
+                </p>
+                {(weekA > 0 || weekB > 0) && weekA !== weekB && (
+                  <p role="status" className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2 mt-2">
+                    Week A has {weekA} h and week B {weekB} h: {Math.abs(weekA - weekB)} period
+                    {Math.abs(weekA - weekB) === 1 ? ' stays' : 's stay'} free in week {weekA < weekB ? 'A' : 'B'}.
+                  </p>
+                )}
               </div>
 
               <div className="p-4 max-h-[500px] overflow-y-auto">
@@ -389,16 +419,19 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
                   <div className="space-y-2">
                     {availableSubjects
                       .filter((subject) => selectedSubjects.has(subject.id))
-                      .map((subject, index) => (
+                      .map((subject, index) => {
+                        const plan = selectedSubjects.get(subject.id) ?? DEFAULT_PLAN;
+                        return (
                         <div
                           key={subject.id}
-                          className="group flex items-center justify-between p-3 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
+                          className="group p-3 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
                           style={{
                             animation: `fadeIn 0.2s ease-in-out ${
                               index * 0.05
                             }s backwards`,
                           }}
                         >
+                          <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3 flex-1 min-w-0">
                             <div
                               className={`w-10 h-10 rounded-lg bg-gradient-to-br ${getBranchStyle(
@@ -423,8 +456,34 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
                           >
                             <X className="w-4 h-4" />
                           </button>
+                          </div>
+                          <div className="flex items-center gap-2 mt-2 pl-[52px]">
+                            <label className="flex items-center gap-1 text-xs text-slate-600">
+                              <input
+                                type="number"
+                                min={1}
+                                max={40}
+                                aria-label={`Hours of ${subject.name}`}
+                                value={plan.hoursPerWeek}
+                                onChange={(e) => setPlan(subject.id, { hoursPerWeek: Math.max(1, Math.min(40, Number(e.target.value) || 1)) })}
+                                className="w-14 px-2 py-1 border border-slate-300 rounded-md text-sm bg-white"
+                              />
+                              h
+                            </label>
+                            <select
+                              aria-label={`Week of ${subject.name}`}
+                              value={plan.week}
+                              onChange={(e) => setPlan(subject.id, { week: e.target.value as WeekType })}
+                              className="flex-1 px-2 py-1 border border-slate-300 rounded-md text-sm bg-white"
+                            >
+                              {(Object.keys(WEEK_LABELS) as WeekType[]).map((w) => (
+                                <option key={w} value={w}>{WEEK_LABELS[w]}</option>
+                              ))}
+                            </select>
+                          </div>
                         </div>
-                      ))}
+                        );
+                      })}
                   </div>
                 ) : (
                   <div className="text-center py-12">

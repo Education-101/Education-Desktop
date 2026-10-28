@@ -26,6 +26,7 @@ export const generateAndSaveTimetable = async (db: Db, schoolId: number) => {
         teacherId: p.teacherId,
         classroomId: p.roomId,
         timeSlotId: p.slotId,
+        week: p.week,
         dayOfWeek: day.get(p.slotId) as number,
         generatedAt,
       })),

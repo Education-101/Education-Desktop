@@ -1,4 +1,4 @@
-import type { Placement, TimetableInput, TimetableResult, Unplaced } from './types';
+import type { Placement, TimetableInput, TimetableResult, Unplaced, WeekType } from './types';
 
 /*
  * Timetable generator.
@@ -7,8 +7,14 @@ import type { Placement, TimetableInput, TimetableResult, Unplaced } from './typ
  * one place per period; teachers only teach inside their availability and up
  * to their weekly limit; a room must seat the whole class.
  *
- * Preferences (scored, lower is better): a subject spread over different days,
- * early periods first so days have no gaps, each class kept in one home room.
+ * Alternating subjects: the timetable is a two-week cycle (A, B). An every-week
+ * lesson takes its period in both weeks; an A or B lesson only in its week, so
+ * a class's A lesson and B lesson can share one period (Islamic in week A, Art
+ * in week B). Teachers' limits hold in each week.
+ *
+ * Preferences (scored, lower is better): an A lesson paired with a B lesson,
+ * a subject spread over different days, early periods first so days have no
+ * gaps, each class kept in one home room.
  *
  * Method: place the hardest lessons first, each in its best-scoring period;
  * when a lesson fits nowhere, try moving the lessons blocking a period.
@@ -19,6 +25,11 @@ import type { Placement, TimetableInput, TimetableResult, Unplaced } from './typ
 const SAME_DAY_PENALTY = 100; // same subject twice on one day
 const LATE_PENALTY = 4; // per period later in the day
 const ROOM_CHANGE_PENALTY = 2; // not the class's home room
+const UNPAIRED_PENALTY = 150; // an A lesson with nothing in week B at that period (or B without A)
+
+type Week = 'A' | 'B';
+const weeksOf = (week: WeekType | undefined): Week[] => (week === 'A' || week === 'B' ? [week] : ['A', 'B']);
+const otherWeek = (week: WeekType | undefined): Week | null => (week === 'A' ? 'B' : week === 'B' ? 'A' : null);
 
 
 /** Small deterministic PRNG (mulberry32). */
@@ -83,12 +94,18 @@ export const generateTimetable = (
   );
 
   const attempt = (rng: () => number) => {
-    const classAt = new Map<string, number>(); // "classId:slotId" → unit
+    // "id:slotId:week" → unit; an every-week unit is in both weeks
+    const classAt = new Map<string, number>();
     const teacherAt = new Map<string, number>();
     const roomAt = new Map<string, number>();
     const unitSlot = new Map<number, Slot>();
     const unitRoom = new Map<number, number | null>();
-    const teacherLoad = new Map<number, number>();
+    const teacherLoad = new Map<string, number>(); // "teacherId:week" → periods
+    const loadOf = (teacherId: number, w: Week) => teacherLoad.get(`${teacherId}:${w}`) ?? 0;
+    const full = (l: Lesson) =>
+      weeksOf(l.week).some((w) => loadOf(l.teacherId, w) >= teacherById.get(l.teacherId)!.maxHoursPerWeek);
+    const roomFree = (roomId: number, l: Lesson, s: Slot) =>
+      weeksOf(l.week).every((w) => !roomAt.has(`${roomId}:${s.id}:${w}`));
     const subjectDay = new Map<string, number>(); // "class:subject:day" → count
     const homeRoom = new Map<number, number>();
 
@@ -102,10 +119,10 @@ export const generateTimetable = (
         // lab subjects: only a free room of their type
         const lab = roomsOfType
           .get(type)!
-          .find((r) => r.capacity >= size && !roomAt.has(`${r.id}:${s.id}`));
+          .find((r) => r.capacity >= size && roomFree(r.id, l, s));
         return lab ? { ok: true, roomId: lab.id } : { ok: false, roomId: null };
       }
-      const free = roomsBySize.filter((r) => r.capacity >= size && !roomAt.has(`${r.id}:${s.id}`));
+      const free = roomsBySize.filter((r) => r.capacity >= size && roomFree(r.id, l, s));
       const home = homeRoom.get(l.classId);
       // own home room, else one no other class calls home, else any that fits
       const claimed = new Set(homeRoom.values());
@@ -116,7 +133,14 @@ export const generateTimetable = (
       return room ? { ok: true, roomId: room.id } : { ok: false, roomId: null };
     };
 
+    /** An A (or B) lesson with nothing in the other week at this period. */
+    const unpaired = (l: Lesson, s: Slot) => {
+      const other = otherWeek(l.week);
+      return other !== null && !classAt.has(`${l.classId}:${s.id}:${other}`);
+    };
+
     const score = (l: Lesson, s: Slot, roomId: number | null) =>
+      (unpaired(l, s) ? UNPAIRED_PENALTY : 0) +
       SAME_DAY_PENALTY * (subjectDay.get(sdKey(l, s)) ?? 0) +
       LATE_PENALTY * (s.slotNumber - 1) +
       (roomId !== null &&
@@ -127,23 +151,26 @@ export const generateTimetable = (
         : 0);
 
     const fits = (l: Lesson, s: Slot) =>
-      !classAt.has(`${l.classId}:${s.id}`) &&
-      !teacherAt.has(`${l.teacherId}:${s.id}`) &&
+      weeksOf(l.week).every(
+        (w) => !classAt.has(`${l.classId}:${s.id}:${w}`) && !teacherAt.has(`${l.teacherId}:${s.id}:${w}`),
+      ) &&
       available(l.teacherId, s) &&
-      (teacherLoad.get(l.teacherId) ?? 0) < teacherById.get(l.teacherId)!.maxHoursPerWeek;
+      !full(l);
 
     const commit = (u: number, s: Slot, roomId: number | null) => {
       const l = lessons[units[u]];
-      classAt.set(`${l.classId}:${s.id}`, u);
-      teacherAt.set(`${l.teacherId}:${s.id}`, u);
+      for (const w of weeksOf(l.week)) {
+        classAt.set(`${l.classId}:${s.id}:${w}`, u);
+        teacherAt.set(`${l.teacherId}:${s.id}:${w}`, u);
+        teacherLoad.set(`${l.teacherId}:${w}`, loadOf(l.teacherId, w) + 1);
+        if (roomId !== null) roomAt.set(`${roomId}:${s.id}:${w}`, u);
+      }
       if (roomId !== null) {
-        roomAt.set(`${roomId}:${s.id}`, u);
         // a class's home room is an ordinary room, never a lab it visits
         if (!requiredType(l) && !homeRoom.has(l.classId)) homeRoom.set(l.classId, roomId);
       }
       unitSlot.set(u, s);
       unitRoom.set(u, roomId);
-      teacherLoad.set(l.teacherId, (teacherLoad.get(l.teacherId) ?? 0) + 1);
       subjectDay.set(sdKey(l, s), (subjectDay.get(sdKey(l, s)) ?? 0) + 1);
     };
 
@@ -151,12 +178,14 @@ export const generateTimetable = (
       const l = lessons[units[u]];
       const s = unitSlot.get(u)!;
       const roomId = unitRoom.get(u);
-      classAt.delete(`${l.classId}:${s.id}`);
-      teacherAt.delete(`${l.teacherId}:${s.id}`);
-      if (roomId !== null && roomId !== undefined) roomAt.delete(`${roomId}:${s.id}`);
+      for (const w of weeksOf(l.week)) {
+        classAt.delete(`${l.classId}:${s.id}:${w}`);
+        teacherAt.delete(`${l.teacherId}:${s.id}:${w}`);
+        teacherLoad.set(`${l.teacherId}:${w}`, loadOf(l.teacherId, w) - 1);
+        if (roomId !== null && roomId !== undefined) roomAt.delete(`${roomId}:${s.id}:${w}`);
+      }
       unitSlot.delete(u);
       unitRoom.delete(u);
-      teacherLoad.set(l.teacherId, (teacherLoad.get(l.teacherId) ?? 1) - 1);
       subjectDay.set(sdKey(l, s), (subjectDay.get(sdKey(l, s)) ?? 1) - 1);
     };
 
@@ -179,15 +208,14 @@ export const generateTimetable = (
     /** Free a period by moving the lessons blocking it somewhere else. */
     const repair = (u: number) => {
       const l = lessons[units[u]];
-      const teacher = teacherById.get(l.teacherId)!;
-      if ((teacherLoad.get(l.teacherId) ?? 0) >= teacher.maxHoursPerWeek) return false;
+      if (full(l)) return false;
       for (const s of slots) {
         if (!available(l.teacherId, s)) continue;
         const blockers = [
           ...new Set(
-            [classAt.get(`${l.classId}:${s.id}`), teacherAt.get(`${l.teacherId}:${s.id}`)].filter(
-              (b): b is number => b !== undefined,
-            ),
+            weeksOf(l.week)
+              .flatMap((w) => [classAt.get(`${l.classId}:${s.id}:${w}`), teacherAt.get(`${l.teacherId}:${s.id}:${w}`)])
+              .filter((b): b is number => b !== undefined),
           ),
         ];
         if (blockers.length === 0) continue; // blocked by rooms only
@@ -224,7 +252,14 @@ export const generateTimetable = (
 
     const placements: Placement[] = [...unitSlot].map(([u, s]) => {
       const l = lessons[units[u]];
-      return { classId: l.classId, subjectId: l.subjectId, teacherId: l.teacherId, slotId: s.id, roomId: unitRoom.get(u) ?? null };
+      return {
+        classId: l.classId,
+        subjectId: l.subjectId,
+        teacherId: l.teacherId,
+        slotId: s.id,
+        roomId: unitRoom.get(u) ?? null,
+        week: l.week === 'A' || l.week === 'B' ? l.week : 'EVERY',
+      };
     });
     let penalty = 0;
     for (const count of subjectDay.values()) penalty += SAME_DAY_PENALTY * Math.max(0, count - 1);
@@ -232,6 +267,7 @@ export const generateTimetable = (
       const room = unitRoom.get(u);
       penalty += LATE_PENALTY * (s.slotNumber - 1);
       const lesson = lessons[units[u]];
+      if (unpaired(lesson, s)) penalty += UNPAIRED_PENALTY;
       if (room !== null && !requiredType(lesson) && room !== homeRoom.get(lesson.classId)) {
         penalty += ROOM_CHANGE_PENALTY;
       }
@@ -242,7 +278,7 @@ export const generateTimetable = (
       const teacher = teacherById.get(l.teacherId)!;
       const cls = classById.get(l.classId)!;
       if (!slots.some((s) => available(l.teacherId, s))) return `${teacher.name} has no available periods`;
-      if ((teacherLoad.get(l.teacherId) ?? 0) >= teacher.maxHoursPerWeek) {
+      if (full(l)) {
         return `${teacher.name} has reached the ${teacher.maxHoursPerWeek} h/week limit`;
       }
       const bothFree = slots.filter((s) => fits(l, s));

@@ -17,7 +17,7 @@ export const loadSnapshot = async (db: Db, schoolId: number): Promise<SchoolSnap
     db.subject.findMany({ where: { schoolId }, select: { id: true, name: true, requiredEquipment: true } }),
     db.level.findMany({
       where: { schoolId },
-      include: { levelSubjects: { select: { subjectId: true, hoursPerWeek: true } } },
+      include: { levelSubjects: { select: { subjectId: true, hoursPerWeek: true, week: true } } },
       orderBy: [{ levelNumber: 'asc' }, { branch: 'asc' }],
     }),
     db.class.findMany({

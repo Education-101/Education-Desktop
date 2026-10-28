@@ -1,4 +1,4 @@
-import { LevelSubject } from './levelSubjectType';
+import { CurriculumItem, LevelSubject } from './levelSubjectType';
 // Level Types
 export interface Level {
   id: number;
@@ -41,6 +41,6 @@ export interface GetLevelResult {
 }
 export interface AssignSubjectsPayload {
   levelId: number;
-      subjects: number[];
-      hoursPerWeek?: number;
+  /** each subject with its own hours and week */
+  items: CurriculumItem[];
 }

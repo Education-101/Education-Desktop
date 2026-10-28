@@ -195,11 +195,20 @@ model Level {
 }
 // ============ LevelSubject  ============
 
+enum WeekType {
+  EVERY
+  A
+  B
+}
+
 model LevelSubject {
   id            Int       @id @default(autoincrement())
   levelId       Int
   subjectId     Int
   hoursPerWeek  Int       @default(2)
+  /// EVERY = each week; A / B = only in week A or week B. An A subject and a
+  /// B subject share the same periods (Islamic one week, Art the next).
+  week          WeekType  @default(EVERY)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -343,6 +352,7 @@ model Timetable {
   classroomId   Int?      // null when the school records no classrooms
   dayOfWeek     Int       // 0=Monday, 5=Saturday
   timeSlotId    Int
+  week          WeekType  @default(EVERY) // A / B lessons alternate in the same period
   roomNumber    String?   // Alternative: specific room number
   generatedAt   DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -355,9 +365,9 @@ model Timetable {
   timeSlot      TimeSlot  @relation(fields: [timeSlotId], references: [id], onDelete: Cascade)
 
   // Ensure no overlaps
-  @@unique([classId, dayOfWeek, timeSlotId]) // No class double booking
-  @@unique([teacherId, dayOfWeek, timeSlotId]) // No teacher double booking
-  @@unique([classroomId, dayOfWeek, timeSlotId]) // No room double booking
+  @@unique([classId, dayOfWeek, timeSlotId, week]) // No class double booking
+  @@unique([teacherId, dayOfWeek, timeSlotId, week]) // No teacher double booking
+  @@unique([classroomId, dayOfWeek, timeSlotId, week]) // No room double booking
   
   @@index([schoolId])
   @@index([classId])

@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { levelSchema } from '../utils/validationSchema';
 import { Level, LevelFormData } from '../types/levelTypes';
+import { CurriculumItem } from '../types/levelSubjectType';
 import { FormErrors } from '../types/types';
 import {
   assignLevelSubjects,
@@ -179,19 +180,9 @@ export const useLevelForm = ({
     if (!window.confirm('Delete this level?')) return;
     await dispatch(deleteLevel(id)).unwrap();
   };
-const handleAssignSubjectsToLevel = async (
-  levelId: number,
-  selectedSubjects: number[]
-) => {
-  dispatch(
-    assignLevelSubjects({
-      levelId,
-      subjects: selectedSubjects,
-    })
-  );
-
-
-
+  /** Save a level's subjects with their hours and week; throws the server's message. */
+  const handleAssignSubjectsToLevel = async (levelId: number, items: CurriculumItem[]) => {
+    await dispatch(assignLevelSubjects({ levelId, items })).unwrap();
   };
   return {
     formData,

@@ -9,6 +9,7 @@ import AssignSubjectsToLevel from '../components/AssignSubjectToLevel';
 import { useLevelForm } from '../hooks/useLevel';
 import LoadingScreen from '../components/LoadingScreen';
 import { errorMessage } from '../utils/errors';
+import { CurriculumItem } from '../types/levelSubjectType';
 
 const AssignSubjectsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -69,13 +70,9 @@ const AssignSubjectsPage: React.FC = () => {
   }, [pickedLevel, levels, id]);
 
   // Handle save assignments
-  const handleSaveAssignments = async (
-    levelId: number,
-    subjectIds: number[],
-  ) => {
+  const handleSaveAssignments = async (levelId: number, items: CurriculumItem[]) => {
     try {
-      console.log('Assigning subjects:', { levelId, subjectIds });
-      await handleAssignSubjectsToLevel(levelId, subjectIds);
+      await handleAssignSubjectsToLevel(levelId, items);
 
       // Refresh levels to get updated data
       await dispatch(

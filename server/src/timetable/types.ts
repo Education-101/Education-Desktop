@@ -1,3 +1,6 @@
+/** EVERY = each week; A / B = alternate weeks (an A and a B lesson share a period). */
+export type WeekType = 'EVERY' | 'A' | 'B';
+
 /** What the generator needs — plain data, no database. */
 export interface TimetableInput {
   slots: { id: number; dayOfWeek: number; startTime: string; endTime: string; slotNumber: number }[];
@@ -21,7 +24,9 @@ export interface TimetableInput {
     teacherId: number | null; // null = nobody assigned yet
     /** Must use a room with this equipment (e.g. "PCs"); ignored if no room has it */
     requiredEquipment?: string | null;
+    /** lessons per week; for an A / B subject, lessons in its week */
     periods: number;
+    week?: WeekType;
   }[];
 }
 
@@ -31,6 +36,7 @@ export interface Placement {
   teacherId: number;
   slotId: number;
   roomId: number | null;
+  week: WeekType;
 }
 
 export interface Unplaced {

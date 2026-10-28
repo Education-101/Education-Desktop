@@ -354,7 +354,10 @@ const LevelPage: React.FC = () => {
                                       {levelSubject.subject.name}
                                     </h5>
                                     <p className="text-xs text-slate-500">
-                                      Code: {levelSubject.subject.code}
+                                      {levelSubject.hoursPerWeek} h
+                                      {levelSubject.week === 'A' || levelSubject.week === 'B'
+                                        ? ` · week ${levelSubject.week} only`
+                                        : ' every week'}
                                     </p>
                                   </div>
                                 </div>
@@ -570,7 +573,10 @@ const LevelPage: React.FC = () => {
                                       {levelSubject.subject.name}
                                     </h5>
                                     <p className="text-xs text-slate-500">
-                                      Code: {levelSubject.subject.code}
+                                      {levelSubject.hoursPerWeek} h
+                                      {levelSubject.week === 'A' || levelSubject.week === 'B'
+                                        ? ` · week ${levelSubject.week} only`
+                                        : ' every week'}
                                     </p>
                                   </div>
                                 </div>

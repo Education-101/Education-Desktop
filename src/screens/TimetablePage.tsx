@@ -10,6 +10,8 @@ interface Entry {
   id: number;
   dayOfWeek: number;
   timeSlotId: number;
+  /** A / B: taught every other week, sharing the period with the other week's lesson */
+  week?: "EVERY" | "A" | "B";
   class: { id: number; name: string };
   subject: { id: number; name: string };
   teacher: { id: number; name: string };
@@ -124,15 +126,19 @@ const TimetablePage: React.FC = () => {
   const subjectIds = [...new Set(entries.map((e) => e.subject.id))].sort((a, b) => a - b);
   const colour = (subjectId: number) => PALETTE[subjectIds.indexOf(subjectId) % PALETTE.length];
 
+  /** Lessons in this period: one, or a week-A and a week-B lesson. */
   const cell = (day: number, period: TimeSlotRecord) => {
     const slot = slots.find((s) => s.dayOfWeek === day && s.startTime === period.startTime && s.endTime === period.endTime);
-    if (!slot) return null;
-    return entries.find(
-      (e) =>
-        e.timeSlotId === slot.id &&
-        (view === "class" ? e.class.id : view === "teacher" ? e.teacher.id : e.classroom?.id) === selected,
-    );
+    if (!slot) return [];
+    return entries
+      .filter(
+        (e) =>
+          e.timeSlotId === slot.id &&
+          (view === "class" ? e.class.id : view === "teacher" ? e.teacher.id : e.classroom?.id) === selected,
+      )
+      .sort((a, b) => (a.week ?? "EVERY").localeCompare(b.week ?? "EVERY"));
   };
+  const alternating = entries.some((e) => e.week === "A" || e.week === "B");
 
   const missing = info.requested - info.placed;
 
@@ -313,12 +319,22 @@ const TimetablePage: React.FC = () => {
                       {p.startTime}–{p.endTime}
                     </td>
                     {days.map((d) => {
-                      const e = cell(d, p);
+                      const lessons = cell(d, p);
                       return (
-                        <td key={d} className="px-2 py-1.5 align-top">
-                          {e && (
-                            <div className={`border rounded-lg px-2 py-1.5 ${colour(e.subject.id)}`}>
-                              <p className="font-semibold leading-tight">{e.subject.name}</p>
+                        <td key={d} className="px-2 py-1.5 align-top space-y-1">
+                          {lessons.map((e) => (
+                            <div key={e.id} className={`border rounded-lg px-2 py-1.5 ${colour(e.subject.id)}`}>
+                              <p className="font-semibold leading-tight">
+                                {e.subject.name}
+                                {(e.week === "A" || e.week === "B") && (
+                                  <span
+                                    title={`Week ${e.week} only`}
+                                    className="ml-1.5 inline-block px-1.5 rounded bg-white/70 border border-current text-[10px] font-bold align-middle"
+                                  >
+                                    {e.week}
+                                  </span>
+                                )}
+                              </p>
                               <p className="text-xs opacity-80">
                                 {view === "class" && e.teacher.name}
                                 {view === "teacher" && e.class.name}
@@ -326,7 +342,7 @@ const TimetablePage: React.FC = () => {
                                 {view !== "room" && e.classroom && ` · ${(e.classroom.code ?? e.classroom.name)}`}
                               </p>
                             </div>
-                          )}
+                          ))}
                         </td>
                       );
                     })}
@@ -334,6 +350,12 @@ const TimetablePage: React.FC = () => {
                 ))}
               </tbody>
             </table>
+            {alternating && (
+              <p className="px-4 py-3 text-xs text-gray-600 border-t border-gray-100">
+                <strong>A</strong> = week A only (weeks 1, 3, 5…), <strong>B</strong> = week B only (weeks 2, 4, 6…).
+                Lessons without a letter are every week.
+              </p>
+            )}
           </div>
         </>
       )}

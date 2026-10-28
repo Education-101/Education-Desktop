@@ -2,8 +2,11 @@ import { http } from './http';
 
 export type LevelSubjectAssignData = {
   levelId: number;
-  subjects: number[];
+  /** new subjects get hoursPerWeek; ignored when items are sent */
+  subjects?: number[];
   hoursPerWeek?: number;
+  /** each subject's own hours, and week: EVERY, or A / B to alternate in one period */
+  items?: { subjectId: number; hoursPerWeek: number; week: 'EVERY' | 'A' | 'B' }[];
 };
 
 export type LevelSubjectUnassignData = {

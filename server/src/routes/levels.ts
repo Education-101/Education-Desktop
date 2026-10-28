@@ -37,6 +37,7 @@ const formatCurriculum = (rows: CurriculumRow[]) =>
     levelId: ls.levelId,
     subjectId: ls.subjectId,
     hoursPerWeek: ls.hoursPerWeek,
+    week: ls.week,
     subject: ls.subject,
   }));
 
@@ -183,15 +184,32 @@ export const levelItemRoutes =
       };
     });
 
-    /** Replace the level's subject list with exactly `subjects`. */
+    /**
+     * Replace the level's subject list. Either
+     *   { items: [{ subjectId, hoursPerWeek, week }] } – each subject's own hours
+     *     and week (EVERY, or A / B for subjects that alternate in one period), or
+     *   { subjects: [ids], hoursPerWeek } – new subjects get these hours, others keep theirs.
+     */
     app.put('/levels/:levelId/subjects', access({ school: r.level('levelId') }), async (request) => {
       const { levelId } = LevelIdParams.parse(request.params);
-      const { subjects, hoursPerWeek } = z
+      const body = z
         .object({
-          subjects: z.array(z.number().int().positive()),
-          hoursPerWeek: z.number().int().positive().default(2),
+          subjects: z.array(z.number().int().positive()).optional(),
+          hoursPerWeek: z.number().int().positive().max(40).default(2),
+          items: z
+            .array(
+              z.object({
+                subjectId: z.number().int().positive(),
+                hoursPerWeek: z.number().int().min(1, 'Hours: at least 1').max(40),
+                week: z.enum(['EVERY', 'A', 'B']).default('EVERY'),
+              }),
+            )
+            .optional(),
         })
+        .refine((b) => b.subjects || b.items, 'Send subjects or items')
         .parse(request.body);
+      const items = body.items ?? (body.subjects ?? []).map((subjectId) => ({ subjectId, hoursPerWeek: body.hoursPerWeek, week: 'EVERY' as const }));
+      const subjects = [...new Set(items.map((i) => i.subjectId))];
 
       const level = await db.level.findUnique({ where: { id: levelId } });
       if (!level) throw notFound(`Level with ID ${levelId}`);
@@ -220,10 +238,20 @@ export const levelItemRoutes =
           });
         }
         if (toAssign.length > 0) {
+          const itemOf = new Map(items.map((i) => [i.subjectId, i]));
           await tx.levelSubject.createMany({
-            data: toAssign.map((subjectId) => ({ levelId, subjectId, hoursPerWeek })),
+            data: toAssign.map((subjectId) => ({ levelId, ...itemOf.get(subjectId)!, subjectId })),
             skipDuplicates: true,
           });
+        }
+        // with items, subjects already there take their new hours and week too
+        if (body.items) {
+          for (const item of body.items.filter((i) => existingIds.has(i.subjectId))) {
+            await tx.levelSubject.update({
+              where: { levelId_subjectId: { levelId, subjectId: item.subjectId } },
+              data: { hoursPerWeek: item.hoursPerWeek, week: item.week },
+            });
+          }
         }
         return tx.levelSubject.findMany({
           where: { levelId },

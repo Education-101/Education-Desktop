@@ -17,7 +17,8 @@ export interface SchoolSnapshot {
     minStudents: number | null;
     maxStudents: number | null;
     totalStudents: number | null;
-    curriculum: { subjectId: number; hoursPerWeek: number }[];
+    /** week: EVERY, or A / B for subjects taught every other week */
+    curriculum: { subjectId: number; hoursPerWeek: number; week?: 'EVERY' | 'A' | 'B' }[];
   }[];
   classes: { id: number; name: string; levelId: number; studentCount: number }[];
   assignments: {
