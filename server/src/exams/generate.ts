@@ -9,7 +9,8 @@ import type { ExamInput, ExamPlan, PlannedExam, UnplacedExam } from './types';
  * watches one room at a time, only when available; every room gets the
  * requested number of supervisors.
  *
- * Preferences: main subjects first in the session, at most one exam a day per
+ * Preferences: main subjects early in the session but never on two exam days
+ * in a row for a level (a lighter exam in between), at most one exam a day per
  * level while days are free (never two main ones the same day if avoidable),
  * mornings first, supervision shared evenly between teachers.
  */
@@ -17,16 +18,17 @@ import type { ExamInput, ExamPlan, PlannedExam, UnplacedExam } from './types';
 const SAME_DAY_PENALTY = 100; // per exam the level already has that day
 const TWO_MAIN_PENALTY = 200; // a second main exam on the same day
 const MAIN_LATE_PENALTY = 3; // per sitting later in the session, for main exams
+const MAIN_IN_A_ROW_PENALTY = 150; // a main exam the exam day before or after another main one
 const LATE_SITTING_PENALTY = 1; // afternoon after morning
 
-const toMinutes = (time: string) => {
+export const toMinutes = (time: string) => {
   const [h, m] = time.split(':').map(Number);
   return h * 60 + m;
 };
-const toTime = (minutes: number) =>
+export const toTime = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 /** 0 = Monday, like time slots. */
-const weekday = (date: string) => (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
+export const weekday = (date: string) => (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
 const hours = (minutes: number) => (minutes % 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60}` : `${minutes / 60} h`);
 
 export const planExams = (input: ExamInput): ExamPlan => {
@@ -43,6 +45,8 @@ export const planExams = (input: ExamInput): ExamPlan => {
   const roomsAt = new Map<string, Set<number>>(); // slot → rooms taken
   const teachersAt = new Map<string, Set<number>>(); // slot → teachers watching
   const examsOnDay = new Map<string, { all: number; main: number }>(); // "levelId@date"
+  const mainOnDay = (levelId: number, day: number) =>
+    day >= 0 && day < input.dates.length ? (examsOnDay.get(`${levelId}@${input.dates[day]}`)?.main ?? 0) : 0;
   const duties = new Map<number, number>(); // teacher → rooms watched
 
   const available = (teacher: ExamInput['teachers'][number], date: string, start: number, end: number) =>
@@ -110,7 +114,11 @@ export const planExams = (input: ExamInput): ExamPlan => {
       const day = examsOnDay.get(`${level.id}@${slot.date}`) ?? { all: 0, main: 0 };
       const score =
         SAME_DAY_PENALTY * day.all +
-        (subject.isMain ? TWO_MAIN_PENALTY * day.main + MAIN_LATE_PENALTY * (slot.day * sittings.length + slot.sitting) : 0) +
+        (subject.isMain
+          ? TWO_MAIN_PENALTY * day.main +
+            MAIN_IN_A_ROW_PENALTY * (mainOnDay(level.id, slot.day - 1) + mainOnDay(level.id, slot.day + 1)) +
+            MAIN_LATE_PENALTY * (slot.day * sittings.length + slot.sitting)
+          : 0) +
         LATE_SITTING_PENALTY * slot.sitting;
       if (best && score >= best.score) continue; // can't beat it; skip the allocation work
       const result = allocate(exam, slot);

@@ -5,7 +5,8 @@ import { access } from '../lib/auth';
 import { badRequest, conflict, notFound } from '../lib/errors';
 import { resolvers } from '../lib/resolvers';
 import { idParams, SchoolParams } from '../lib/validation';
-import { planExams } from '../exams/generate';
+import { examDates, planExams } from '../exams/generate';
+import { moveExam } from '../exams/move';
 import { loadExamInput } from '../exams/load';
 
 const Time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:MM, e.g. 08:30');
@@ -131,6 +132,84 @@ export const examSessionItemRoutes =
       const session = await db.examSession.findUnique({ where: { id }, include: sessionInclude });
       if (!session) throw notFound('Exam session');
       return { success: true, data: { session, papers: await timetableOf(db, id) } };
+    });
+
+    /**
+     * Move a level's exam to another day / sitting (drag and drop). If the level
+     * already has an exam there, the two swap. Rooms and supervisors follow.
+     */
+    app.post('/exam-sessions/:id/move', access({ school: r.examSession() }), async (request) => {
+      const { id } = Params.parse(request.params);
+      const move = z
+        .object({ levelId: z.number().int().positive(), subjectId: z.number().int().positive(), date: DateText, startTime: Time })
+        .parse(request.body);
+      const session = await db.examSession.findUnique({ where: { id }, include: { sittings: true } });
+      if (!session) throw notFound('Exam session');
+      const [papers, rooms, teachers, levels, subjects] = await Promise.all([
+        db.examPaper.findMany({
+          where: { sessionId: id },
+          include: { supervisors: { select: { teacherId: true } }, class: { select: { name: true, studentCount: true } } },
+        }),
+        db.classroom.findMany({ where: { schoolId: session.schoolId }, select: { id: true, capacity: true, labs: true } }),
+        db.teacher.findMany({
+          where: { schoolId: session.schoolId, NOT: { status: 'Inactive' } },
+          select: { id: true, availability: { select: { dayOfWeek: true, startTime: true, endTime: true } } },
+        }),
+        db.level.findMany({ where: { schoolId: session.schoolId }, select: { id: true, levelNumber: true, branch: true } }),
+        db.subject.findMany({ where: { schoolId: session.schoolId }, select: { id: true, name: true } }),
+      ]);
+      const levelName = new Map(levels.map((l) => [l.id, `Level ${l.levelNumber}${l.branch ? ` – ${l.branch}` : ''}`]));
+      const subjectName = new Map(subjects.map((s) => [s.id, s.name]));
+      const className = new Map(papers.map((p) => [p.classId, p.class.name]));
+
+      const result = moveExam(
+        {
+          dates: examDates(session.startDate, session.endDate, session.days),
+          sittings: session.sittings,
+          papers: papers.map((p) => ({
+            id: p.id,
+            levelId: p.levelId,
+            classId: p.classId,
+            subjectId: p.subjectId,
+            date: p.date,
+            startTime: p.startTime,
+            endTime: p.endTime,
+            classroomId: p.classroomId,
+            supervisorIds: p.supervisors.map((s) => s.teacherId),
+          })),
+          classSize: new Map(papers.map((p) => [p.classId, p.class.studentCount])),
+          rooms: rooms.map(({ labs, ...room }) => ({ ...room, isLab: labs.length > 0 })),
+          teachers,
+          supervisorsPerRoom: session.supervisorsPerRoom,
+          names: {
+            level: (levelId) => levelName.get(levelId) ?? 'This level',
+            subject: (subjectId) => subjectName.get(subjectId) ?? 'exam',
+            class: (classId) => className.get(classId) ?? 'a class',
+          },
+        },
+        move,
+      );
+      if (!result.ok) throw conflict(result.error);
+
+      await db.$transaction(async (tx) => {
+        for (const p of result.papers) {
+          await tx.examPaper.update({
+            where: { id: p.id },
+            data: { date: p.date, startTime: p.startTime, endTime: p.endTime, classroomId: p.classroomId },
+          });
+          await tx.examSupervisor.deleteMany({ where: { paperId: p.id } });
+        }
+        await tx.examSupervisor.createMany({
+          data: result.papers.flatMap((p) => p.supervisorIds.map((teacherId) => ({ paperId: p.id, teacherId }))),
+        });
+      });
+      return {
+        success: true,
+        data: {
+          papers: await timetableOf(db, id),
+          swappedWith: result.swappedWith === null ? null : (subjectName.get(result.swappedWith) ?? null),
+        },
+      };
     });
 
     /** Plan the session's exams and replace the saved exam timetable. */

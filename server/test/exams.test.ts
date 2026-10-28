@@ -79,15 +79,15 @@ describe('exam planner', () => {
     expect(plan.stats).toMatchObject({ examsRequested: 7, examsPlaced: 7, papers: 2 * 4 + 3 * 3, supervisions: 2 * (2 * 4 + 3 * 3) });
   });
 
-  it('puts main subjects first and keeps one exam a day per level while it can', () => {
+  it('never puts main exams on two exam days in a row, and keeps one exam a day per level', () => {
     const input = base();
     const plan = planExams(input);
     for (const level of input.levels) {
       const isMain = (subjectId: number) => level.subjects.find((s) => s.subjectId === subjectId)!.isMain;
       const mine = plan.exams.filter((e) => e.levelId === level.id);
-      const mainDates = mine.filter((e) => isMain(e.subjectId)).map((e) => e.date);
-      const otherDates = mine.filter((e) => !isMain(e.subjectId)).map((e) => e.date);
-      expect(Math.max(...mainDates.map(Date.parse))).toBeLessThan(Math.min(...otherDates.map(Date.parse)));
+      const mainDays = mine.filter((e) => isMain(e.subjectId)).map((e) => input.dates.indexOf(e.date)).sort();
+      for (let i = 1; i < mainDays.length; i++) expect(mainDays[i] - mainDays[i - 1]).toBeGreaterThan(1);
+      expect(mainDays[0]).toBe(0); // and the session starts with a main one
       expect(new Set(mine.map((e) => e.date)).size).toBe(mine.length); // one a day
     }
   });

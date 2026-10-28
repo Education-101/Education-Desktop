@@ -221,17 +221,25 @@ Page: **Exams**. Logic: `server/src/exams/generate.ts` (pure), tests: `server/te
 3. **Plan exams**. Every class of a level sits a subject's exam at the same time, each class
    in its own room big enough for it, with that many supervisors (any free teacher, shared
    evenly; teachers' availability is respected). A level has one exam at a time, main
-   subjects come first and at most one exam a day while days are free. Anything that
+   subjects start the session but never on two exam days in a row (a lighter exam goes
+   between them), and at most one exam a day while days are free. Anything that
    can't be planned is listed with the reason (no sitting long enough, not enough rooms or
    supervisors, no free sitting left).
 
-View the plan by level (days × sittings, with each class's room and supervisors), by class,
-or by supervisor (their duties), and print it.
+View the plan by level (days × sittings, with each class's room and supervisors), by class
+(the class's own exam table, e.g. 1A), or by supervisor (their duties). **Print all classes**
+prints one page per class.
+
+**Move an exam by dragging it** to another day or sitting (by level or by class view): the
+whole level moves; dropped on the level's other exam, the two swap. Rooms and supervisors
+are kept when free at the new time, otherwise replaced; a move that would break a rule is
+refused with the reason (doesn't fit the sitting, no free room, not enough supervisors).
 
      /schools/:schoolId/exam-sessions          list, create
      /exam-sessions/:id                        update, delete
      /exam-sessions/:id/timetable              the saved exam timetable
      /exam-sessions/:id/generate               plan it (replaces the saved one)
+     /exam-sessions/:id/move                   move / swap one level's exam
 
 The demo's Lycée Lkbir has its main subjects marked and two sessions (Semester 1 and
 Semester 2 exams, 2 supervisors a room): after the one-click timetable, **Plan exams**

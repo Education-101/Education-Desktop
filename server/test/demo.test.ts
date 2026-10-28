@@ -93,13 +93,16 @@ describe('demo data', () => {
     expect(unplaced).toEqual([]);
     expect(papers.every((p: { supervisors: unknown[]; classroom: unknown }) => p.supervisors.length === 2 && p.classroom)).toBe(true);
 
-    // bac Math: Maths and Physique are main, and come before its other exams
+    // bac Math: Maths and Physique are main, never on two exam days in a row for any class
     type Paper = { class: { name: string }; subject: { name: string }; isMain: boolean; date: string; startTime: string };
     const fourM1 = papers.filter((p: Paper) => p.class.name === '4M1');
     expect(fourM1.filter((p: Paper) => p.isMain).map((p: Paper) => p.subject.name).sort()).toEqual(['Mathématiques', 'Sciences physiques']);
-    const when = (p: Paper) => `${p.date} ${p.startTime}`;
-    const lastMain = fourM1.filter((p: Paper) => p.isMain).map(when).sort().at(-1)!;
-    expect(fourM1.filter((p: Paper) => !p.isMain).every((p: Paper) => when(p) > lastMain)).toBe(true);
+    const examDays = [...new Set(papers.map((p: Paper) => p.date))].sort();
+    const classes = [...new Set(papers.map((p: Paper) => p.class.name))];
+    for (const name of classes) {
+      const days = [...new Set(papers.filter((p: Paper) => p.class.name === name && p.isMain).map((p: Paper) => examDays.indexOf(p.date)))].sort((a, b) => (a as number) - (b as number)) as number[];
+      for (let i = 1; i < days.length; i++) expect(days[i] - days[i - 1], `${name} main exams in a row`).toBeGreaterThan(1);
+    }
   }, 120_000);
 
   it('Riverside shows the planted problems', async () => {

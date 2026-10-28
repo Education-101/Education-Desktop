@@ -20,4 +20,7 @@ export const examsApi = {
   getExamTimetable: (id: number) => http.get(`/exam-sessions/${id}/timetable`),
   /** Plans the session's exams (rooms and supervisors) and replaces the saved ones. */
   generateExams: (id: number) => http.post(`/exam-sessions/${id}/generate`, {}),
+  /** Move a level's exam to another day and sitting; swaps with the level's exam already there. */
+  moveExam: (id: number, move: { levelId: number; subjectId: number; date: string; startTime: string }) =>
+    http.post(`/exam-sessions/${id}/move`, move),
 };

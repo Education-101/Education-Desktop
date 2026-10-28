@@ -61,6 +61,118 @@ const niceDate = (date: string) =>
   new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
 const room = (p: Paper) => (p.classroom ? p.classroom.code ?? p.classroom.name : "—");
 
+/** Every exam day of a session (its weekdays between the first and last day). */
+const sessionDates = (session: Session) => {
+  const dates: string[] = [];
+  const end = new Date(`${session.endDate}T00:00:00Z`);
+  for (let d = new Date(`${session.startDate}T00:00:00Z`); d <= end && dates.length < 120; d.setUTCDate(d.getUTCDate() + 1)) {
+    if (session.days.includes((d.getUTCDay() + 6) % 7)) dates.push(d.toISOString().slice(0, 10));
+  }
+  return dates;
+};
+
+const MainStar = () => <Star aria-label="Main subject" className="w-3.5 h-3.5 text-indigo-600 fill-indigo-600 flex-shrink-0" />;
+
+interface GridProps {
+  /** "level": each cell lists the level's classes; "class": one class's exam */
+  mode: "level" | "class";
+  papers: Paper[];
+  dates: string[];
+  sittings: Sitting[];
+  /** set when exams can be dragged to another day / sitting */
+  onMove?: (paper: Paper, date: string, sitting: Sitting) => void;
+}
+
+/** Days × sittings table of exams; cards can be dragged to another cell. */
+const ExamGrid: React.FC<GridProps> = ({ mode, papers, dates, sittings, onMove }) => {
+  const [over, setOver] = useState<string | null>(null);
+  const examAt = (date: string, sitting: Sitting) =>
+    papers
+      .filter((p) => p.date === date && p.startTime >= sitting.startTime && p.startTime < sitting.endTime)
+      .sort((a, b) => a.class.name.localeCompare(b.class.name, undefined, { numeric: true }));
+  return (
+    <table className="w-full text-sm table-fixed">
+      <thead className="bg-gray-50 text-gray-600">
+        <tr>
+          <th className="w-32 px-3 py-3 text-left font-semibold">Day</th>
+          {sittings.map((s) => (
+            <th key={s.startTime} className="px-3 py-3 text-left font-semibold">
+              {s.startTime}–{s.endTime}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-gray-100">
+        {dates.map((date) => (
+          <tr key={date} className="break-inside-avoid">
+            <td className="px-3 py-2 font-medium text-gray-700 whitespace-nowrap align-top">{niceDate(date)}</td>
+            {sittings.map((s) => {
+              const exam = examAt(date, s);
+              const first = exam[0];
+              const key = `${date} ${s.startTime}`;
+              return (
+                <td
+                  key={s.startTime}
+                  data-cell={key}
+                  className={`px-2 py-1.5 align-top h-14 ${over === key ? "bg-blue-50 outline outline-2 outline-blue-400 -outline-offset-2" : ""}`}
+                  onDragOver={onMove ? (e) => (e.preventDefault(), setOver(key)) : undefined}
+                  onDragLeave={onMove ? () => setOver((k) => (k === key ? null : k)) : undefined}
+                  onDrop={
+                    onMove
+                      ? (e) => {
+                          e.preventDefault();
+                          setOver(null);
+                          const id = Number(e.dataTransfer.getData("text/plain"));
+                          const paper = papers.find((p) => p.id === id);
+                          if (paper) onMove(paper, date, s);
+                        }
+                      : undefined
+                  }
+                >
+                  {first && (
+                    <div
+                      draggable={!!onMove}
+                      data-paper={first.id}
+                      onDragStart={(e) => e.dataTransfer.setData("text/plain", String(first.id))}
+                      title={onMove ? "Drag to another day or sitting" : undefined}
+                      className={`border rounded-lg px-2 py-1.5 ${onMove ? "cursor-grab active:cursor-grabbing" : ""} ${first.isMain ? "bg-indigo-50 border-indigo-200" : "bg-gray-50 border-gray-200"}`}
+                    >
+                      <p className="font-semibold leading-tight flex items-center gap-1">
+                        {first.isMain && <MainStar />}
+                        {first.subject.name}
+                      </p>
+                      <p className="text-xs text-gray-600">
+                        {first.startTime}–{first.endTime}
+                      </p>
+                      {mode === "level" ? (
+                        exam.map((p) => (
+                          <p key={p.id} className="text-xs text-gray-700 mt-0.5">
+                            <strong>{p.class.name}</strong> · {room(p)}
+                            {p.supervisors.length > 0 && ` · ${p.supervisors.map((t) => t.name).join(", ")}`}
+                          </p>
+                        ))
+                      ) : (
+                        <>
+                          <p className="text-xs text-gray-700 mt-0.5">
+                            Room <strong>{room(first)}</strong>
+                          </p>
+                          {first.supervisors.length > 0 && (
+                            <p className="text-xs text-gray-600">{first.supervisors.map((t) => t.name).join(", ")}</p>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  )}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+};
+
 const ExamsPage: React.FC = () => {
   const schoolId = useAppSelector((s) => s.school.currentSchoolId);
   const canManage = useCanManage();
@@ -73,6 +185,8 @@ const ExamsPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<View>("level");
   const [selected, setSelected] = useState<string>("");
+  const [notice, setNotice] = useState<string | null>(null);
+  const [printAll, setPrintAll] = useState(false);
 
   const session = sessions.find((s) => s.id === sessionId) ?? null;
 
@@ -98,6 +212,34 @@ const ExamsPage: React.FC = () => {
       else setError(result.error);
     });
   }, [sessionId]);
+
+  useEffect(() => {
+    if (!printAll) return;
+    const done = () => setPrintAll(false);
+    window.addEventListener("afterprint", done, { once: true });
+    window.print();
+    return () => window.removeEventListener("afterprint", done);
+  }, [printAll]);
+
+  /** Drag and drop: the whole level's exam moves (or swaps with the one there). */
+  const move = async (paper: Paper, date: string, sitting: Sitting) => {
+    if (!session || (paper.date === date && paper.startTime === sitting.startTime)) return;
+    setError(null);
+    setNotice(null);
+    const result = await window.api.moveExam(session.id, {
+      levelId: paper.level.id,
+      subjectId: paper.subject.id,
+      date,
+      startTime: sitting.startTime,
+    });
+    if (!result.success) return setError(`Can't move ${paper.subject.name}: ${result.error}`);
+    setPapers(result.data.papers);
+    setNotice(
+      `${levelLabel(paper.level)}: ${paper.subject.name} moved to ${niceDate(date)} ${sitting.startTime}` +
+        (result.data.swappedWith ? `, swapped with ${result.data.swappedWith}.` : ".") +
+        " Rooms and supervisors were checked.",
+    );
+  };
 
   const save = async () => {
     if (!draft || !schoolId) return;
@@ -154,17 +296,18 @@ const ExamsPage: React.FC = () => {
         ? String(p.class.id) === selected
         : p.supervisors.some((t) => String(t.id) === selected),
   );
-  const dates = [...new Set(shown.map((p) => p.date))].sort();
+  const allDates = session ? sessionDates(session) : [];
   const sittings = session?.sittings ?? [];
-  // the level's exams per date × sitting (all its classes sit together)
-  const examAt = (date: string, sitting: Sitting) =>
-    shown.filter((p) => p.date === date && p.startTime >= sitting.startTime && p.startTime < sitting.endTime);
+  const classes = [...new Map(papers.map((p) => [p.class.id, p.class])).values()].sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { numeric: true }),
+  );
 
   const setSitting = (i: number, change: Partial<Sitting>) =>
     draft && setDraft({ ...draft, sittings: draft.sittings.map((s, j) => (j === i ? { ...s, ...change } : s)) });
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
+    <>
+    <div className={`max-w-7xl mx-auto space-y-6 ${printAll ? "print:hidden" : ""}`}>
       <div className="flex items-center justify-between print:hidden">
         <div>
           <h2 className="text-3xl font-bold text-gray-900">Exams</h2>
@@ -183,6 +326,12 @@ const ExamsPage: React.FC = () => {
       {error && (
         <div role="alert" className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm print:hidden">
           {error}
+        </div>
+      )}
+
+      {notice && (
+        <div role="status" className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-sm print:hidden">
+          {notice}
         </div>
       )}
 
@@ -313,9 +462,14 @@ const ExamsPage: React.FC = () => {
               </div>
               <div className="flex gap-2">
                 {papers.length > 0 && (
-                  <Button variant="outline" icon={Printer} onClick={() => window.print()}>
-                    Print
-                  </Button>
+                  <>
+                    <Button variant="outline" icon={Printer} onClick={() => window.print()}>
+                      Print
+                    </Button>
+                    <Button variant="outline" icon={Printer} onClick={() => setPrintAll(true)}>
+                      Print all classes
+                    </Button>
+                  </>
                 )}
                 {canManage && (
                   <>
@@ -397,54 +551,14 @@ const ExamsPage: React.FC = () => {
                 <h3 className="hidden print:block text-xl font-bold p-4">
                   {session?.name} — {options.find((o) => o.id === selected)?.name}
                 </h3>
-                {view === "level" ? (
-                  <table className="w-full text-sm table-fixed">
-                    <thead className="bg-gray-50 text-gray-600">
-                      <tr>
-                        <th className="w-32 px-3 py-3 text-left font-semibold">Day</th>
-                        {sittings.map((s) => (
-                          <th key={s.startTime} className="px-3 py-3 text-left font-semibold">
-                            {s.startTime}–{s.endTime}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {dates.map((date) => (
-                        <tr key={date}>
-                          <td className="px-3 py-2 font-medium text-gray-700 whitespace-nowrap align-top">{niceDate(date)}</td>
-                          {sittings.map((s) => {
-                            const exam = examAt(date, s);
-                            const first = exam[0];
-                            return (
-                              <td key={s.startTime} className="px-2 py-1.5 align-top">
-                                {first && (
-                                  <div className={`border rounded-lg px-2 py-1.5 ${first.isMain ? "bg-indigo-50 border-indigo-200" : "bg-gray-50 border-gray-200"}`}>
-                                    <p className="font-semibold leading-tight flex items-center gap-1">
-                                      {first.isMain && <Star aria-label="Main subject" className="w-3.5 h-3.5 text-indigo-600 fill-indigo-600" />}
-                                      {first.subject.name}
-                                    </p>
-                                    <p className="text-xs text-gray-600 mb-1">
-                                      {first.startTime}–{first.endTime}
-                                    </p>
-                                    {exam
-                                      .sort((a, b) => a.class.name.localeCompare(b.class.name, undefined, { numeric: true }))
-                                      .map((p) => (
-                                        <p key={p.id} className="text-xs text-gray-700">
-                                          <strong>{p.class.name}</strong> · {room(p)}
-                                          {p.supervisors.length > 0 && ` · ${p.supervisors.map((t) => t.name).join(", ")}`}
-                                        </p>
-                                      ))}
-                                  </div>
-                                )}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                ) : (
+                {view !== "teacher" ? (
+                  <ExamGrid
+                    mode={view}
+                    papers={shown}
+                    dates={allDates}
+                    sittings={sittings}
+                    onMove={canManage ? move : undefined}
+                  />                ) : (
                   <table className="w-full text-sm">
                     <thead className="bg-gray-50 text-left text-gray-600">
                       <tr>
@@ -468,7 +582,7 @@ const ExamsPage: React.FC = () => {
                             {view === "teacher" && <td className="px-4 py-2 font-medium">{p.class.name}</td>}
                             <td className="px-4 py-2">
                               <span className="inline-flex items-center gap-1">
-                                {p.isMain && <Star aria-label="Main subject" className="w-3.5 h-3.5 text-indigo-600 fill-indigo-600" />}
+                                {p.isMain && <MainStar />}
                                 {p.subject.name}
                               </span>
                             </td>
@@ -484,8 +598,9 @@ const ExamsPage: React.FC = () => {
                     </tbody>
                   </table>
                 )}
-                <p className="px-4 py-3 text-xs text-gray-600 border-t border-gray-100 flex items-center gap-1">
-                  <Star className="w-3.5 h-3.5 text-indigo-600 fill-indigo-600" /> = main subject of the level
+                <p className="px-4 py-3 text-xs text-gray-600 border-t border-gray-100 flex items-center gap-1 print:hidden">
+                  <MainStar /> = main subject of the level
+                  {canManage && view !== "teacher" && " · drag an exam to another day or sitting to move it (the whole level moves; it swaps with the exam already there)"}
                 </p>
               </div>
             </>
@@ -493,6 +608,27 @@ const ExamsPage: React.FC = () => {
         </>
       )}
     </div>
+
+    {printAll && session && (
+      <div className="hidden print:block">
+        {classes.map((cls) => (
+          <section key={cls.id} className="break-after-page p-4">
+            <h2 className="text-xl font-bold mb-1">
+              {cls.name} — {session.name}
+            </h2>
+            <p className="text-sm text-gray-600 mb-3">
+              {niceDate(session.startDate)} → {niceDate(session.endDate)}
+            </p>
+            {(() => {
+              const mine = papers.filter((p) => p.class.id === cls.id);
+              const days = allDates.filter((d) => mine.some((p) => p.date === d));
+              return <ExamGrid mode="class" papers={mine} dates={days} sittings={sittings} />;
+            })()}
+          </section>
+        ))}
+      </div>
+    )}
+    </>
   );
 };
 

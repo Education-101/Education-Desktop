@@ -92,14 +92,43 @@ describe('exam sessions', () => {
     expect(maths[0]).toMatchObject({ isMain: true, startTime: '08:00', endTime: '10:00' });
     const physics = papers.find((p: Paper) => p.subject.name === 'Physique');
     expect(physics.endTime).toBe(`${physics.startTime.slice(0, 2) === '08' ? '09:30' : '12:00'}`);
+    // the two main exams are not back to back: Arabe sits between them
     const arabic = papers.find((p: Paper) => p.subject.name === 'Arabe');
-    expect(`${arabic.date} ${arabic.startTime}` > `${physics.date} ${physics.startTime}`).toBe(true);
+    expect([maths[0].date, arabic.date, physics.date]).toEqual(['2026-12-14', '2026-12-15', '2026-12-16']);
     expect(papers.every((p: Paper) => p.supervisors.length === 2)).toBe(true);
 
     // saved: the timetable reads back the same
     const saved = (await call('GET', `/exam-sessions/${session}/timetable`)).body.data;
     expect(saved.papers).toHaveLength(6);
     expect(saved.session.generatedAt).not.toBeNull();
+  });
+
+  it('moves an exam to another day, and swaps when the level already has one there', async () => {
+    type Paper = { class: { name: string }; subject: { id: number; name: string }; date: string; startTime: string; endTime: string; classroom: { name: string }; supervisors: unknown[] };
+    const at = (papers: Paper[], subject: string) => papers.filter((p) => p.subject.name === subject).map((p) => `${p.date} ${p.startTime}-${p.endTime}`);
+
+    // Maths lasts 2 h: it doesn't fit the 10:30–12:00 sitting
+    const tooLong = await call('POST', `/exam-sessions/${session}/move`, { levelId: level, subjectId: subjects.Mathématiques, date: '2026-12-17', startTime: '10:30' });
+    expect(tooLong.status).toBe(409);
+    expect(tooLong.body.error).toMatch(/doesn't fit in 10:30–12:00/);
+
+    // Maths: Mon 14 → Thu 17 at 08:00 (free): both classes move, with rooms and supervisors
+    const ok = await call('POST', `/exam-sessions/${session}/move`, { levelId: level, subjectId: subjects.Mathématiques, date: '2026-12-17', startTime: '08:00' });
+    expect(ok.status, JSON.stringify(ok.body)).toBe(200);
+    expect(at(ok.body.data.papers, 'Mathématiques')).toEqual(['2026-12-17 08:00-10:00', '2026-12-17 08:00-10:00']);
+    expect(ok.body.data.swappedWith).toBeNull();
+    expect(ok.body.data.papers.every((p: Paper) => p.supervisors.length === 2)).toBe(true);
+
+    // Arabe (Tue 15, 45 min) onto Maths' place (Thu 17 08:00): they swap
+    const swapped = await call('POST', `/exam-sessions/${session}/move`, { levelId: level, subjectId: subjects.Arabe, date: '2026-12-17', startTime: '08:00' });
+    expect(swapped.status, JSON.stringify(swapped.body)).toBe(200);
+    expect(swapped.body.data.swappedWith).toBe('Mathématiques');
+    expect(at(swapped.body.data.papers, 'Arabe')[0]).toBe('2026-12-17 08:00-08:45');
+    expect(at(swapped.body.data.papers, 'Mathématiques')[0]).toBe('2026-12-15 08:00-10:00');
+
+    // not a day of the session
+    const sunday = await call('POST', `/exam-sessions/${session}/move`, { levelId: level, subjectId: subjects.Arabe, date: '2026-12-20', startTime: '08:00' });
+    expect(sunday.status).toBe(409);
   });
 
   it('deletes the session with its exams', async () => {
