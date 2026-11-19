@@ -2,6 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { Level, LevelSummary } from '../../types/levelTypes';
 import type { LevelSubject } from '../../types/levelSubjectType';
 import { assignLevelSubjects, createLevel, deleteLevel, fetchLevels, updateLevel } from '../../api/level';
+import { t } from '../../i18n';
 
 
 interface LevelState {
@@ -55,7 +56,7 @@ const LevelSlice = createSlice({
       })
       .addCase(fetchLevels.rejected, (state, action) => {
         state.loading = false;
-        state.error = (action.payload as string | undefined) || action.error.message || 'Fetch failed';
+        state.error = (action.payload as string | undefined) || action.error.message || t('Fetch failed');
       })
       /** assign Subjects to level **/
       .addCase(assignLevelSubjects.pending, (state) => {
@@ -81,7 +82,7 @@ const LevelSlice = createSlice({
       })
       .addCase(createLevel.rejected, (state, action) => {
         state.loading = false;
-        state.error = (action.payload as string | undefined) || action.error.message || 'Create failed';
+        state.error = (action.payload as string | undefined) || action.error.message || t('Create failed');
       })
 
       /** update Level **/
@@ -94,7 +95,7 @@ const LevelSlice = createSlice({
       })
       .addCase(updateLevel.rejected, (state, action) => {
         state.loading = false;
-        state.error = (action.payload as string | undefined) || action.error.message || 'Update failed';
+        state.error = (action.payload as string | undefined) || action.error.message || t('Update failed');
       })
 
       /** delete Level **/
@@ -119,7 +120,7 @@ const LevelSlice = createSlice({
       })
       .addCase(deleteLevel.rejected, (state, action) => {
         state.loading = false;
-        state.error = (action.payload as string | undefined) || action.error.message || 'Delete failed';
+        state.error = (action.payload as string | undefined) || action.error.message || t('Delete failed');
       });
   },
 });

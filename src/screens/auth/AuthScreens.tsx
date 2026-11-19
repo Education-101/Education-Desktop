@@ -4,6 +4,7 @@ import FormInput from '../../components/FormInput';
 import Button from '../../components/Button';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { login, setupSuperAdmin } from '../../api/auth';
+import { LanguageSelect, t } from '../../i18n';
 
 const AuthCard: React.FC<{
   title: string;
@@ -20,6 +21,7 @@ const AuthCard: React.FC<{
           <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
           <p className="text-sm text-gray-500">{subtitle}</p>
         </div>
+        <LanguageSelect className="ms-auto border border-gray-300 rounded-lg px-2 py-1 text-sm bg-white" />
       </div>
       {children}
     </div>
@@ -63,11 +65,11 @@ export const LoginScreen: React.FC = () => {
   };
 
   return (
-    <AuthCard title="Sign in" subtitle="EduManage">
+    <AuthCard title={t('Sign in')} subtitle="EduManage">
       <form onSubmit={submit} className="space-y-5">
         <ErrorText message={error} />
         <FormInput
-          label="Email"
+          label={t('Email')}
           name="email"
           type="email"
           value={email}
@@ -75,7 +77,7 @@ export const LoginScreen: React.FC = () => {
           required
         />
         <FormInput
-          label="Password"
+          label={t('Password')}
           name="password"
           type="password"
           value={password}
@@ -89,7 +91,7 @@ export const LoginScreen: React.FC = () => {
           loading={submitting}
           disabled={submitting || !email || !password}
         >
-          Sign in
+          {t('Sign in')}
         </Button>
       </form>
     </AuthCard>
@@ -107,25 +109,24 @@ export const SetupScreen: React.FC = () => {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (form.password.length < 8) return setLocalError('Password must be at least 8 characters');
-    if (form.password !== form.confirm) return setLocalError('Passwords do not match');
+    if (form.password.length < 8) return setLocalError(t('Password must be at least 8 characters'));
+    if (form.password !== form.confirm) return setLocalError(t('Passwords do not match'));
     setLocalError(null);
     dispatch(setupSuperAdmin({ name: form.name, email: form.email, password: form.password }));
   };
 
   return (
-    <AuthCard title="Welcome" subtitle="Create the super admin account">
+    <AuthCard title={t('Welcome')} subtitle={t('Create the super admin account')}>
       <p className="text-sm text-gray-600 mb-5 flex gap-2">
         <ShieldCheck className="w-5 h-5 text-indigo-600 flex-shrink-0" />
-        This account controls every school and decides who else can sign in. You can
-        only do this once.
+        {t('This account controls every school and decides who else can sign in. You can only do this once.')}
       </p>
       <form onSubmit={submit} className="space-y-5">
         <ErrorText message={localError ?? error} />
-        <FormInput label="Your name" name="name" value={form.name} onChange={change} required />
-        <FormInput label="Email" name="email" type="email" value={form.email} onChange={change} required />
-        <FormInput label="Password" name="password" type="password" value={form.password} onChange={change} required />
-        <FormInput label="Confirm password" name="confirm" type="password" value={form.confirm} onChange={change} required />
+        <FormInput label={t('Your name')} name="name" value={form.name} onChange={change} required />
+        <FormInput label={t('Email')} name="email" type="email" value={form.email} onChange={change} required />
+        <FormInput label={t('Password')} name="password" type="password" value={form.password} onChange={change} required />
+        <FormInput label={t('Confirm password')} name="confirm" type="password" value={form.confirm} onChange={change} required />
         <Button
           type="submit"
           fullWidth
@@ -133,7 +134,7 @@ export const SetupScreen: React.FC = () => {
           loading={submitting}
           disabled={submitting || !form.name || !form.email || !form.password}
         >
-          Create super admin
+          {t('Create super admin')}
         </Button>
       </form>
     </AuthCard>
@@ -144,11 +145,11 @@ export const UnreachableScreen: React.FC<{ message: string | null; onRetry: () =
   message,
   onRetry,
 }) => (
-  <AuthCard title="Can't connect" subtitle="EduManage server">
+  <AuthCard title={t("Can't connect")} subtitle={t('EduManage server')}>
     <div className="space-y-5">
       <ErrorText message={message} />
       <Button fullWidth onClick={onRetry}>
-        Try again
+        {t('Try again')}
       </Button>
     </div>
   </AuthCard>

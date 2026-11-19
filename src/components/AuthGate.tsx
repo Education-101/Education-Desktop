@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { checkAuth } from '../api/auth';
 import { sessionExpired } from '../redux/slices/AuthSlice';
 import { LoginScreen, SetupScreen, UnreachableScreen } from '../screens/auth/AuthScreens';
+import { t } from '../i18n';
 
 /** Shows the app only to a signed-in user; otherwise setup or sign-in. */
 const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -19,7 +20,7 @@ const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
   switch (status) {
     case 'checking':
-      return <LoadingScreen Icon={Lock} title="Connecting…" />;
+      return <LoadingScreen Icon={Lock} title={t('Connecting…')} />;
     case 'unreachable':
       return <UnreachableScreen message={error} onRetry={() => dispatch(checkAuth())} />;
     case 'needsSetup':

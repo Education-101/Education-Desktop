@@ -1,5 +1,6 @@
 import React from 'react';
 import { LucideIcon } from 'lucide-react';
+import { t } from '../i18n';
 
 interface FormSelectProps {
   label: string;
@@ -35,12 +36,12 @@ const FormSelect: React.FC<FormSelectProps> = ({
       <label className="block text-sm font-semibold text-gray-700 mb-2">
         {label} {required && <span className="text-red-500">*</span>}
         {optional && (
-          <span className="text-gray-400 text-xs font-normal">(Optional)</span>
+          <span className="text-gray-400 text-xs font-normal">{t('(Optional)')}</span>
         )}
       </label>
       <div className="relative">
         {Icon && (
-          <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+          <div className="absolute inset-y-0 start-0 ps-4 flex items-center pointer-events-none">
             <Icon className="h-5 w-5 text-gray-400" />
           </div>
         )}
@@ -51,8 +52,8 @@ const FormSelect: React.FC<FormSelectProps> = ({
           onBlur={onBlur}
           disabled={disabled}
           className={`block w-full appearance-none ${
-            Icon ? 'pl-12' : 'pl-4'
-          } pr-8 py-3 border ${
+            Icon ? 'ps-12' : 'ps-4'
+          } pe-8 py-3 border ${
             error
               ? 'border-red-300 focus:ring-red-500'
               : 'border-gray-300 focus:ring-blue-500'
@@ -69,7 +70,7 @@ const FormSelect: React.FC<FormSelectProps> = ({
         </select>
 
         {/* dropdown arrow */}
-        <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+        <div className="pointer-events-none absolute inset-y-0 end-3 flex items-center">
           <svg
             className="h-4 w-4 text-gray-400"
             fill="none"
@@ -86,7 +87,7 @@ const FormSelect: React.FC<FormSelectProps> = ({
         </div>
       </div>
 
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-2 text-sm text-red-600">{t(error)}</p>}
     </div>
   );
 };

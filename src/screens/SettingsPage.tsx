@@ -3,6 +3,7 @@ import { KeyRound, Settings } from "lucide-react";
 import FormInput from "../components/FormInput";
 import Button from "../components/Button";
 import { useAppSelector } from "../redux/hooks";
+import { LanguageSelect, t } from '../i18n';
 
 const SettingsPage: React.FC = () => {
   const user = useAppSelector((s) => s.auth.user);
@@ -16,7 +17,7 @@ const SettingsPage: React.FC = () => {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (form.next !== form.confirm) {
-      return setMessage({ ok: false, text: "New passwords do not match" });
+      return setMessage({ ok: false, text: t('New passwords do not match') });
     }
     setSaving(true);
     const result = await window.api.changePassword({
@@ -26,7 +27,7 @@ const SettingsPage: React.FC = () => {
     setSaving(false);
     if (result.success) {
       setForm({ current: "", next: "", confirm: "" });
-      setMessage({ ok: true, text: "Password changed. Your other devices were signed out." });
+      setMessage({ ok: true, text: t('Password changed. Your other devices were signed out.') });
     } else {
       setMessage({ ok: false, text: result.error });
     }
@@ -39,18 +40,24 @@ const SettingsPage: React.FC = () => {
           <Settings className="w-6 h-6 text-white" />
         </div>
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Settings</h2>
+          <h2 className="text-3xl font-bold text-gray-900">{t('Settings')}</h2>
           <p className="text-gray-600">
-            Signed in as {user?.name} ({user?.email})
+            {t('Signed in as {name} ({email})', { name: user?.name ?? '', email: user?.email ?? '' })}
           </p>
         </div>
       </div>
+
+      <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-3">
+        <h3 className="text-lg font-bold text-gray-900">{t('Language')}</h3>
+        <p className="text-sm text-gray-600">{t('The language of every screen, and of the messages from the server.')}</p>
+        <LanguageSelect />
+      </section>
 
       <form
         onSubmit={submit}
         className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-5"
       >
-        <h3 className="text-lg font-bold text-gray-900">Change password</h3>
+        <h3 className="text-lg font-bold text-gray-900">{t('Change password')}</h3>
         {message && (
           <div
             role="status"
@@ -63,16 +70,16 @@ const SettingsPage: React.FC = () => {
             {message.text}
           </div>
         )}
-        <FormInput label="Current password" name="current" type="password" value={form.current} onChange={change} required />
-        <FormInput label="New password" name="next" type="password" value={form.next} onChange={change} placeholder="At least 8 characters" required />
-        <FormInput label="Confirm new password" name="confirm" type="password" value={form.confirm} onChange={change} required />
+        <FormInput label={t('Current password')} name="current" type="password" value={form.current} onChange={change} required />
+        <FormInput label={t('New password')} name="next" type="password" value={form.next} onChange={change} placeholder={t('At least 8 characters')} required />
+        <FormInput label={t('Confirm new password')} name="confirm" type="password" value={form.confirm} onChange={change} required />
         <Button
           type="submit"
           icon={KeyRound}
           loading={saving}
           disabled={saving || !form.current || !form.next}
         >
-          Change password
+          {t('Change password')}
         </Button>
       </form>
     </div>

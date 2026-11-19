@@ -12,6 +12,7 @@ import {
 import { pickTeacher } from '../redux/slices/TeacherSlice';
 import { errorMessage } from '../utils/errors';
 import { ValidationError } from 'yup';
+import { t } from '../i18n';
 interface UseTeacherFormProps {
   initialData?: Teacher |null; // For edit mode
   pageSize?: number;
@@ -113,7 +114,7 @@ export const useTeacherForm = ({
     setSubmitError(null);
     const isValid = await validateForm();
     if (!isValid) {
-      setSubmitError('Please correct the highlighted fields.');
+      setSubmitError(t('Please correct the highlighted fields.'));
       return;
     }
     setIsSubmitting(true);
@@ -138,7 +139,7 @@ export const useTeacherForm = ({
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm("Delete this teacher?")) return;
+    if (!window.confirm(t("Delete this teacher?"))) return;
     await dispatch(deleteTeacher(id)).unwrap();
   };
   const pickTeacherState = async (teacher: Teacher) => {

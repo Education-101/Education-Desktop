@@ -3,7 +3,8 @@ import { AlertTriangle, Check, CheckCircle2, ClipboardList, Pencil, Plus, Printe
 import Button from "../components/Button";
 import { useAppSelector } from "../redux/hooks";
 import { useCanManage } from "../hooks/useCanManage";
-import { DAYS, levelLabel } from "../types/managementTypes";
+import { DAYS, dayName, levelLabel } from "../types/managementTypes";
+import { locale, shortDate, t, tn } from '../i18n';
 
 interface Sitting {
   startTime: string;
@@ -57,8 +58,7 @@ const newDraft = (): Draft => ({
     { startTime: "14:00", endTime: "16:00" },
   ],
 });
-const niceDate = (date: string) =>
-  new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+const niceDate = (date: string) => shortDate(date);
 const room = (p: Paper) => (p.classroom ? p.classroom.code ?? p.classroom.name : "—");
 
 /** Every exam day of a session (its weekdays between the first and last day). */
@@ -71,7 +71,7 @@ const sessionDates = (session: Session) => {
   return dates;
 };
 
-const MainStar = () => <Star aria-label="Main subject" className="w-3.5 h-3.5 text-indigo-600 fill-indigo-600 flex-shrink-0" />;
+const MainStar = () => <Star aria-label={t("Main subject")} className="w-3.5 h-3.5 text-indigo-600 fill-indigo-600 flex-shrink-0" />;
 
 interface GridProps {
   /** "level": each cell lists the level's classes; "class": one class's exam */
@@ -94,9 +94,9 @@ const ExamGrid: React.FC<GridProps> = ({ mode, papers, dates, sittings, onMove }
     <table className="w-full text-sm table-fixed">
       <thead className="bg-gray-50 text-gray-600">
         <tr>
-          <th className="w-32 px-3 py-3 text-left font-semibold">Day</th>
+          <th className="w-32 px-3 py-3 text-start font-semibold">{t("Day")}</th>
           {sittings.map((s) => (
-            <th key={s.startTime} className="px-3 py-3 text-left font-semibold">
+            <th key={s.startTime} className="px-3 py-3 text-start font-semibold">
               {s.startTime}–{s.endTime}
             </th>
           ))}
@@ -134,7 +134,7 @@ const ExamGrid: React.FC<GridProps> = ({ mode, papers, dates, sittings, onMove }
                       draggable={!!onMove}
                       data-paper={first.id}
                       onDragStart={(e) => e.dataTransfer.setData("text/plain", String(first.id))}
-                      title={onMove ? "Drag to another day or sitting" : undefined}
+                      title={onMove ? t("Drag to another day or sitting") : undefined}
                       className={`border rounded-lg px-2 py-1.5 ${onMove ? "cursor-grab active:cursor-grabbing" : ""} ${first.isMain ? "bg-indigo-50 border-indigo-200" : "bg-gray-50 border-gray-200"}`}
                     >
                       <p className="font-semibold leading-tight flex items-center gap-1">
@@ -154,7 +154,7 @@ const ExamGrid: React.FC<GridProps> = ({ mode, papers, dates, sittings, onMove }
                       ) : (
                         <>
                           <p className="text-xs text-gray-700 mt-0.5">
-                            Room <strong>{room(first)}</strong>
+                            {t("Room")} <strong>{room(first)}</strong>
                           </p>
                           {first.supervisors.length > 0 && (
                             <p className="text-xs text-gray-600">{first.supervisors.map((t) => t.name).join(", ")}</p>
@@ -232,12 +232,12 @@ const ExamsPage: React.FC = () => {
       date,
       startTime: sitting.startTime,
     });
-    if (!result.success) return setError(`Can't move ${paper.subject.name}: ${result.error}`);
+    if (!result.success) return setError(t("Can't move {subject}: {error}", { subject: paper.subject.name, error: result.error }));
     setPapers(result.data.papers);
     setNotice(
-      `${levelLabel(paper.level)}: ${paper.subject.name} moved to ${niceDate(date)} ${sitting.startTime}` +
-        (result.data.swappedWith ? `, swapped with ${result.data.swappedWith}.` : ".") +
-        " Rooms and supervisors were checked.",
+      t("{level}: {subject} moved to {date} {time}", { level: levelLabel(paper.level), subject: paper.subject.name, date: niceDate(date), time: sitting.startTime }) +
+        (result.data.swappedWith ? t(", swapped with {subject}.", { subject: result.data.swappedWith }) : ".") +
+        " " + t("Rooms and supervisors were checked."),
     );
   };
 
@@ -253,7 +253,7 @@ const ExamsPage: React.FC = () => {
   };
 
   const remove = async () => {
-    if (!session || !window.confirm(`Delete ${session.name} and its exam timetable?`)) return;
+    if (!session || !window.confirm(t("Delete {name} and its exam timetable?", { name: session.name }))) return;
     const result = await window.api.deleteExamSession(session.id);
     if (!result.success) return setError(result.error);
     await loadSessions();
@@ -261,7 +261,7 @@ const ExamsPage: React.FC = () => {
 
   const generate = async () => {
     if (!session) return;
-    if (papers.length && !window.confirm(`Replace the current ${session.name} timetable with a new one?`)) return;
+    if (papers.length && !window.confirm(t("Replace the current {name} timetable with a new one?", { name: session.name }))) return;
     setBusy(true);
     setError(null);
     const result = await window.api.generateExams(session.id);
@@ -310,15 +310,14 @@ const ExamsPage: React.FC = () => {
     <div className={`max-w-7xl mx-auto space-y-6 ${printAll ? "print:hidden" : ""}`}>
       <div className="flex items-center justify-between print:hidden">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Exams</h2>
+          <h2 className="text-3xl font-bold text-gray-900">{t("Exams")}</h2>
           <p className="text-gray-600 mt-1">
-            One exam session per semester. Every class of a level sits a subject together, each class in its own room,
-            with its supervisors. Main subjects come first.
+            {t("One exam session per semester. Every class of a level sits a subject together, each class in its own room, with its supervisors. Main subjects come first.")}
           </p>
         </div>
         {canManage && (
           <Button icon={Plus} onClick={() => setDraft(newDraft())}>
-            New exam session
+            {t("New exam session")}
           </Button>
         )}
       </div>
@@ -343,23 +342,23 @@ const ExamsPage: React.FC = () => {
           }}
           className="bg-white rounded-xl border border-gray-200 p-5 space-y-4 print:hidden"
         >
-          <h3 className="font-semibold text-gray-900">{draft.id === null ? "New exam session" : `Edit ${draft.name}`}</h3>
+          <h3 className="font-semibold text-gray-900">{draft.id === null ? t("New exam session") : t("Edit {name}", { name: draft.name })}</h3>
           <div className="grid grid-cols-4 gap-4">
             <label className="text-sm col-span-2">
-              <span className="block font-semibold text-gray-700 mb-1">Name *</span>
-              <input name="sessionName" placeholder="Semester 1 exams" className={input} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} required />
+              <span className="block font-semibold text-gray-700 mb-1">{t("Name")} *</span>
+              <input name="sessionName" placeholder={t("Semester 1 exams")} className={input} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} required />
             </label>
             <label className="text-sm">
-              <span className="block font-semibold text-gray-700 mb-1">First day *</span>
+              <span className="block font-semibold text-gray-700 mb-1">{t("First day")} *</span>
               <input name="startDate" type="date" className={input} value={draft.startDate} onChange={(e) => setDraft({ ...draft, startDate: e.target.value })} required />
             </label>
             <label className="text-sm">
-              <span className="block font-semibold text-gray-700 mb-1">Last day *</span>
+              <span className="block font-semibold text-gray-700 mb-1">{t("Last day")} *</span>
               <input name="endDate" type="date" className={input} value={draft.endDate} onChange={(e) => setDraft({ ...draft, endDate: e.target.value })} required />
             </label>
           </div>
           <div className="flex flex-wrap items-center gap-4 text-sm">
-            <span className="font-semibold text-gray-700">Exam days:</span>
+            <span className="font-semibold text-gray-700">{t("Exam days:")}</span>
             {DAYS.map((day, i) => (
               <label key={day} className="flex items-center gap-1.5">
                 <input
@@ -369,20 +368,20 @@ const ExamsPage: React.FC = () => {
                     setDraft({ ...draft, days: draft.days.includes(i) ? draft.days.filter((d) => d !== i) : [...draft.days, i].sort() })
                   }
                 />
-                {day}
+                {dayName(i)}
               </label>
             ))}
           </div>
           <div className="space-y-2">
-            <span className="block text-sm font-semibold text-gray-700">Sittings each day</span>
+            <span className="block text-sm font-semibold text-gray-700">{t("Sittings each day")}</span>
             {draft.sittings.map((s, i) => (
               <div key={i} className="flex items-center gap-2 text-sm">
-                <input aria-label={`Sitting ${i + 1} start`} type="time" className="border border-gray-300 rounded-lg px-2 py-1" value={s.startTime} onChange={(e) => setSitting(i, { startTime: e.target.value })} />
+                <input aria-label={t("Sitting {n} start", { n: i + 1 })} type="time" className="border border-gray-300 rounded-lg px-2 py-1" value={s.startTime} onChange={(e) => setSitting(i, { startTime: e.target.value })} />
                 <span>–</span>
-                <input aria-label={`Sitting ${i + 1} end`} type="time" className="border border-gray-300 rounded-lg px-2 py-1" value={s.endTime} onChange={(e) => setSitting(i, { endTime: e.target.value })} />
+                <input aria-label={t("Sitting {n} end", { n: i + 1 })} type="time" className="border border-gray-300 rounded-lg px-2 py-1" value={s.endTime} onChange={(e) => setSitting(i, { endTime: e.target.value })} />
                 <button
                   type="button"
-                  aria-label={`Remove sitting ${i + 1}`}
+                  aria-label={t("Remove sitting {n}", { n: i + 1 })}
                   onClick={() => setDraft({ ...draft, sittings: draft.sittings.filter((_, j) => j !== i) })}
                   className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"
                 >
@@ -395,11 +394,11 @@ const ExamsPage: React.FC = () => {
               icon={Plus}
               onClick={() => setDraft({ ...draft, sittings: [...draft.sittings, { startTime: "16:00", endTime: "17:00" }] })}
             >
-              Add sitting
+              {t("Add sitting")}
             </Button>
           </div>
           <label className="text-sm block max-w-xs">
-            <span className="block font-semibold text-gray-700 mb-1">Supervisors per room</span>
+            <span className="block font-semibold text-gray-700 mb-1">{t("Supervisors per room")}</span>
             <input
               name="supervisorsPerRoom"
               type="number"
@@ -411,15 +410,14 @@ const ExamsPage: React.FC = () => {
             />
           </label>
           <p className="text-xs text-gray-500">
-            Exam lengths come from each level's subjects (Levels → Assign Subjects): main subjects and other subjects, or
-            a length set on one subject.
+            {t("Exam lengths come from each level's subjects (Levels → Assign Subjects): main subjects and other subjects, or a length set on one subject.")}
           </p>
           <div className="flex gap-3">
             <Button type="submit" icon={Check} disabled={!draft.name.trim() || !draft.startDate || !draft.endDate}>
-              Save
+              {t("Save")}
             </Button>
             <Button variant="outline" icon={X} onClick={() => setDraft(null)}>
-              Cancel
+              {t("Cancel")}
             </Button>
           </div>
         </form>
@@ -428,7 +426,7 @@ const ExamsPage: React.FC = () => {
       {sessions.length === 0 && !draft ? (
         <div className="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-600">
           <ClipboardList className="w-10 h-10 text-gray-300 mx-auto mb-2" />
-          No exam sessions yet. Add one per semester, e.g. "Semester 1 exams".
+          {t("No exam sessions yet. Add one per semester, e.g. \"Semester 1 exams\".")}
         </div>
       ) : (
         <>
@@ -452,35 +450,34 @@ const ExamsPage: React.FC = () => {
               <div className="text-sm text-gray-700">
                 <p className="font-semibold text-gray-900">{session.name}</p>
                 <p>
-                  {niceDate(session.startDate)} → {niceDate(session.endDate)} · {session.days.map((d) => DAYS[d].slice(0, 3)).join(", ")} ·{" "}
-                  {session.sittings.map((s) => `${s.startTime}–${s.endTime}`).join(", ")} · {session.supervisorsPerRoom} supervisor
-                  {session.supervisorsPerRoom === 1 ? "" : "s"} per room
+                  {niceDate(session.startDate)} → {niceDate(session.endDate)} · {session.days.map((d) => dayName(d)).join(", ")} ·{" "}
+                  {session.sittings.map((s) => `${s.startTime}–${s.endTime}`).join(", ")} · {tn(session.supervisorsPerRoom, "{n} supervisor per room", "{n} supervisors per room")}
                 </p>
                 <p className="text-gray-500">
-                  {session.generatedAt ? `Planned ${new Date(session.generatedAt).toLocaleString()} · ${papers.length} class exams` : "Not planned yet"}
+                  {session.generatedAt ? t("Planned {when} · {n} class exams", { when: new Date(session.generatedAt).toLocaleString(locale()), n: papers.length }) : t("Not planned yet")}
                 </p>
               </div>
               <div className="flex gap-2">
                 {papers.length > 0 && (
                   <>
                     <Button variant="outline" icon={Printer} onClick={() => window.print()}>
-                      Print
+                      {t("Print")}
                     </Button>
                     <Button variant="outline" icon={Printer} onClick={() => setPrintAll(true)}>
-                      Print all classes
+                      {t("Print all classes")}
                     </Button>
                   </>
                 )}
                 {canManage && (
                   <>
                     <Button variant="outline" icon={Pencil} onClick={() => setDraft({ ...session })}>
-                      Edit
+                      {t("Edit")}
                     </Button>
                     <Button variant="outline" icon={Trash2} onClick={remove}>
-                      Delete
+                      {t("Delete")}
                     </Button>
                     <Button icon={Sparkles} onClick={generate} disabled={busy}>
-                      {busy ? "Planning…" : papers.length ? "Plan again" : "Plan exams"}
+                      {busy ? t("Planning…") : papers.length ? t("Plan again") : t("Plan exams")}
                     </Button>
                   </>
                 )}
@@ -494,11 +491,15 @@ const ExamsPage: React.FC = () => {
             >
               <p className="flex items-center gap-2 font-semibold">
                 {report.unplaced.length ? <AlertTriangle className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
-                {report.stats.examsPlaced} of {report.stats.examsRequested} exams planned · {report.stats.papers} class exams ·{" "}
-                {report.stats.supervisions} supervisions
+                {t("{placed} of {requested} exams planned · {papers} class exams · {supervisions} supervisions", {
+                  placed: report.stats.examsPlaced,
+                  requested: report.stats.examsRequested,
+                  papers: report.stats.papers,
+                  supervisions: report.stats.supervisions,
+                })}
               </p>
               {report.unplaced.length > 0 && (
-                <ul className="mt-2 space-y-1 list-disc pl-5">
+                <ul className="mt-2 space-y-1 list-disc ps-5">
                   {report.unplaced.map((u) => (
                     <li key={`${u.levelLabel}-${u.subjectName}`}>
                       <strong>
@@ -518,9 +519,9 @@ const ExamsPage: React.FC = () => {
                 <div className="inline-flex bg-gray-100 rounded-lg p-1">
                   {(
                     [
-                      ["level", "By level"],
-                      ["class", "By class"],
-                      ["teacher", "Supervisors"],
+                      ["level", t("By level")],
+                      ["class", t("By class")],
+                      ["teacher", t("Supervisors")],
                     ] as const
                   ).map(([v, label]) => (
                     <button
@@ -533,7 +534,7 @@ const ExamsPage: React.FC = () => {
                   ))}
                 </div>
                 <select
-                  aria-label="Show exams for"
+                  aria-label={t("Show exams for")}
                   value={selected}
                   onChange={(e) => setSelected(e.target.value)}
                   className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
@@ -544,7 +545,7 @@ const ExamsPage: React.FC = () => {
                     </option>
                   ))}
                 </select>
-                {view === "teacher" && <span className="text-sm text-gray-600">{shown.length} supervision{shown.length === 1 ? "" : "s"}</span>}
+                {view === "teacher" && <span className="text-sm text-gray-600">{tn(shown.length, "{n} supervision", "{n} supervisions")}</span>}
               </div>
 
               <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
@@ -560,14 +561,14 @@ const ExamsPage: React.FC = () => {
                     onMove={canManage ? move : undefined}
                   />                ) : (
                   <table className="w-full text-sm">
-                    <thead className="bg-gray-50 text-left text-gray-600">
+                    <thead className="bg-gray-50 text-start text-gray-600">
                       <tr>
-                        <th className="px-4 py-3 font-semibold">Day</th>
-                        <th className="px-4 py-3 font-semibold">Time</th>
-                        {view === "teacher" && <th className="px-4 py-3 font-semibold">Class</th>}
-                        <th className="px-4 py-3 font-semibold">Subject</th>
-                        <th className="px-4 py-3 font-semibold">Room</th>
-                        <th className="px-4 py-3 font-semibold">{view === "teacher" ? "With" : "Supervisors"}</th>
+                        <th className="px-4 py-3 font-semibold">{t("Day")}</th>
+                        <th className="px-4 py-3 font-semibold">{t("Time")}</th>
+                        {view === "teacher" && <th className="px-4 py-3 font-semibold">{t("Class")}</th>}
+                        <th className="px-4 py-3 font-semibold">{t("Subject")}</th>
+                        <th className="px-4 py-3 font-semibold">{t("Room")}</th>
+                        <th className="px-4 py-3 font-semibold">{view === "teacher" ? t("With") : t("Supervisors")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
@@ -599,8 +600,8 @@ const ExamsPage: React.FC = () => {
                   </table>
                 )}
                 <p className="px-4 py-3 text-xs text-gray-600 border-t border-gray-100 flex items-center gap-1 print:hidden">
-                  <MainStar /> = main subject of the level
-                  {canManage && view !== "teacher" && " · drag an exam to another day or sitting to move it (the whole level moves; it swaps with the exam already there)"}
+                  <MainStar /> = {t("main subject of the level")}
+                  {canManage && view !== "teacher" && ` · ${t("drag an exam to another day or sitting to move it (the whole level moves; it swaps with the exam already there)")}`}
                 </p>
               </div>
             </>

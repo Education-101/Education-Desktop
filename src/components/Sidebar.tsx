@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { logout } from '../api/auth';
+import { t } from '../i18n';
 
 interface MenuItem {
   id: string;
@@ -44,21 +45,21 @@ const Sidebar: React.FC = () => {
       .toUpperCase() || '?';
 
   const menuItems: MenuItem[] = [
-    { id: 'dashboard', path: '/', icon: LayoutDashboard, label: 'Dashboard' },
-    { id: 'issues', path: '/issues', icon: AlertTriangle, label: 'Issues' },
-    { id: 'teachers', path: '/teachers', icon: Users, label: 'Teachers' },
-    { id: 'subjects', path: '/subjects', icon: BookMarked, label: 'Subjects' },
-    { id: 'levels', path: '/levels', icon: School, label: 'Levels' },
-    { id: 'classes', path: '/classes', icon: GraduationCap, label: 'Student groups' },
-    { id: 'classrooms', path: '/classrooms', icon: DoorOpen, label: 'Classrooms' },
-    { id: 'schedule', path: '/schedule', icon: Clock, label: 'Weekly schedule' },
-    { id: 'timetable', path: '/timetable', icon: Calendar, label: 'Timetable' },
-    { id: 'exams', path: '/exams', icon: ClipboardList, label: 'Exams' },
-    { id: 'school', path: '/school', icon: SchoolIcon, label: 'School' },
+    { id: 'dashboard', path: '/', icon: LayoutDashboard, label: t('Dashboard') },
+    { id: 'issues', path: '/issues', icon: AlertTriangle, label: t('Issues') },
+    { id: 'teachers', path: '/teachers', icon: Users, label: t('Teachers') },
+    { id: 'subjects', path: '/subjects', icon: BookMarked, label: t('Subjects') },
+    { id: 'levels', path: '/levels', icon: School, label: t('Levels') },
+    { id: 'classes', path: '/classes', icon: GraduationCap, label: t('Student groups') },
+    { id: 'classrooms', path: '/classrooms', icon: DoorOpen, label: t('Classrooms') },
+    { id: 'schedule', path: '/schedule', icon: Clock, label: t('Weekly schedule') },
+    { id: 'timetable', path: '/timetable', icon: Calendar, label: t('Timetable') },
+    { id: 'exams', path: '/exams', icon: ClipboardList, label: t('Exams') },
+    { id: 'school', path: '/school', icon: SchoolIcon, label: t('School') },
     ...(isSuperAdmin
-      ? [{ id: 'users', path: '/users', icon: UserCog, label: 'Users' }]
+      ? [{ id: 'users', path: '/users', icon: UserCog, label: t('Users') }]
       : []),
-    { id: 'settings', path: '/settings', icon: Settings, label: 'Settings' },
+    { id: 'settings', path: '/settings', icon: Settings, label: t('Settings') },
   ];
 
   return (
@@ -107,12 +108,12 @@ const Sidebar: React.FC = () => {
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium truncate">{user?.name}</p>
             <p className="text-xs text-gray-400 truncate">
-              {isSuperAdmin ? 'Super admin' : 'Admin'} · {user?.email}
+              {isSuperAdmin ? t('Super admin') : t('Admin')} · {user?.email}
             </p>
           </div>
           <button
-            aria-label="Sign out"
-            title="Sign out"
+            aria-label={t('Sign out')}
+            title={t('Sign out')}
             onClick={() => dispatch(logout())}
             className="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-600/50"
           >

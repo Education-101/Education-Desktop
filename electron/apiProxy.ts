@@ -9,6 +9,16 @@ export type ApiRequest = {
   path: string;
   query?: Record<string, string | number | boolean | null | undefined>;
   body?: unknown;
+  /** en / fr / ar: the server answers in this language */
+  lang?: string;
+};
+
+const LANGS = new Set(['en', 'fr', 'ar']);
+/** This process's own messages, in the page's language. */
+const MESSAGES: Record<string, { unreachable: string; serverError: string; invalid: string }> = {
+  en: { unreachable: 'Cannot reach the server at {url}. Is it running?', serverError: 'Server error ({status})', invalid: 'Invalid API request' },
+  fr: { unreachable: 'Impossible de joindre le serveur à {url}. Est-il démarré ?', serverError: 'Erreur du serveur ({status})', invalid: 'Requête invalide' },
+  ar: { unreachable: 'تعذّر الاتصال بالخادم على {url}. هل هو قيد التشغيل؟', serverError: 'خطأ في الخادم ({status})', invalid: 'طلب غير صالح' },
 };
 
 type ApiResponse = { success: boolean; error?: string; data?: unknown };
@@ -33,8 +43,10 @@ export const registerApiProxy = ({
   onSignedOut: () => void;
 }) => {
   ipcMain.handle('api:request', async (_event, req: ApiRequest) => {
+    const lang = LANGS.has(req?.lang ?? '') ? (req.lang as string) : 'en';
+    const say = MESSAGES[lang];
     if (!METHODS.has(req?.method) || !SAFE_PATH.test(req?.path ?? '')) {
-      return { success: false, error: 'Invalid API request' };
+      return { success: false, error: say.invalid };
     }
 
     const url = new URL(req.path, API_URL);
@@ -43,7 +55,7 @@ export const registerApiProxy = ({
     }
 
     const token = tokens.load();
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = { 'accept-language': lang };
     if (token) headers.authorization = `Bearer ${token}`;
     if (req.body !== undefined) headers['content-type'] = 'application/json';
 
@@ -58,7 +70,7 @@ export const registerApiProxy = ({
     } catch {
       return {
         success: false,
-        error: `Cannot reach the server at ${API_URL}. Is it running?`,
+        error: say.unreachable.replace('{url}', API_URL),
       };
     }
 
@@ -66,7 +78,7 @@ export const registerApiProxy = ({
     try {
       json = await res.json();
     } catch {
-      return { success: false, error: `Server error (${res.status})` };
+      return { success: false, error: say.serverError.replace('{status}', String(res.status)) };
     }
 
     if (req.path === '/auth/logout') {

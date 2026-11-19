@@ -1,6 +1,7 @@
 // components/Pagination.tsx
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { t } from '../i18n';
 
 interface PaginationProps {
   currentPage: number;
@@ -77,8 +78,8 @@ const Pagination: React.FC<PaginationProps> = ({
           disabled={currentPage === 1 || loading}
           className="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white flex items-center gap-1"
         >
-          <ChevronLeft className="w-4 h-4" />
-          <span className="hidden sm:inline">Previous</span>
+          <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
+          <span className="hidden sm:inline">{t('Previous')}</span>
         </button>
 
         {/* Page Numbers */}
@@ -126,8 +127,8 @@ const Pagination: React.FC<PaginationProps> = ({
           disabled={currentPage === totalPages || loading}
           className="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white flex items-center gap-1"
         >
-          <span className="hidden sm:inline">Next</span>
-          <ChevronRight className="w-4 h-4" />
+          <span className="hidden sm:inline">{t('Next')}</span>
+          <ChevronRight className="w-4 h-4 rtl:rotate-180" />
         </button>
       </div>
     </div>

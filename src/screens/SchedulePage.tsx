@@ -3,7 +3,8 @@ import { CalendarClock, Check, Plus, Trash2, X } from "lucide-react";
 import Button from "../components/Button";
 import { useAppSelector } from "../redux/hooks";
 import { useCanManage } from "../hooks/useCanManage";
-import { DAYS, TimeSlotRecord } from "../types/managementTypes";
+import { DAYS, dayName, TimeSlotRecord } from "../types/managementTypes";
+import { t } from '../i18n';
 
 type Period = { startTime: string; endTime: string };
 
@@ -49,7 +50,7 @@ const SchedulePage: React.FC = () => {
   const result = async (action: Promise<{ success: boolean; error?: string }>) => {
     const res = await action;
     if (!res.success) {
-      setError(res.error ?? "Something went wrong");
+      setError(res.error ?? t("Something went wrong"));
       return false;
     }
     setError(null);
@@ -65,7 +66,7 @@ const SchedulePage: React.FC = () => {
 
   const saveWeek = async () => {
     if (!editor || !schoolId) return;
-    if (slots.length && !window.confirm("Replace the whole week? Any timetable built on the current slots is cleared.")) {
+    if (slots.length && !window.confirm(t("Replace the whole week? Any timetable built on the current slots is cleared."))) {
       return;
     }
     if (await result(window.api.setWeek(schoolId, editor.days, editor.periods))) setEditor(null);
@@ -82,16 +83,16 @@ const SchedulePage: React.FC = () => {
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Weekly schedule</h2>
+          <h2 className="text-3xl font-bold text-gray-900">{t("Weekly schedule")}</h2>
           <p className="text-gray-600 mt-1">
             {slots.length
-              ? `${slots.length} teaching slots · up to ${weeklyHours} h/week per class`
-              : "The periods classes can be taught in, day by day."}
+              ? t("{n} teaching slots · up to {hours} h/week per class", { n: slots.length, hours: weeklyHours })
+              : t("The periods classes can be taught in, day by day.")}
           </p>
         </div>
         {canManage && (
           <Button icon={CalendarClock} onClick={openEditor}>
-            {slots.length ? "Change the week" : "Set up the week"}
+            {slots.length ? t("Change the week") : t("Set up the week")}
           </Button>
         )}
       </div>
@@ -105,7 +106,7 @@ const SchedulePage: React.FC = () => {
       {editor && (
         <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-5">
           <div>
-            <p className="text-sm font-semibold text-gray-700 mb-2">School days</p>
+            <p className="text-sm font-semibold text-gray-700 mb-2">{t("School days")}</p>
             <div className="flex flex-wrap gap-3">
               {DAYS.map((day, d) => (
                 <label key={day} className="flex items-center gap-2 text-sm">
@@ -119,21 +120,21 @@ const SchedulePage: React.FC = () => {
                       })
                     }
                   />
-                  {day}
+                  {dayName(d)}
                 </label>
               ))}
             </div>
           </div>
           <div>
-            <p className="text-sm font-semibold text-gray-700 mb-2">Periods each day</p>
+            <p className="text-sm font-semibold text-gray-700 mb-2">{t("Periods each day")}</p>
             <div className="space-y-2">
               {editor.periods.map((p, i) => (
                 <div key={i} className="flex items-center gap-2 text-sm">
-                  <span className="w-20 text-gray-500">Period {i + 1}</span>
-                  <input aria-label={`Period ${i + 1} start`} type="time" className={timeInput} value={p.startTime} onChange={(e) => setPeriod(i, "startTime", e.target.value)} />
-                  <span>to</span>
-                  <input aria-label={`Period ${i + 1} end`} type="time" className={timeInput} value={p.endTime} onChange={(e) => setPeriod(i, "endTime", e.target.value)} />
-                  <button aria-label={`Remove period ${i + 1}`} onClick={() => setEditor({ ...editor, periods: editor.periods.filter((_, j) => j !== i) })} className="p-1.5 text-gray-400 hover:text-red-600">
+                  <span className="w-20 text-gray-500">{t("Period {n}", { n: i + 1 })}</span>
+                  <input aria-label={t("Period {n} start", { n: i + 1 })} type="time" className={timeInput} value={p.startTime} onChange={(e) => setPeriod(i, "startTime", e.target.value)} />
+                  <span>{t("to")}</span>
+                  <input aria-label={t("Period {n} end", { n: i + 1 })} type="time" className={timeInput} value={p.endTime} onChange={(e) => setPeriod(i, "endTime", e.target.value)} />
+                  <button aria-label={t("Remove period {n}", { n: i + 1 })} onClick={() => setEditor({ ...editor, periods: editor.periods.filter((_, j) => j !== i) })} className="p-1.5 text-gray-400 hover:text-red-600">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
@@ -145,16 +146,16 @@ const SchedulePage: React.FC = () => {
                 }}
                 className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1"
               >
-                <Plus className="w-4 h-4" /> Add period
+                <Plus className="w-4 h-4" /> {t("Add period")}
               </button>
             </div>
           </div>
           <div className="flex gap-3">
             <Button icon={Check} onClick={saveWeek} disabled={!editor.days.length || !editor.periods.length}>
-              Save week
+              {t("Save week")}
             </Button>
             <Button variant="outline" icon={X} onClick={() => setEditor(null)}>
-              Cancel
+              {t("Cancel")}
             </Button>
           </div>
         </div>
@@ -163,16 +164,16 @@ const SchedulePage: React.FC = () => {
       {slots.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-600">
           <CalendarClock className="w-10 h-10 text-gray-300 mx-auto mb-2" />
-          No time slots yet.
+          {t("No time slots yet.")}
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-gray-600">
               <tr>
-                <th className="px-4 py-3 text-left font-semibold">Period</th>
+                <th className="px-4 py-3 text-start font-semibold">{t("Period")}</th>
                 {days.map((d) => (
-                  <th key={d} className="px-4 py-3 text-left font-semibold">{DAYS[d]}</th>
+                  <th key={d} className="px-4 py-3 text-start font-semibold">{dayName(d)}</th>
                 ))}
               </tr>
             </thead>
@@ -190,7 +191,7 @@ const SchedulePage: React.FC = () => {
                           <span className="inline-flex items-center gap-1 px-2 py-1 bg-indigo-50 text-indigo-700 rounded">
                             #{slot.slotNumber}
                             {canManage && (
-                              <button aria-label={`Remove ${DAYS[d]} ${p.startTime}`} onClick={() => result(window.api.deleteTimeSlot(slot.id))} className="hover:text-red-600">
+                              <button aria-label={t("Remove {day} {time}", { day: dayName(d), time: p.startTime })} onClick={() => result(window.api.deleteTimeSlot(slot.id))} className="hover:text-red-600">
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             )}
@@ -216,16 +217,16 @@ const SchedulePage: React.FC = () => {
           }}
           className="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3 text-sm"
         >
-          <span className="font-semibold text-gray-700">Add one slot:</span>
-          <select aria-label="Day" className={timeInput} value={single.dayOfWeek} onChange={(e) => setSingle({ ...single, dayOfWeek: Number(e.target.value) })}>
+          <span className="font-semibold text-gray-700">{t("Add one slot:")}</span>
+          <select aria-label={t("Day")} className={timeInput} value={single.dayOfWeek} onChange={(e) => setSingle({ ...single, dayOfWeek: Number(e.target.value) })}>
             {DAYS.map((day, d) => (
-              <option key={day} value={d}>{day}</option>
+              <option key={day} value={d}>{dayName(d)}</option>
             ))}
           </select>
-          <input aria-label="Start" type="time" className={timeInput} value={single.startTime} onChange={(e) => setSingle({ ...single, startTime: e.target.value })} required />
-          <span>to</span>
-          <input aria-label="End" type="time" className={timeInput} value={single.endTime} onChange={(e) => setSingle({ ...single, endTime: e.target.value })} required />
-          <Button type="submit" size="sm" icon={Plus}>Add</Button>
+          <input aria-label={t("Start")} type="time" className={timeInput} value={single.startTime} onChange={(e) => setSingle({ ...single, startTime: e.target.value })} required />
+          <span>{t("to")}</span>
+          <input aria-label={t("End")} type="time" className={timeInput} value={single.endTime} onChange={(e) => setSingle({ ...single, endTime: e.target.value })} required />
+          <Button type="submit" size="sm" icon={Plus}>{t("Add")}</Button>
         </form>
       )}
     </div>

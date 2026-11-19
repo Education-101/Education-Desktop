@@ -12,6 +12,7 @@ import {
   STANDARD_EQUIPMENT,
   kindOf,
 } from "../types/managementTypes";
+import { t, tn } from '../i18n';
 
 type Draft = Omit<ClassroomRecord, "id"> & { id: number | null };
 const emptyDraft: Draft = {
@@ -86,11 +87,11 @@ const ClassroomsPage: React.FC = () => {
     const preview = await window.api.syncRooms(schoolId, counts, false);
     if (!preview.success) return setError(preview.error);
     const { create, remove } = preview.data as { create: { name: string }[]; remove: { name: string }[] };
-    if (!create.length && !remove.length) return setNotice("Rooms already match these numbers.");
+    if (!create.length && !remove.length) return setNotice(t("Rooms already match these numbers."));
     if (
       remove.length &&
       !window.confirm(
-        `This removes ${remove.length} room(s): ${remove.map((r) => r.name).join(", ")}.\nLessons in them keep their time but lose the room until you regenerate the timetable. Continue?`,
+        t("This removes {n} room(s): {names}.\nLessons in them keep their time but lose the room until you regenerate the timetable. Continue?", { n: remove.length, names: remove.map((r) => r.name).join(", ") }),
       )
     )
       return;
@@ -98,9 +99,9 @@ const ClassroomsPage: React.FC = () => {
     if (!applied.success) return setError(applied.error);
     setError(null);
     setNotice(
-      [create.length && `${create.length} room(s) created`, remove.length && `${remove.length} removed`]
+      [create.length && t("{n} room(s) created", { n: create.length }), remove.length && t("{n} removed", { n: remove.length })]
         .filter(Boolean)
-        .join(", ") + ". Edit any room to change its tag or equipment.",
+        .join(", ") + ". " + t("Edit any room to change its tag or equipment."),
     );
     await load();
   };
@@ -119,7 +120,7 @@ const ClassroomsPage: React.FC = () => {
   };
 
   const remove = async (room: ClassroomRecord) => {
-    if (!window.confirm(`Delete ${room.name}?`)) return;
+    if (!window.confirm(t("Delete {name}?", { name: room.name }))) return;
     const result = await window.api.deleteClassroom(room.id);
     if (result.success) await load();
     else setError(result.error);
@@ -152,14 +153,14 @@ const ClassroomsPage: React.FC = () => {
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Classrooms</h2>
+          <h2 className="text-3xl font-bold text-gray-900">{t("Classrooms")}</h2>
           <p className="text-gray-600 mt-1">
-            {rooms.length} room{rooms.length === 1 ? "" : "s"} · {totalSeats} seats in total
+            {tn(rooms.length, "{n} room", "{n} rooms")} · {t("{n} seats in total", { n: totalSeats })}
           </p>
         </div>
         {canManage && (
           <Button icon={Plus} onClick={() => setDraft(emptyDraft)}>
-            Add classroom
+            {t("Add classroom")}
           </Button>
         )}
       </div>
@@ -176,17 +177,17 @@ const ClassroomsPage: React.FC = () => {
       )}
 
       {canManage && (
-        <section aria-label="Room counts" className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
+        <section aria-label={t("Room counts")} className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
           <div>
-            <h3 className="font-semibold text-gray-900">How many rooms do you have?</h3>
+            <h3 className="font-semibold text-gray-900">{t("How many rooms do you have?")}</h3>
             <p className="text-sm text-gray-600">
-              Enter the numbers and apply: rooms are created with a tag (S1, INF1…) and usual equipment. Then edit any room below.
+              {t("Enter the numbers and apply: rooms are created with a tag (S1, INF1…) and usual equipment. Then edit any room below.")}
             </p>
           </div>
           <div className="grid grid-cols-3 lg:grid-cols-7 gap-3 items-end">
             {KINDS.map((kind) => (
               <label key={kind} className="text-sm">
-                <span className="block font-semibold text-gray-700 mb-1">{ROOM_KIND_LABELS[kind]}</span>
+                <span className="block font-semibold text-gray-700 mb-1">{t(ROOM_KIND_LABELS[kind])}</span>
                 <input
                   name={`count-${kind}`}
                   type="number"
@@ -199,12 +200,12 @@ const ClassroomsPage: React.FC = () => {
               </label>
             ))}
             <label className="text-sm">
-              <span className="block font-semibold text-gray-700 mb-1">Seats per new room</span>
+              <span className="block font-semibold text-gray-700 mb-1">{t("Seats per new room")}</span>
               <input
                 name="newRoomSeats"
                 type="number"
                 min={1}
-                placeholder="Biggest class"
+                placeholder={t("Biggest class")}
                 className={input}
                 value={newRoomSeats}
                 onChange={(e) => setNewRoomSeats(e.target.value)}
@@ -213,11 +214,11 @@ const ClassroomsPage: React.FC = () => {
           </div>
           <div className="flex gap-3">
             <Button icon={RefreshCw} onClick={applyCounts} disabled={!countsChanged}>
-              Apply counts
+              {t("Apply counts")}
             </Button>
             {countsChanged && (
               <Button variant="outline" icon={X} onClick={() => setCounts(currentCounts)}>
-                Reset
+                {t("Reset")}
               </Button>
             )}
           </div>
@@ -233,31 +234,31 @@ const ClassroomsPage: React.FC = () => {
           }}
           className="bg-white rounded-xl border border-gray-200 p-5 space-y-4"
         >
-          <h3 className="font-semibold text-gray-900">{draft.id === null ? "New classroom" : `Edit ${draft.name}`}</h3>
+          <h3 className="font-semibold text-gray-900">{draft.id === null ? t("New classroom") : t("Edit {name}", { name: draft.name })}</h3>
           <div className="grid grid-cols-6 gap-4">
             <label className="text-sm col-span-2">
-              <span className="block font-semibold text-gray-700 mb-1">Name *</span>
+              <span className="block font-semibold text-gray-700 mb-1">{t("Name")} *</span>
               <input name="roomName" className={input} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} required />
             </label>
             <label className="text-sm">
-              <span className="block font-semibold text-gray-700 mb-1">Tag</span>
-              <input name="roomCode" maxLength={12} placeholder={draft.id === null ? "Automatic" : "S12"} className={input} value={draft.code ?? ""} onChange={(e) => setDraft({ ...draft, code: e.target.value })} />
+              <span className="block font-semibold text-gray-700 mb-1">{t("Tag")}</span>
+              <input name="roomCode" maxLength={12} placeholder={draft.id === null ? t("Automatic") : "S12"} className={input} value={draft.code ?? ""} onChange={(e) => setDraft({ ...draft, code: e.target.value })} />
             </label>
             <label className="text-sm">
-              <span className="block font-semibold text-gray-700 mb-1">Capacity *</span>
+              <span className="block font-semibold text-gray-700 mb-1">{t("Capacity")} *</span>
               <input name="capacity" type="number" min={1} className={input} value={draft.capacity} onChange={(e) => setDraft({ ...draft, capacity: Number(e.target.value) })} />
             </label>
             <label className="text-sm">
-              <span className="block font-semibold text-gray-700 mb-1">Building</span>
+              <span className="block font-semibold text-gray-700 mb-1">{t("Building")}</span>
               <input name="building" className={input} value={draft.building ?? ""} onChange={(e) => setDraft({ ...draft, building: e.target.value })} />
             </label>
             <label className="text-sm">
-              <span className="block font-semibold text-gray-700 mb-1">Floor</span>
+              <span className="block font-semibold text-gray-700 mb-1">{t("Floor")}</span>
               <input name="floor" type="number" className={input} value={draft.floor ?? ""} onChange={(e) => setDraft({ ...draft, floor: e.target.value === "" ? null : Number(e.target.value) })} />
             </label>
           </div>
           <label className="text-sm block max-w-xs">
-            <span className="block font-semibold text-gray-700 mb-1">Counted as</span>
+            <span className="block font-semibold text-gray-700 mb-1">{t("Counted as")}</span>
             <select
               name="roomKind"
               className={input}
@@ -265,14 +266,14 @@ const ClassroomsPage: React.FC = () => {
               onChange={(e) => setDraft({ ...draft, labs: e.target.value === "NORMAL" ? [] : [e.target.value as Exclude<RoomKind, "NORMAL">] })}
             >
               {KINDS.map((kind) => (
-                <option key={kind} value={kind}>{ROOM_KIND_LABELS[kind]}</option>
+                <option key={kind} value={kind}>{t(ROOM_KIND_LABELS[kind])}</option>
               ))}
             </select>
           </label>
 
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-gray-700 mb-2">
-              Equipment <span className="font-normal text-gray-500">— subjects that need an item are only placed in rooms that have it</span>
+              {t("Equipment")} <span className="font-normal text-gray-500">— {t("subjects that need an item are only placed in rooms that have it")}</span>
             </legend>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
               {checkboxItems.map((name) => {
@@ -287,11 +288,11 @@ const ClassroomsPage: React.FC = () => {
                           setDraft({ ...draft, equipment: withItem(draft.equipment, name, item ? null : sameItem(name, "PCs") ? 15 : 1) })
                         }
                       />
-                      {name}
+                      {t(name)}
                     </label>
                     {item && (
                       <input
-                        aria-label={`How many ${name}`}
+                        aria-label={t("How many {name}", { name: t(name) })}
                         type="number"
                         min={1}
                         className="border border-gray-300 rounded-lg px-2 py-1 text-sm w-20"
@@ -308,7 +309,7 @@ const ClassroomsPage: React.FC = () => {
             <div className="flex gap-2 max-w-md">
               <input
                 name="otherEquipment"
-                placeholder="Other equipment, e.g. 3D printer"
+                placeholder={t("Other equipment, e.g. 3D printer")}
                 className={input}
                 value={otherItem}
                 onChange={(e) => setOtherItem(e.target.value)}
@@ -320,14 +321,14 @@ const ClassroomsPage: React.FC = () => {
                 }}
               />
               <Button variant="outline" icon={Plus} onClick={addOther} disabled={!otherItem.trim()}>
-                Add
+                {t("Add")}
               </Button>
             </div>
           </fieldset>
 
           <div className="flex gap-3">
-            <Button type="submit" icon={Check} disabled={!draft.name.trim() || draft.capacity < 1}>Save</Button>
-            <Button variant="outline" icon={X} onClick={() => setDraft(null)}>Cancel</Button>
+            <Button type="submit" icon={Check} disabled={!draft.name.trim() || draft.capacity < 1}>{t("Save")}</Button>
+            <Button variant="outline" icon={X} onClick={() => setDraft(null)}>{t("Cancel")}</Button>
           </div>
         </form>
       )}
@@ -335,7 +336,7 @@ const ClassroomsPage: React.FC = () => {
       {rooms.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-600">
           <DoorOpen className="w-10 h-10 text-gray-300 mx-auto mb-2" />
-          No classrooms yet. Enter how many rooms you have above.
+          {t("No classrooms yet. Enter how many rooms you have above.")}
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
@@ -347,19 +348,19 @@ const ClassroomsPage: React.FC = () => {
                   onClick={() => setKindFilter(kind)}
                   className={`px-3 py-1 rounded-full text-xs font-medium ${kindFilter === kind ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
                 >
-                  {kind === "ALL" ? `All (${rooms.length})` : `${ROOM_KIND_LABELS[kind]} (${currentCounts[kind]})`}
+                  {kind === "ALL" ? `${t("All")} (${rooms.length})` : `${t(ROOM_KIND_LABELS[kind])} (${currentCounts[kind]})`}
                 </button>
               ) : null,
             )}
           </div>
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-gray-600">
+            <thead className="bg-gray-50 text-start text-gray-600">
               <tr>
-                <th className="px-5 py-3 font-semibold">Tag</th>
-                <th className="px-5 py-3 font-semibold">Room</th>
-                <th className="px-5 py-3 font-semibold">Capacity</th>
-                <th className="px-5 py-3 font-semibold">Where</th>
-                <th className="px-5 py-3 font-semibold">Equipment</th>
+                <th className="px-5 py-3 font-semibold">{t("Tag")}</th>
+                <th className="px-5 py-3 font-semibold">{t("Room")}</th>
+                <th className="px-5 py-3 font-semibold">{t("Capacity")}</th>
+                <th className="px-5 py-3 font-semibold">{t("Where")}</th>
+                <th className="px-5 py-3 font-semibold">{t("Equipment")}</th>
                 <th className="px-5 py-3" />
               </tr>
             </thead>
@@ -376,7 +377,7 @@ const ClassroomsPage: React.FC = () => {
                   <td className="px-5 py-3 font-medium text-gray-900">{room.name}</td>
                   <td className="px-5 py-3">{room.capacity}</td>
                   <td className="px-5 py-3 text-gray-600">
-                    {[room.building, room.floor !== null ? `floor ${room.floor}` : null].filter(Boolean).join(", ") || "—"}
+                    {[room.building, room.floor !== null ? t("floor {n}", { n: room.floor }) : null].filter(Boolean).join(", ") || "—"}
                   </td>
                   <td className="px-5 py-3">
                     <div className="flex flex-wrap gap-1">
@@ -384,7 +385,7 @@ const ClassroomsPage: React.FC = () => {
                       {room.equipment.map((item) => (
                         <span key={item.name} className="px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded text-xs">
                           {item.quantity > 1 ? `${item.quantity} × ` : ""}
-                          {item.name}
+                          {t(item.name)}
                         </span>
                       ))}
                     </div>
@@ -393,13 +394,13 @@ const ClassroomsPage: React.FC = () => {
                     {canManage && (
                       <div className="flex justify-end gap-2">
                         <button
-                          aria-label={`Edit ${room.name}`}
+                          aria-label={t("Edit {name}", { name: room.name })}
                           onClick={() => setDraft({ ...room, equipment: room.equipment.map((e) => ({ name: e.name, quantity: e.quantity })) })}
                           className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
-                        <button aria-label={`Delete ${room.name}`} onClick={() => remove(room)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg">
+                        <button aria-label={t("Delete {name}", { name: room.name })} onClick={() => remove(room)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>

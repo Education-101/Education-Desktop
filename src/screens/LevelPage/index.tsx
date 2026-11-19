@@ -25,6 +25,7 @@ import FilterInput from '../../components/sub-component/FilterInput';
 import { useLevelForm } from '../../hooks/useLevel';
 import { Level } from '../../types/levelTypes';
 import { getBranchStyle } from '../../utils/utils';
+import { t, tn } from '../../i18n';
 
 const LevelPage: React.FC = () => {
   const canManage = useCanManage(); // false in view-only schools
@@ -83,7 +84,7 @@ const LevelPage: React.FC = () => {
   };
 
   const formatBranch = (branch?: string | null) => {
-    if (!branch) return 'General';
+    if (!branch) return t('General');
     return branch.charAt(0).toUpperCase() + branch.slice(1);
   };
 
@@ -112,8 +113,8 @@ const LevelPage: React.FC = () => {
     return (
       <LoadingScreen
         Icon={School}
-        title="Loading Levels..."
-        message="Please wait while we fetch the data"
+        title={t("Loading levels...")}
+        message={t("Please wait while we fetch the data")}
       />
     );
   }
@@ -122,10 +123,10 @@ const LevelPage: React.FC = () => {
     <div className="max-w-7xl mx-auto p-6 space-y-6">
       {/* Sub-Header */}
       <SubHeader
-        title="Levels Management"
-        message="Manage your educational levels"
+        title={t("Levels Management")}
+        message={t("Manage your educational levels")}
         onClick={canManage ? () => navigate('/levels/add') : undefined}
-        buttonName="Add New Level"
+        buttonName={t("Add New Level")}
         Icon={School}
       />
 
@@ -135,7 +136,7 @@ const LevelPage: React.FC = () => {
           Icon={AlertCircle}
           RefreshIcon={RefreshCw}
           onClick={refreshList}
-          title="Error Loading levels"
+          title={t("Error Loading Levels")}
           message={apiError}
         />
       )}
@@ -143,22 +144,22 @@ const LevelPage: React.FC = () => {
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatsCards
-          title="Total Levels"
+          title={t("Total Levels")}
           number={pagination.totalItems}
           Icon={School}
         />
         <StatsCards
-          title="Total Students"
+          title={t("Total Students")}
           number={totalStudents}
           Icon={Users}
         />
         <StatsCards
-          title="Total Subjects Assigned"
+          title={t("Total Subjects Assigned")}
           number={totalSubjects}
           Icon={BookOpen}
         />
         <StatsCards
-          title="Class fill %"
+          title={t("Class fill %")}
           number={averageCapacity}
           Icon={TrendingUp}
         />
@@ -168,7 +169,7 @@ const LevelPage: React.FC = () => {
       <FilterInput
         loading={loading}
         onChange={setSearchQuery}
-        placeholder="Search by level number, branch, or subject..."
+        placeholder={t("Search by level number, branch, or subject...")}
         refresh={refreshList}
         searchQuery={searchQuery}
       />
@@ -207,7 +208,7 @@ const LevelPage: React.FC = () => {
                       <div className="flex-1 min-w-[160px]">
                         <div className="flex flex-wrap items-center gap-2 mb-1">
                           <h3 className="text-base font-bold text-slate-900">
-                            Level {level.levelNumber}
+                            {t("Level {n}", { n: level.levelNumber })}
                           </h3>
                           <span
                             className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${branchStyle.bg} ${branchStyle.text} border ${branchStyle.border}`}
@@ -217,8 +218,7 @@ const LevelPage: React.FC = () => {
                           </span>
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 border border-indigo-200">
                             <BookOpen className="w-3 h-3" />
-                            {subjectCount} Subject
-                            {subjectCount !== 1 ? 's' : ''}
+                            {tn(subjectCount, "{n} subject", "{n} subjects")}
                           </span>
                         </div>
                         <p className="text-xs text-slate-500">ID: {level.id}</p>
@@ -228,7 +228,7 @@ const LevelPage: React.FC = () => {
                       <div className="flex flex-wrap items-center gap-4 flex-shrink-0">
                         <div className="text-sm">
                           <div className="text-slate-500 text-xs mb-0.5">
-                            Capacity
+                            {t("Capacity")}
                           </div>
                           <div className="font-semibold text-slate-900">
                             {level.minStudents || 0} – {level.maxStudents || 0}
@@ -237,7 +237,7 @@ const LevelPage: React.FC = () => {
 
                         <div className="w-36">
                           <div className="flex items-center justify-between text-xs mb-1">
-                            <span className="text-slate-500">Enrollment</span>
+                            <span className="text-slate-500">{t("Enrollment")}</span>
                             <span
                               className={`px-1.5 py-0.5 rounded-full text-xs font-semibold ${capacityColor}`}
                             >
@@ -267,12 +267,12 @@ const LevelPage: React.FC = () => {
                       </div>
 
                       {/* Actions */}
-                      <div className="flex items-center gap-1 ml-auto flex-shrink-0">
+                      <div className="flex items-center gap-1 ms-auto flex-shrink-0">
                         {canManage && (
                           <button
                             onClick={() => handleEdit(level)}
                             className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                            title="Edit Level"
+                            title={t("Edit Level")}
                           >
                             <Edit className="w-4 h-4" />
                           </button>
@@ -281,7 +281,7 @@ const LevelPage: React.FC = () => {
                           <button
                             onClick={() => handleAssignSubjects(level)}
                             className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
-                            title="Assign Subjects"
+                            title={t("Assign Subjects")}
                           >
                             <BookOpen className="w-4 h-4" />
                           </button>
@@ -290,7 +290,7 @@ const LevelPage: React.FC = () => {
                           <button
                             onClick={() => handleDelete(level.id)}
                             className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                            title="Delete Level"
+                            title={t("Delete Level")}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -322,7 +322,7 @@ const LevelPage: React.FC = () => {
                             <div className="flex items-center gap-2">
                               <BookOpen className="w-4 h-4 text-slate-600" />
                               <h4 className="font-semibold text-slate-900">
-                                Subjects ({level.levelSubjects.length})
+                                {t("Subjects")} ({level.levelSubjects.length})
                               </h4>
                             </div>
                             {canManage && (
@@ -331,7 +331,7 @@ const LevelPage: React.FC = () => {
                                 className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
                               >
                                 <Plus className="w-4 h-4" />
-                                Manage Subjects
+                                {t("Manage Subjects")}
                               </button>
                             )}
                           </div>
@@ -352,13 +352,13 @@ const LevelPage: React.FC = () => {
                                   <div>
                                     <h5 className="font-semibold text-slate-900 text-sm group-hover:text-blue-600 transition-colors">
                                       {levelSubject.subject.name}
-                                      {levelSubject.isMain && <span title="Main subject" className="text-amber-500"> ★</span>}
+                                      {levelSubject.isMain && <span title={t("Main subject")} className="text-amber-500"> ★</span>}
                                     </h5>
                                     <p className="text-xs text-slate-500">
-                                      {levelSubject.hoursPerWeek} h
+                                      {t("{n} h", { n: levelSubject.hoursPerWeek })}
                                       {levelSubject.week === 'A' || levelSubject.week === 'B'
-                                        ? ` · week ${levelSubject.week} only`
-                                        : ' every week'}
+                                        ? ` · ${t("week {week} only", { week: levelSubject.week })}`
+                                        : ` ${t("every week")}`}
                                     </p>
                                   </div>
                                 </div>
@@ -370,7 +370,7 @@ const LevelPage: React.FC = () => {
                         <div className="p-8 text-center">
                           <BookOpen className="w-8 h-8 text-slate-300 mx-auto mb-2" />
                           <p className="text-sm text-slate-500 mb-3">
-                            No subjects assigned to this level yet
+                            {t("No subjects assigned to this level yet")}
                           </p>
                           {canManage && (
                             <button
@@ -378,7 +378,7 @@ const LevelPage: React.FC = () => {
                               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
                             >
                               <Plus className="w-4 h-4" />
-                              Assign Subjects
+                              {t("Assign Subjects")}
                             </button>
                           )}
                         </div>
@@ -418,7 +418,7 @@ const LevelPage: React.FC = () => {
                         </div>
                         <div>
                           <h3 className="font-semibold text-slate-900">
-                            Level {level.levelNumber}
+                            {t("Level {n}", { n: level.levelNumber })}
                           </h3>
                           <p className="text-xs text-slate-500">
                             ID: {level.id}
@@ -451,7 +451,7 @@ const LevelPage: React.FC = () => {
                       </span>
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">
                         <BookOpen className="w-3 h-3" />
-                        {subjectCount} Subject{subjectCount !== 1 ? 's' : ''}
+                        {tn(subjectCount, "{n} subject", "{n} subjects")}
                       </span>
                     </div>
 
@@ -461,7 +461,7 @@ const LevelPage: React.FC = () => {
                         <div className="flex items-center gap-2">
                           <Users className="w-4 h-4 text-slate-400" />
                           <span className="text-sm text-slate-600">
-                            Capacity Range
+                            {t("Capacity Range")}
                           </span>
                         </div>
                         <span className="text-sm font-semibold text-slate-900">
@@ -472,11 +472,11 @@ const LevelPage: React.FC = () => {
                       <div className="p-3 bg-slate-50 rounded-lg space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="text-sm text-slate-600">
-                            Enrollment
+                            {t("Enrollment")}
                           </span>
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-semibold text-slate-900">
-                              {level.totalStudents || 0} / {getPlaces(level)} places
+                              {t("{students} / {places} places", { students: level.totalStudents || 0, places: getPlaces(level) })}
                             </span>
                             <span
                               className={`px-2 py-0.5 rounded-full text-xs font-semibold ${capacityColor}`}
@@ -510,7 +510,7 @@ const LevelPage: React.FC = () => {
                           className="py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex flex-col items-center gap-1"
                         >
                           <Edit className="w-4 h-4" />
-                          <span className="text-xs">Edit</span>
+                          <span className="text-xs">{t("Edit")}</span>
                         </button>
                       )}
                       {canManage && (
@@ -519,7 +519,7 @@ const LevelPage: React.FC = () => {
                           className="py-2 text-sm font-medium text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors flex flex-col items-center gap-1"
                         >
                           <BookOpen className="w-4 h-4" />
-                          <span className="text-xs">Assign</span>
+                          <span className="text-xs">{t("Assign")}</span>
                         </button>
                       )}
                       {canManage && (
@@ -528,7 +528,7 @@ const LevelPage: React.FC = () => {
                           className="py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex flex-col items-center gap-1"
                         >
                           <Trash2 className="w-4 h-4" />
-                          <span className="text-xs">Delete</span>
+                          <span className="text-xs">{t("Delete")}</span>
                         </button>
                       )}
                     </div>
@@ -543,7 +543,7 @@ const LevelPage: React.FC = () => {
                             <div className="flex items-center gap-2">
                               <BookOpen className="w-4 h-4 text-slate-600" />
                               <h4 className="font-semibold text-slate-900 text-sm">
-                                Subjects ({level.levelSubjects.length})
+                                {t("Subjects")} ({level.levelSubjects.length})
                               </h4>
                             </div>
                             {canManage && (
@@ -551,7 +551,7 @@ const LevelPage: React.FC = () => {
                                 onClick={() => handleAssignSubjects(level)}
                                 className="text-sm font-medium text-blue-600 hover:text-blue-700"
                               >
-                                Manage
+                                {t("Manage")}
                               </button>
                             )}
                           </div>
@@ -572,13 +572,13 @@ const LevelPage: React.FC = () => {
                                   <div className="flex-1 min-w-0">
                                     <h5 className="font-semibold text-slate-900 text-sm truncate">
                                       {levelSubject.subject.name}
-                                      {levelSubject.isMain && <span title="Main subject" className="text-amber-500"> ★</span>}
+                                      {levelSubject.isMain && <span title={t("Main subject")} className="text-amber-500"> ★</span>}
                                     </h5>
                                     <p className="text-xs text-slate-500">
-                                      {levelSubject.hoursPerWeek} h
+                                      {t("{n} h", { n: levelSubject.hoursPerWeek })}
                                       {levelSubject.week === 'A' || levelSubject.week === 'B'
-                                        ? ` · week ${levelSubject.week} only`
-                                        : ' every week'}
+                                        ? ` · ${t("week {week} only", { week: levelSubject.week })}`
+                                        : ` ${t("every week")}`}
                                     </p>
                                   </div>
                                 </div>
@@ -590,14 +590,14 @@ const LevelPage: React.FC = () => {
                         <div className="py-6 text-center">
                           <BookOpen className="w-6 h-6 text-slate-300 mx-auto mb-2" />
                           <p className="text-xs text-slate-500 mb-3">
-                            No subjects assigned yet
+                            {t("No subjects assigned yet")}
                           </p>
                           {canManage && (
                             <button
                               onClick={() => handleAssignSubjects(level)}
                               className="text-sm font-medium text-blue-600 hover:text-blue-700"
                             >
-                              Assign Subjects
+                              {t("Assign Subjects")}
                             </button>
                           )}
                         </div>
@@ -618,12 +618,12 @@ const LevelPage: React.FC = () => {
             </div>
             <div>
               <h3 className="text-lg font-semibold text-slate-900 mb-2">
-                {searchQuery ? 'No Levels found' : 'No Levels yet'}
+                {searchQuery ? t('No levels found') : t('No levels yet')}
               </h3>
               <p className="text-sm text-slate-600">
                 {searchQuery
-                  ? 'Try adjusting your search terms or filters'
-                  : 'Get started by adding your first level to the system'}
+                  ? t('Try adjusting your search terms or filters')
+                  : t('Get started by adding your first level to the system')}
               </p>
             </div>
             {!searchQuery && canManage && (
@@ -632,7 +632,7 @@ const LevelPage: React.FC = () => {
                 className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 active:bg-blue-800 transition-colors shadow-md hover:shadow-lg"
               >
                 <Plus className="w-5 h-5" />
-                Add Your First Level
+                {t("Add Your First Level")}
               </button>
             )}
           </div>

@@ -11,6 +11,7 @@ import {
 import { useTeacherSubject } from '../hooks/useTeacherSubject';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { fetchSubjects } from '../api/subject';
+import { t, tn } from '../i18n';
 
 interface AssignSubjectToTeacherProps {
   teacherId: number;
@@ -109,7 +110,7 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
 
   const getSubjectName = useCallback(
     (subjectId: number): string =>
-      subjectCards.find((s) => s.id === subjectId)?.name || 'Subject',
+      subjectCards.find((s) => s.id === subjectId)?.name || t('Subject'),
     [subjectCards],
   );
 
@@ -130,7 +131,7 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
         ),
       );
 
-      setSuccessMessage(`${getSubjectName(subjectId)} assigned!`);
+      setSuccessMessage(t('{subject} assigned!', { subject: getSubjectName(subjectId) }));
       setShowSuccess(true);
 
       if (successTimeoutRef.current) {
@@ -194,7 +195,7 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
    */
   const handleUnassignSubject = useCallback(
     async (subjectId: number) => {
-      if (!window.confirm('Are you sure you want to unassign this subject?')) {
+      if (!window.confirm(t('Are you sure you want to unassign this subject?'))) {
         return;
       }
 
@@ -209,7 +210,7 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
         ),
       );
 
-      setSuccessMessage(`${getSubjectName(subjectId)} unassigned`);
+      setSuccessMessage(t('{subject} unassigned', { subject: getSubjectName(subjectId) }));
       setShowSuccess(true);
 
       if (successTimeoutRef.current) {
@@ -288,11 +289,10 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
               </div>
               <div>
                 <h2 className="text-2xl font-bold text-white">
-                  Assign Subjects
+                  {t('Assign Subjects')}
                 </h2>
                 <p className="text-blue-100 text-sm mt-1">
-                  {teacherName} • {assignedCount} subject
-                  {assignedCount !== 1 ? 's' : ''} assigned
+                  {teacherName} • {tn(assignedCount, '{n} subject assigned', '{n} subjects assigned')}
                 </p>
               </div>
             </div>
@@ -334,19 +334,19 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
                       : 'border-transparent text-gray-600 hover:text-gray-900'
                   }`}
                 >
-                  {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                  {t({ all: 'All', assigned: 'Assigned', available: 'Available' }[tab] ?? tab)}
                   {tab === 'assigned' && (
-                    <span className="ml-2 bg-indigo-100 text-indigo-700 text-xs px-2 py-1 rounded-full">
+                    <span className="ms-2 bg-indigo-100 text-indigo-700 text-xs px-2 py-1 rounded-full">
                       {assignedCount}
                     </span>
                   )}
                   {tab === 'available' && (
-                    <span className="ml-2 bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full">
+                    <span className="ms-2 bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full">
                       {availableCount}
                     </span>
                   )}
                   {tab === 'all' && (
-                    <span className="ml-2 bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full">
+                    <span className="ms-2 bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full">
                       {subjectCards.length}
                     </span>
                   )}
@@ -358,20 +358,20 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
           {subjectsLoading ? (
             <div className="text-center py-12">
               <Loader className="w-8 h-8 text-indigo-600 animate-spin mx-auto mb-4" />
-              <p className="text-gray-600">Loading subjects...</p>
+              <p className="text-gray-600">{t('Loading subjects...')}</p>
             </div>
           ) : subjectCards.length === 0 ? (
             <div className="text-center py-12">
               <AlertCircle className="w-8 h-8 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-600">No subjects available</p>
+              <p className="text-gray-600">{t('No subjects available')}</p>
             </div>
           ) : filteredSubjects.length === 0 ? (
             <div className="text-center py-12">
               <BookOpen className="w-8 h-8 text-gray-400 mx-auto mb-4" />
               <p className="text-gray-600">
                 {filterTab === 'assigned'
-                  ? 'No subjects assigned yet'
-                  : 'All subjects are assigned'}
+                  ? t('No subjects assigned yet')
+                  : t('All subjects are assigned')}
               </p>
             </div>
           ) : (
@@ -425,12 +425,12 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
                         {subject.isLoading ? (
                           <>
                             <Loader className="w-4 h-4 animate-spin" />
-                            Removing...
+                            {t('Removing...')}
                           </>
                         ) : (
                           <>
                             <Trash2 className="w-4 h-4" />
-                            Unassign
+                            {t('Unassign')}
                           </>
                         )}
                       </button>
@@ -443,12 +443,12 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
                         {subject.isLoading ? (
                           <>
                             <Loader className="w-4 h-4 animate-spin" />
-                            Assigning...
+                            {t('Assigning...')}
                           </>
                         ) : (
                           <>
                             <Plus className="w-4 h-4" />
-                            Assign
+                            {t('Assign')}
                           </>
                         )}
                       </button>
@@ -464,7 +464,7 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <p className="text-sm text-indigo-600 font-medium">
-                    Assigned
+                    {t('Assigned')}
                   </p>
                   <p className="text-2xl font-bold text-indigo-900 mt-1">
                     {assignedCount}
@@ -472,14 +472,14 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
                 </div>
                 <div>
                   <p className="text-sm text-indigo-600 font-medium">
-                    Available
+                    {t('Available')}
                   </p>
                   <p className="text-2xl font-bold text-indigo-900 mt-1">
                     {availableCount}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-indigo-600 font-medium">Total</p>
+                  <p className="text-sm text-indigo-600 font-medium">{t('Total')}</p>
                   <p className="text-2xl font-bold text-indigo-900 mt-1">
                     {subjectCards.length}
                   </p>
@@ -494,7 +494,7 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
             onClick={onClose}
             className="px-6 py-2 text-gray-700 font-medium hover:bg-gray-100 rounded-lg transition-colors"
           >
-            Close
+            {t('Close')}
           </button>
           <button
             onClick={() => {
@@ -504,7 +504,7 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
             className="px-6 py-2 bg-indigo-600 text-white font-medium hover:bg-indigo-700 rounded-lg transition-colors flex items-center gap-2"
           >
             <CheckCircle2 className="w-4 h-4" />
-            hello
+            {t('Done')}
           </button>
         </div>
       </div>

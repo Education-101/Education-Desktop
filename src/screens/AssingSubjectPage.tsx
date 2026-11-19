@@ -10,6 +10,7 @@ import { useLevelForm } from '../hooks/useLevel';
 import LoadingScreen from '../components/LoadingScreen';
 import { errorMessage } from '../utils/errors';
 import { CurriculumItem, ExamLengths } from '../types/levelSubjectType';
+import { t } from '../i18n';
 
 const AssignSubjectsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -64,7 +65,7 @@ const AssignSubjectsPage: React.FC = () => {
       if (foundLevel) {
         setLevel(foundLevel);
       } else if (levels.length > 0) {
-        setError('Level not found');
+        setError(t('Level not found'));
       }
     }
   }, [pickedLevel, levels, id]);
@@ -96,8 +97,8 @@ const AssignSubjectsPage: React.FC = () => {
     return (
       <LoadingScreen
         Icon={BookOpen}
-        title="Loading level data..."
-        message="Please wait while we fetch the information"
+        title={t("Loading level data...")}
+        message={t("Please wait while we fetch the information")}
       />
     );
   }
@@ -113,17 +114,17 @@ const AssignSubjectsPage: React.FC = () => {
             </div>
             <div>
               <h3 className="text-lg font-semibold text-slate-900 mb-2">
-                Failed to Load Data
+                {t("Failed to load data")}
               </h3>
               <p className="text-sm text-slate-600">
-                {error || 'Level not found. Please try again.'}
+                {error || t('Level not found. Please try again.')}
               </p>
             </div>
             <button
               onClick={handleCancel}
               className="px-6 py-2.5 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors shadow-md hover:shadow-lg"
             >
-              Back to Levels
+              {t("Back to Levels")}
             </button>
           </div>
         </div>

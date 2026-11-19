@@ -1,4 +1,5 @@
 import { LucideIcon } from 'lucide-react';
+import { t } from '../i18n';
 
 interface ErrorAleartProps {
   Icon: LucideIcon;
@@ -16,7 +17,7 @@ const ErrorAleart: React.FC<ErrorAleartProps> = ({
   onClick,
 }) => {
   return (
-    <div className="bg-red-50 border-l-4 border-red-500 rounded-lg p-4 shadow-sm animate-in slide-in-from-top-2">
+    <div className="bg-red-50 border-s-4 border-red-500 rounded-lg p-4 shadow-sm animate-in slide-in-from-top-2">
       <div className="flex items-start gap-3">
         <Icon className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
         <div className="flex-1">
@@ -26,7 +27,7 @@ const ErrorAleart: React.FC<ErrorAleartProps> = ({
         <button
           onClick={onClick}
           className="p-1.5 hover:bg-red-100 rounded-lg transition-colors"
-          aria-label="Retry loading teachers"
+          aria-label={t('Try again')}
         >
           <RefreshIcon className="w-4 h-4 text-red-600" />
         </button>

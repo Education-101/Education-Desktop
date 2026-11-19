@@ -3,6 +3,7 @@ import { getCurrentSchoolId } from './currentSchool';
 import { GetSubjectsResult, Subject, SubjectFormData } from '../types/subjectTypes';
 import { FetchArgs } from '../types/types';
 import { errorMessage } from '../utils/errors';
+import { t } from '../i18n';
 
 
 
@@ -19,7 +20,7 @@ export const fetchSubjects = createAsyncThunk(
       });
 
       if (!result.success) {
-        return rejectWithValue(result.error || 'Failed to fetch Subjects');
+        return rejectWithValue(result.error || t('Failed to fetch Subjects'));
       }
 
       return result;
@@ -39,7 +40,7 @@ export const createSubject = createAsyncThunk(
         schoolId: getCurrentSchoolId(getState),
       });
       if (!result.success) {
-        return rejectWithValue(result.error || 'Create subject failed');
+        return rejectWithValue(result.error || t('Create subject failed'));
       }
       console.log('data: ', result.data);
       return result.data as Subject;
@@ -58,7 +59,7 @@ export const updateSubject = createAsyncThunk(
     try {
       const result = await window.api.updateSubject({ id, ...data });
       if (!result.success) {
-        return rejectWithValue(result.error || 'Update subject failed');
+        return rejectWithValue(result.error || t('Update subject failed'));
       }
       return result.data as Subject;
     } catch (err) {
@@ -73,7 +74,7 @@ export const deleteSubject = createAsyncThunk(
     try {
       const result = await window.api.deleteSubject(id);
       if (!result.success) {
-        return rejectWithValue(result.error || 'Delete subject failed');
+        return rejectWithValue(result.error || t('Delete subject failed'));
       }
       return id;
     } catch (err) {

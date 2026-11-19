@@ -7,6 +7,7 @@ import { createSubject, deleteSubject, fetchSubjects, updateSubject } from '../a
 import { pickSubject } from '../redux/slices/SubjectSlice';
 import { errorMessage } from '../utils/errors';
 import { ValidationError } from 'yup';
+import { t } from '../i18n';
 
 interface UseSubjectFormProps {
   initialData?: Subject |null; // For edit mode
@@ -111,7 +112,7 @@ export const useSubjectForm = ({
     const isValid = await validateForm();
     // console.log(isValid, 'isValid');
     if (!isValid) {
-      setSubmitError('Please correct the highlighted fields.');
+      setSubmitError(t('Please correct the highlighted fields.'));
       return;
     }
     setIsSubmitting(true);
@@ -131,7 +132,7 @@ export const useSubjectForm = ({
     }
   };
   const handleDelete = async (id: number) => {
-    if (!window.confirm('Delete this subject?')) return;
+    if (!window.confirm(t('Delete this subject?'))) return;
     await dispatch(deleteSubject(id)).unwrap();
   };
   const pickSubjectState = async (subject: Subject) => {

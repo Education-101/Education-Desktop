@@ -4,6 +4,7 @@ import App from "./App.tsx";
 import "./index.css";
 import { Provider } from "react-redux";
 import { store } from "./redux/store.ts";
+import { LanguageProvider } from './i18n';
 
 // Electron on Windows: after a native confirm()/alert() the text fields stop
 // accepting typing until the window is refocused, so refocus after each one.
@@ -23,7 +24,9 @@ window.alert = (message?: unknown) => {
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <Provider store={store}>
-      <App />
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>
     </Provider>
   </React.StrictMode>,
 );

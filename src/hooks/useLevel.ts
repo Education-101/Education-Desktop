@@ -14,6 +14,7 @@ import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { pickLevel } from '../redux/slices/LevelSlice';
 import { errorMessage } from '../utils/errors';
 import { ValidationError } from 'yup';
+import { t } from '../i18n';
 interface UseLevelFormProps {
   initialData?: Level |null; // For edit mode
   pageSize?: number;
@@ -133,7 +134,7 @@ export const useLevelForm = ({
     setBuildSummary(null);
     const isValid = await validateForm();
     if (!isValid) {
-      setSubmitError('Please correct the highlighted fields.');
+      setSubmitError(t('Please correct the highlighted fields.'));
       return;
     }
     setIsSubmitting(true);
@@ -156,13 +157,13 @@ export const useLevelForm = ({
           };
           setBuildSummary(
             [
-              create.length ? `Created classes ${create.join(', ')}.` : 'No new classes needed.',
+              create.length ? t('Created classes {names}.', { names: create.join(', ') }) : t('No new classes needed.'),
               `${classes.length} classes of ${classes.map((c) => c.studentCount).join(', ')} students.`,
               ...warnings,
             ].join(' '),
           );
         } else {
-          setSubmitError(`Level saved, but its classes were not built: ${built.error}`);
+          setSubmitError(t('Level saved, but its classes were not built: {error}', { error: built.error }));
         }
       }
 
@@ -177,7 +178,7 @@ export const useLevelForm = ({
 
   // handle delete
   const handleDelete = async (id: number) => {
-    if (!window.confirm('Delete this level?')) return;
+    if (!window.confirm(t('Delete this level?'))) return;
     await dispatch(deleteLevel(id)).unwrap();
   };
   /** Save a level's subjects (hours, week, main) and exam lengths; throws the server's message. */

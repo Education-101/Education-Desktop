@@ -11,6 +11,7 @@ import {
 import { useSchoolAnalysis } from "../hooks/useSchoolAnalysis";
 import { useAppSelector } from "../redux/hooks";
 import { Category, Issue, Severity } from "../types/analysisTypes";
+import { t } from '../i18n';
 
 const SEVERITY: Record<
   Severity,
@@ -21,21 +22,21 @@ const SEVERITY: Record<
     plural: "Problems",
     icon: AlertOctagon,
     tone: "text-red-700 bg-red-50",
-    border: "border-l-red-500",
+    border: "border-s-red-500",
   },
   warning: {
     label: "Warning",
     plural: "Warnings",
     icon: AlertTriangle,
     tone: "text-amber-700 bg-amber-50",
-    border: "border-l-amber-500",
+    border: "border-s-amber-500",
   },
   info: {
     label: "Note",
     plural: "Notes",
     icon: Info,
     tone: "text-blue-700 bg-blue-50",
-    border: "border-l-blue-400",
+    border: "border-s-blue-400",
   },
 };
 
@@ -53,23 +54,23 @@ const IssueCard: React.FC<{ issue: Issue }> = ({ issue }) => {
   const Icon = s.icon;
   return (
     <article
-      className={`bg-white rounded-xl border border-gray-200 border-l-4 ${s.border} p-5 shadow-sm`}
+      className={`bg-white rounded-xl border border-gray-200 border-s-4 ${s.border} p-5 shadow-sm`}
     >
       <div className="flex items-start gap-3">
         <Icon className={`w-5 h-5 mt-0.5 flex-shrink-0 ${s.tone.split(" ")[0]}`} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <span className={`px-2 py-0.5 rounded text-xs font-medium ${s.tone}`}>
-              {s.label}
+              {t(s.label)}
             </span>
-            <span className="text-xs text-gray-500">{CATEGORY[issue.category]}</span>
+            <span className="text-xs text-gray-500">{t(CATEGORY[issue.category])}</span>
           </div>
           <h3 className="font-semibold text-gray-900">{issue.title}</h3>
           <p className="text-sm text-gray-600 mt-1">{issue.detail}</p>
           {issue.solutions.length > 0 && (
             <div className="mt-3 rounded-lg bg-gray-50 p-3">
               <p className="text-xs font-semibold text-gray-700 flex items-center gap-1.5 mb-1.5">
-                <Lightbulb className="w-3.5 h-3.5 text-amber-500" /> How to fix
+                <Lightbulb className="w-3.5 h-3.5 text-amber-500" /> {t("How to fix")}
               </p>
               <ul className="space-y-1">
                 {issue.solutions.map((solution) => (
@@ -108,9 +109,9 @@ const IssuesPage: React.FC = () => {
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Issues &amp; Solutions</h2>
+          <h2 className="text-3xl font-bold text-gray-900">{t("Issues & Solutions")}</h2>
           <p className="text-gray-600 mt-1">
-            {school ? `What stops ${school.name} from running its week, and how to fix it.` : "Select a school first."}
+            {school ? t("What stops {school} from running its week, and how to fix it.", { school: school.name }) : t("Select a school first.")}
           </p>
         </div>
         <button
@@ -119,7 +120,7 @@ const IssuesPage: React.FC = () => {
           className="px-4 py-2.5 bg-white border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-          Check again
+          {t("Check again")}
         </button>
       </div>
 
@@ -141,16 +142,16 @@ const IssuesPage: React.FC = () => {
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-gray-900">{counts[sev]}</p>
-                    <p className="text-sm text-gray-600">{SEVERITY[sev].plural}</p>
+                    <p className="text-sm text-gray-600">{t(SEVERITY[sev].plural)}</p>
                   </div>
                 </div>
               );
             })}
             <div className="bg-white rounded-xl border border-gray-200 p-5">
-              <p className="text-sm text-gray-600">Teaching hours covered</p>
+              <p className="text-sm text-gray-600">{t("Teaching hours covered")}</p>
               <p className="text-2xl font-bold text-gray-900">
                 {summary.hoursCovered}
-                <span className="text-base font-medium text-gray-500"> / {summary.hoursNeeded} h</span>
+                <span className="text-base font-medium text-gray-500"> / {t("{n} h", { n: summary.hoursNeeded })}</span>
               </p>
               <div className="h-2 bg-gray-100 rounded-full mt-2 overflow-hidden">
                 <div
@@ -166,13 +167,13 @@ const IssuesPage: React.FC = () => {
           {summary.subjects.length > 0 && (
             <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-left text-gray-600">
+                <thead className="bg-gray-50 text-start text-gray-600">
                   <tr>
-                    <th className="px-5 py-3 font-semibold">Subject</th>
-                    <th className="px-5 py-3 font-semibold">Needed / week</th>
-                    <th className="px-5 py-3 font-semibold">Teachers can give</th>
-                    <th className="px-5 py-3 font-semibold">Gap</th>
-                    <th className="px-5 py-3 font-semibold">Qualified teachers</th>
+                    <th className="px-5 py-3 font-semibold">{t("Subject")}</th>
+                    <th className="px-5 py-3 font-semibold">{t("Needed / week")}</th>
+                    <th className="px-5 py-3 font-semibold">{t("Teachers can give")}</th>
+                    <th className="px-5 py-3 font-semibold">{t("Gap")}</th>
+                    <th className="px-5 py-3 font-semibold">{t("Qualified teachers")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -181,10 +182,10 @@ const IssuesPage: React.FC = () => {
                     return (
                       <tr key={s.subjectId}>
                         <td className="px-5 py-3 font-medium text-gray-900">{s.name}</td>
-                        <td className="px-5 py-3">{s.hoursNeeded} h</td>
-                        <td className="px-5 py-3">{s.hoursCovered} h</td>
+                        <td className="px-5 py-3">{t("{n} h", { n: s.hoursNeeded })}</td>
+                        <td className="px-5 py-3">{t("{n} h", { n: s.hoursCovered })}</td>
                         <td className={`px-5 py-3 font-semibold ${gap > 0 ? "text-red-600" : "text-green-600"}`}>
-                          {gap > 0 ? `−${gap} h` : "OK"}
+                          {gap > 0 ? `−${t("{n} h", { n: gap })}` : t("OK")}
                         </td>
                         <td className="px-5 py-3">{s.qualifiedTeachers}</td>
                       </tr>
@@ -206,7 +207,7 @@ const IssuesPage: React.FC = () => {
                   filter === key ? "bg-gray-900 text-white" : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
                 }`}
               >
-                {key === "all" ? `All (${analysis.issues.length})` : `${SEVERITY[key].plural} (${counts[key]})`}
+                {key === "all" ? `${t("All")} (${analysis.issues.length})` : `${t(SEVERITY[key].plural)} (${counts[key]})`}
               </button>
             ))}
           </div>
@@ -214,8 +215,8 @@ const IssuesPage: React.FC = () => {
           {analysis.issues.length === 0 ? (
             <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
               <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-3" />
-              <h3 className="text-lg font-semibold text-gray-900">No problems found</h3>
-              <p className="text-gray-600 text-sm">Every subject is covered and every class fits.</p>
+              <h3 className="text-lg font-semibold text-gray-900">{t("No problems found")}</h3>
+              <p className="text-gray-600 text-sm">{t("Every subject is covered and every class fits.")}</p>
             </div>
           ) : (
             <div className="space-y-3">

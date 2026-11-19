@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { Subject } from '../../types/subjectTypes';
 import { createSubject, deleteSubject, fetchSubjects, updateSubject } from '../../api/subject';
+import { t } from '../../i18n';
 
 
 interface SubjectState {
@@ -49,7 +50,7 @@ const SubjectSlice = createSlice({
       })
       .addCase(fetchSubjects.rejected, (state, action) => {
         state.loading = false;
-        state.error = (action.payload as string | undefined) || action.error.message || 'Fetch failed';
+        state.error = (action.payload as string | undefined) || action.error.message || t('Fetch failed');
       })
 
       /** createSubject **/
@@ -62,7 +63,7 @@ const SubjectSlice = createSlice({
       })
       .addCase(createSubject.rejected, (state, action) => {
         state.loading = false;
-        state.error = (action.payload as string | undefined) || action.error.message || 'Create failed';
+        state.error = (action.payload as string | undefined) || action.error.message || t('Create failed');
       })
 
       /** updateSubject **/
@@ -75,7 +76,7 @@ const SubjectSlice = createSlice({
       })
       .addCase(updateSubject.rejected, (state, action) => {
         state.loading = false;
-        state.error = (action.payload as string | undefined) || action.error.message || 'Update failed';
+        state.error = (action.payload as string | undefined) || action.error.message || t('Update failed');
       })
 
       /** deleteSubject **/
@@ -100,7 +101,7 @@ const SubjectSlice = createSlice({
       })
       .addCase(deleteSubject.rejected, (state, action) => {
         state.loading = false;
-        state.error = (action.payload as string | undefined) || action.error.message || 'Delete failed';
+        state.error = (action.payload as string | undefined) || action.error.message || t('Delete failed');
       });
   },
 });

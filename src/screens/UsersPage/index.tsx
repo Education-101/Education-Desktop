@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { fetchSchool } from '../../api/school';
 import { ManagedUser, Role, SchoolAccessLevel } from '../../types/authTypes';
 import { errorMessage } from '../../utils/errors';
+import { locale, t } from '../../i18n';
 
 type AccessChoice = SchoolAccessLevel | 'NONE';
 
@@ -39,7 +40,7 @@ const toForm = (u: ManagedUser): FormState => ({
   access: Object.fromEntries(u.schools.map((s) => [s.school.id, s.access])),
 });
 
-const roleLabel: Record<Role, string> = { SUPER_ADMIN: 'Super admin', ADMIN: 'Admin' };
+const roleLabel: Record<Role, string> = { SUPER_ADMIN: 'Super admin', ADMIN: 'Admin' }; // shown with t()
 
 const UsersPage: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -108,7 +109,7 @@ const UsersPage: React.FC = () => {
   };
 
   const remove = async (user: ManagedUser) => {
-    if (!window.confirm(`Delete ${user.name}? They will no longer be able to sign in.`)) return;
+    if (!window.confirm(t('Delete {name}? They will no longer be able to sign in.', { name: user.name }))) return;
     const result = await window.api.deleteUser(user.id);
     if (result.success) await load();
     else setError(result.error);
@@ -118,11 +119,11 @@ const UsersPage: React.FC = () => {
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Users</h2>
-          <p className="text-gray-600 mt-1">Who can sign in, and which schools they can see.</p>
+          <h2 className="text-3xl font-bold text-gray-900">{t('Users')}</h2>
+          <p className="text-gray-600 mt-1">{t('Who can sign in, and which schools they can see.')}</p>
         </div>
         <Button icon={Plus} onClick={() => setForm(emptyForm)}>
-          Add user
+          {t('Add user')}
         </Button>
       </div>
 
@@ -136,31 +137,31 @@ const UsersPage: React.FC = () => {
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-5">
           <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
             <UserCog className="w-5 h-5 text-indigo-600" />
-            {form.id === null ? 'New user' : `Edit ${form.name}`}
+            {form.id === null ? t('New user') : t('Edit {name}', { name: form.name })}
           </h3>
           <div className="grid grid-cols-2 gap-5">
-            <FormInput label="Name" name="name" value={form.name} onChange={(e) => setField('name', e.target.value)} required />
-            <FormInput label="Email" name="email" type="email" value={form.email} onChange={(e) => setField('email', e.target.value)} required />
+            <FormInput label={t('Name')} name="name" value={form.name} onChange={(e) => setField('name', e.target.value)} required />
+            <FormInput label={t('Email')} name="email" type="email" value={form.email} onChange={(e) => setField('email', e.target.value)} required />
             <FormInput
-              label={form.id === null ? 'Password' : 'New password'}
+              label={form.id === null ? t('Password') : t('New password')}
               name="password"
               type="password"
               value={form.password}
-              placeholder={form.id === null ? 'At least 8 characters' : 'Leave empty to keep the current one'}
+              placeholder={form.id === null ? t('At least 8 characters') : t('Leave empty to keep the current one')}
               onChange={(e) => setField('password', e.target.value)}
               required={form.id === null}
               optional={form.id !== null}
             />
             <label className="block">
-              <span className="block text-sm font-semibold text-gray-700 mb-2">Role</span>
+              <span className="block text-sm font-semibold text-gray-700 mb-2">{t('Role')}</span>
               <select
                 className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg"
                 value={form.role}
                 onChange={(e) => setField('role', e.target.value as Role)}
                 disabled={form.id === me?.id}
               >
-                <option value="ADMIN">Admin — only the schools below</option>
-                <option value="SUPER_ADMIN">Super admin — everything</option>
+                <option value="ADMIN">{t('Admin — only the schools below')}</option>
+                <option value="SUPER_ADMIN">{t('Super admin — everything')}</option>
               </select>
             </label>
           </div>
@@ -172,29 +173,29 @@ const UsersPage: React.FC = () => {
                 checked={form.isActive}
                 onChange={(e) => setField('isActive', e.target.checked)}
               />
-              Account active (unchecking signs them out everywhere)
+              {t('Account active (unchecking signs them out everywhere)')}
             </label>
           )}
 
           {form.role === 'ADMIN' ? (
             <div>
-              <p className="text-sm font-semibold text-gray-700 mb-2">School access</p>
-              {schools.length === 0 && <p className="text-sm text-gray-500">No schools yet.</p>}
+              <p className="text-sm font-semibold text-gray-700 mb-2">{t('School access')}</p>
+              {schools.length === 0 && <p className="text-sm text-gray-500">{t('No schools yet.')}</p>}
               <div className="grid grid-cols-2 gap-3">
                 {schools.map((school) => (
                   <div key={school.id} className="flex items-center justify-between border border-gray-200 rounded-lg px-4 py-2">
                     <span className="font-medium text-gray-900">{school.name}</span>
                     <select
-                      aria-label={`Access to ${school.name}`}
+                      aria-label={t('Access to {school}', { school: school.name })}
                       className="border border-gray-300 rounded-md px-2 py-1 text-sm"
                       value={form.access[school.id] ?? 'NONE'}
                       onChange={(e) =>
                         setField('access', { ...form.access, [school.id]: e.target.value as AccessChoice })
                       }
                     >
-                      <option value="NONE">No access</option>
-                      <option value="VIEW">View only</option>
-                      <option value="MANAGE">Manage</option>
+                      <option value="NONE">{t('No access')}</option>
+                      <option value="VIEW">{t('View only')}</option>
+                      <option value="MANAGE">{t('Manage')}</option>
                     </select>
                   </div>
                 ))}
@@ -203,16 +204,16 @@ const UsersPage: React.FC = () => {
           ) : (
             <p className="text-sm text-gray-600 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-indigo-600" />
-              Super admins can see and manage every school and every user.
+              {t('Super admins can see and manage every school and every user.')}
             </p>
           )}
 
           <div className="flex gap-3 pt-2">
             <Button icon={Save} onClick={save} loading={saving} disabled={saving || !form.name || !form.email || (form.id === null && !form.password)}>
-              Save
+              {t('Save')}
             </Button>
             <Button variant="outline" icon={X} onClick={() => setForm(null)} disabled={saving}>
-              Cancel
+              {t('Cancel')}
             </Button>
           </div>
         </div>
@@ -220,12 +221,12 @@ const UsersPage: React.FC = () => {
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-600">
+          <thead className="bg-gray-50 text-start text-gray-600">
             <tr>
-              <th className="px-6 py-3 font-semibold">Name</th>
-              <th className="px-6 py-3 font-semibold">Role</th>
-              <th className="px-6 py-3 font-semibold">Schools</th>
-              <th className="px-6 py-3 font-semibold">Last sign-in</th>
+              <th className="px-6 py-3 font-semibold">{t('Name')}</th>
+              <th className="px-6 py-3 font-semibold">{t('Role')}</th>
+              <th className="px-6 py-3 font-semibold">{t('Schools')}</th>
+              <th className="px-6 py-3 font-semibold">{t('Last sign-in')}</th>
               <th className="px-6 py-3" />
             </tr>
           </thead>
@@ -237,38 +238,38 @@ const UsersPage: React.FC = () => {
                     {u.name} {u.id === me?.id && <span className="text-xs text-gray-500">(you)</span>}
                   </p>
                   <p className="text-gray-500">{u.email}</p>
-                  {!u.isActive && <p className="text-xs text-red-600">Deactivated</p>}
+                  {!u.isActive && <p className="text-xs text-red-600">{t('Deactivated')}</p>}
                 </td>
                 <td className="px-6 py-4">
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${u.role === 'SUPER_ADMIN' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-700'}`}>
-                    {roleLabel[u.role]}
+                    {t(roleLabel[u.role])}
                   </span>
                 </td>
                 <td className="px-6 py-4">
                   {u.role === 'SUPER_ADMIN' ? (
-                    <span className="text-gray-500">All schools</span>
+                    <span className="text-gray-500">{t('All schools')}</span>
                   ) : u.schools.length === 0 ? (
-                    <span className="text-gray-400">None</span>
+                    <span className="text-gray-400">{t('None')}</span>
                   ) : (
                     <div className="flex flex-wrap gap-1">
                       {u.schools.map((s) => (
                         <span key={s.school.id} className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded text-xs">
-                          {s.school.name} · {s.access === 'MANAGE' ? 'manage' : 'view'}
+                          {s.school.name} · {s.access === 'MANAGE' ? t('manage') : t('view')}
                         </span>
                       ))}
                     </div>
                   )}
                 </td>
                 <td className="px-6 py-4 text-gray-500">
-                  {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : 'Never'}
+                  {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString(locale()) : t('Never')}
                 </td>
                 <td className="px-6 py-4">
                   <div className="flex gap-2 justify-end">
-                    <button aria-label={`Edit ${u.name}`} className="p-2 text-gray-500 hover:text-blue-600" onClick={() => setForm(toForm(u))}>
+                    <button aria-label={t('Edit {name}', { name: u.name })} className="p-2 text-gray-500 hover:text-blue-600" onClick={() => setForm(toForm(u))}>
                       <Pencil className="w-4 h-4" />
                     </button>
                     {u.id !== me?.id && (
-                      <button aria-label={`Delete ${u.name}`} className="p-2 text-gray-500 hover:text-red-600" onClick={() => remove(u)}>
+                      <button aria-label={t('Delete {name}', { name: u.name })} className="p-2 text-gray-500 hover:text-red-600" onClick={() => remove(u)}>
                         <Trash2 className="w-4 h-4" />
                       </button>
                     )}

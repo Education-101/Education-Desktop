@@ -22,6 +22,7 @@ import Pagination from '../../components/Pagination';
 import LoadingScreen from '../../components/LoadingScreen';
 import ErrorAleart from '../../components/ErrorAleart';
 import FilterInput from '../../components/sub-component/FilterInput';
+import { t } from '../../i18n';
 
 const TeachersPage: React.FC = () => {
   const canManage = useCanManage(); // false in view-only schools
@@ -77,8 +78,8 @@ const TeachersPage: React.FC = () => {
     return (
       <LoadingScreen
         Icon={Users}
-        title="Loading teachers..."
-        message="Please wait while we fetch the data"
+        title={t("Loading teachers...")}
+        message={t("Please wait while we fetch the data")}
       />
     );
   }
@@ -90,10 +91,10 @@ const TeachersPage: React.FC = () => {
     <div className="max-w-7xl mx-auto p-6 space-y-6">
       {/* Sub-Header */}
       <SubHeader
-        title="Teachers Management"
-        message={`Manage your teaching staff`}
+        title={t("Teachers Management")}
+        message={t("Manage your teaching staff")}
         onClick={canManage ? () => navigate('/teachers/add') : undefined}
-        buttonName="Add New Teacher"
+        buttonName={t("Add New Teacher")}
         Icon={Users}
       />
 
@@ -103,7 +104,7 @@ const TeachersPage: React.FC = () => {
           Icon={AlertCircle}
           RefreshIcon={RefreshCw}
           onClick={refreshList}
-          title="Error Loading Teachers"
+          title={t("Error Loading Teachers")}
           message={apiError}
         />
       )}
@@ -111,13 +112,13 @@ const TeachersPage: React.FC = () => {
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <StatsCards
-          title="Total Teachers"
+          title={t("Total Teachers")}
           number={pagination.totalItems}
           Icon={Users}
         />
-        <StatsCards title="Active" number={activeTeachers} Icon={Dot} variant />
+        <StatsCards title={t("Active")} number={activeTeachers} Icon={Dot} variant />
         <StatsCards
-          title="Inactive"
+          title={t("Inactive")}
           number={inactiveTeachers}
           Icon={Dot}
           variant
@@ -129,7 +130,7 @@ const TeachersPage: React.FC = () => {
       <FilterInput
         loading={loading}
         onChange={setSearchQuery}
-        placeholder="Search by name, email, or subject..."
+        placeholder={t("Search by name, email, or subject...")}
         refresh={refreshList}
         searchQuery={searchQuery}
       />
@@ -142,20 +143,20 @@ const TeachersPage: React.FC = () => {
             <table className="w-full">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
-                    Teacher
+                  <th className="px-6 py-4 text-start text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                    {t("Teacher")}
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
-                    Contact
+                  <th className="px-6 py-4 text-start text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                    {t("Contact")}
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
-                    Subjects
+                  <th className="px-6 py-4 text-start text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                    {t("Subjects")}
                   </th>
-                  <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
-                    Status
+                  <th className="px-6 py-4 text-start text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                    {t("Status")}
                   </th>
-                  <th className="px-6 py-4 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">
-                    Actions
+                  <th className="px-6 py-4 text-end text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                    {t("Actions")}
                   </th>
                 </tr>
               </thead>
@@ -226,7 +227,7 @@ const TeachersPage: React.FC = () => {
                             : 'bg-slate-100 text-slate-700 border border-slate-200'
                         }`}
                       >
-                        {teacher.status}
+                        {t(teacher.status)}
                       </span>
                     </td>
 
@@ -237,7 +238,7 @@ const TeachersPage: React.FC = () => {
                           <button
                             onClick={() => handleEdit(teacher)}
                             className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                            aria-label={`Edit ${teacher.name}`}
+                            aria-label={t("Edit {name}", { name: teacher.name })}
                           >
                             <Edit className="w-4 h-4" />
                           </button>
@@ -246,7 +247,7 @@ const TeachersPage: React.FC = () => {
                           <button
                             onClick={() => handleDelete(teacher.id)}
                             className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                            aria-label={`Delete ${teacher.name}`}
+                            aria-label={t("Delete {name}", { name: teacher.name })}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -298,7 +299,7 @@ const TeachersPage: React.FC = () => {
                           : 'fill-slate-400 text-slate-400'
                       }`}
                     />
-                    {teacher.status}
+                    {t(teacher.status)}
                   </span>
                 </div>
 
@@ -336,7 +337,7 @@ const TeachersPage: React.FC = () => {
                       className="flex-1 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center justify-center gap-2"
                     >
                       <Edit className="w-4 h-4" />
-                      Edit
+                      {t("Edit")}
                     </button>
                   )}
                   {canManage && (
@@ -345,7 +346,7 @@ const TeachersPage: React.FC = () => {
                       className="flex-1 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center justify-center gap-2"
                     >
                       <Trash2 className="w-4 h-4" />
-                      Delete
+                      {t("Delete")}
                     </button>
                   )}
                 </div>
@@ -362,12 +363,12 @@ const TeachersPage: React.FC = () => {
             </div>
             <div>
               <h3 className="text-lg font-semibold text-slate-900 mb-2">
-                {searchQuery ? 'No teachers found' : 'No teachers yet'}
+                {searchQuery ? t('No teachers found') : t('No teachers yet')}
               </h3>
               <p className="text-sm text-slate-600">
                 {searchQuery
-                  ? 'Try adjusting your search terms or filters'
-                  : 'Get started by adding your first teacher to the system'}
+                  ? t('Try adjusting your search terms or filters')
+                  : t('Get started by adding your first teacher to the system')}
               </p>
             </div>
             {!searchQuery && canManage && (
@@ -376,7 +377,7 @@ const TeachersPage: React.FC = () => {
                 className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 active:bg-blue-800 transition-colors shadow-md hover:shadow-lg"
               >
                 <Plus className="w-5 h-5" />
-                Add Your First Teacher
+                {t("Add Your First Teacher")}
               </button>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 export interface SchoolClass {
   id: number;
   name: string;
@@ -61,8 +62,11 @@ export interface TimeSlotRecord {
 
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
+/** A weekday's name in the current language (0 = Monday). */
+export const dayName = (day: number) => t(DAYS[day]);
+
 export const levelLabel = (l: { levelNumber: number; branch: string | null }) =>
-  `Level ${l.levelNumber}${l.branch ? ` – ${l.branch}` : ''}`;
+  `${t('Level {n}', { n: l.levelNumber })}${l.branch ? ` – ${l.branch}` : ''}`;
 
 /** What "Build classes" will do for a level (from GET /levels/:id/classes/plan). */
 export interface ClassPlan {

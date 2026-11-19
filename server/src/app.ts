@@ -2,6 +2,7 @@ import Fastify, { type FastifyServerOptions } from 'fastify';
 import type { Db } from './db';
 import { access, installAuth } from './lib/auth';
 import { errorHandler, notFound } from './lib/errors';
+import { langOf, translatePayload } from './lib/i18n';
 import { authRoutes } from './routes/auth';
 import { userRoutes } from './routes/users';
 import { SchoolParams } from './lib/validation';
@@ -29,6 +30,10 @@ import { examSessionCollectionRoutes, examSessionItemRoutes } from './routes/exa
 export const buildApp = (db: Db, opts: FastifyServerOptions = {}) => {
   const app = Fastify(opts);
   app.setErrorHandler(errorHandler);
+  // messages (errors, issues, reasons) in the language the desktop app asks for
+  app.addHook('preSerialization', async (request, _reply, payload) =>
+    translatePayload(langOf(request.headers['accept-language']), payload),
+  );
   app.setNotFoundHandler((request, reply) =>
     reply
       .status(404)

@@ -19,6 +19,7 @@ import AssignSubjectToTeacher from "../components/AssignSubjectToTeacher";
 import { useTeacherForm } from "../hooks/useTeacher";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAppSelector } from "../redux/hooks";
+import { t } from '../i18n';
 
 const AddTeacherForm: React.FC = () => {
   const navigate = useNavigate();
@@ -52,16 +53,16 @@ const AddTeacherForm: React.FC = () => {
         onClick={() => navigate("/teachers")}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
       >
-        <ChevronRight className="w-4 h-4 rotate-180" />
-        <span className="font-medium">Back to Teachers</span>
+        <ChevronRight className="w-4 h-4 rotate-180 rtl:rotate-0" />
+        <span className="font-medium">{t("Back to Teachers")}</span>
       </button>
 
       <div className="bg-white rounded-2xl shadow-lg border border-gray-200">
         {/* Header */}
         <PageHeader
           icon={UserPlus}
-          title="Add New Teacher"
-          subtitle="Fill in the teacher's information"
+          title={pickedTeacher ? t("Edit Teacher") : t("Add New Teacher")}
+          subtitle={t("Fill in the teacher's information")}
           gradient="from-blue-600 to-indigo-600"
         />
 
@@ -69,12 +70,12 @@ const AddTeacherForm: React.FC = () => {
         {pickedTeacher ? (
           <SuccessMessage
             show={showSuccess}
-            message="Teacher Updated successfully!"
+            message={t("Teacher updated successfully!")}
           />
         ) : (
           <SuccessMessage
             show={showSuccess}
-            message="Teacher added successfully!"
+            message={t("Teacher added successfully!")}
           />
         )}
 
@@ -83,21 +84,21 @@ const AddTeacherForm: React.FC = () => {
           <div className="space-y-6">
             {/* Name Field */}
             <FormInput
-              label="Full Name"
+              label={t("Full Name")}
               name="name"
               type="text"
               value={formData.name}
               onChange={handleChange}
               onBlur={handleBlur}
               error={errors.name}
-              placeholder="Enter teacher's full name"
+              placeholder={t("Enter teacher's full name")}
               required
               icon={User}
             />
 
             {/* Email Field */}
             <FormInput
-              label="Email Address"
+              label={t("Email Address")}
               name="email"
               type="email"
               value={formData.email}
@@ -111,7 +112,7 @@ const AddTeacherForm: React.FC = () => {
 
             {/* Phone Field */}
             <FormInput
-              label="Phone Number"
+              label={t("Phone Number")}
               name="phone"
               type="tel"
               value={formData.phone}
@@ -123,7 +124,7 @@ const AddTeacherForm: React.FC = () => {
               icon={Phone}
             />
             <FormInput
-              label="max Hours Per Week"
+              label={t("Max hours per week")}
               name="maxHoursPerWeek"
               type="text"
               value={formData.maxHoursPerWeek}
@@ -138,8 +139,8 @@ const AddTeacherForm: React.FC = () => {
             {/* Info Box */}
             <InfoBox
               variant="blue"
-              title="Next Steps"
-              message="After adding the teacher, you can assign subjects and set their availability."
+              title={t("Next Steps")}
+              message={t("After adding the teacher, you can assign subjects and set their availability.")}
             />
           </div>
           {submitError && (
@@ -158,7 +159,7 @@ const AddTeacherForm: React.FC = () => {
                 fullWidth
                 icon={Save}
               >
-                {isSubmitting ? "Saving..." : "Save Teacher"}
+                {isSubmitting ? t("Saving...") : t("Save Teacher")}
               </Button>
 
               <Button
@@ -167,7 +168,7 @@ const AddTeacherForm: React.FC = () => {
                 disabled={isSubmitting}
                 icon={X}
               >
-                Cancel
+                {t("Cancel")}
               </Button>
             </div>
           ) : (
@@ -178,7 +179,7 @@ const AddTeacherForm: React.FC = () => {
                 fullWidth
                 icon={BookOpen}
               >
-                Manage Subjects
+                {t("Manage Subjects")}
               </Button>
 
               <Button
@@ -186,7 +187,7 @@ const AddTeacherForm: React.FC = () => {
                 onClick={() => setShowAssignModal(false)}
                 icon={ChevronRight}
               >
-                Done
+                {t("Done")}
               </Button>
             </div>
           )}

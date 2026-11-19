@@ -4,7 +4,8 @@ import { AlertTriangle, Calendar, CheckCircle2, Printer, Sparkles, Trash2 } from
 import Button from "../components/Button";
 import { useAppSelector } from "../redux/hooks";
 import { useCanManage } from "../hooks/useCanManage";
-import { DAYS, TimeSlotRecord } from "../types/managementTypes";
+import { dayName, TimeSlotRecord } from "../types/managementTypes";
+import { locale, t, tn } from '../i18n';
 
 interface Entry {
   id: number;
@@ -84,7 +85,7 @@ const TimetablePage: React.FC = () => {
 
   const generate = async () => {
     if (!schoolId) return;
-    if (entries.length && !window.confirm("Replace the current timetable with a new one?")) return;
+    if (entries.length && !window.confirm(t("Replace the current timetable with a new one?"))) return;
     setBusy(true);
     const result = await window.api.generateTimetable(schoolId, genOptions);
     setBusy(false);
@@ -96,7 +97,7 @@ const TimetablePage: React.FC = () => {
   };
 
   const clear = async () => {
-    if (!schoolId || !window.confirm("Delete the whole timetable?")) return;
+    if (!schoolId || !window.confirm(t("Delete the whole timetable?"))) return;
     const result = await window.api.clearTimetable(schoolId);
     if (!result.success) return setError(result.error);
     setReport(null);
@@ -146,27 +147,27 @@ const TimetablePage: React.FC = () => {
     <div className="max-w-7xl mx-auto space-y-6">
       <div className="flex items-center justify-between print:hidden">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Timetable</h2>
+          <h2 className="text-3xl font-bold text-gray-900">{t("Timetable")}</h2>
           <p className="text-gray-600 mt-1">
             {info.generatedAt
-              ? `Generated ${new Date(info.generatedAt).toLocaleString()} · ${info.placed} of ${info.requested} lessons placed`
-              : "No timetable yet."}
+              ? t("Generated {when} · {placed} of {requested} lessons placed", { when: new Date(info.generatedAt).toLocaleString(locale()), placed: info.placed, requested: info.requested })
+              : t("No timetable yet.")}
           </p>
         </div>
         <div className="flex gap-3">
           {entries.length > 0 && (
             <Button variant="outline" icon={Printer} onClick={() => window.print()}>
-              Print
+              {t("Print")}
             </Button>
           )}
           {canManage && entries.length > 0 && (
             <Button variant="outline" icon={Trash2} onClick={clear}>
-              Clear
+              {t("Clear")}
             </Button>
           )}
           {canManage && slots.length > 0 && (
             <Button icon={Sparkles} onClick={generate} loading={busy} disabled={busy}>
-              {entries.length ? "Regenerate" : "Generate timetable"}
+              {entries.length ? t("Regenerate") : t("Generate timetable")}
             </Button>
           )}
         </div>
@@ -180,7 +181,7 @@ const TimetablePage: React.FC = () => {
 
       {canManage && slots.length > 0 && (
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-700 print:hidden">
-          <span className="font-semibold text-gray-900">Before generating:</span>
+          <span className="font-semibold text-gray-900">{t("Before generating:")}</span>
           <label className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -188,7 +189,7 @@ const TimetablePage: React.FC = () => {
               checked={genOptions.buildClasses}
               onChange={(e) => setGenOptions({ ...genOptions, buildClasses: e.target.checked })}
             />
-            Create classes from each level's total students
+            {t("Create classes from each level's total students")}
           </label>
           <label className="flex items-center gap-2">
             <input
@@ -197,7 +198,7 @@ const TimetablePage: React.FC = () => {
               checked={genOptions.assignTeachers}
               onChange={(e) => setGenOptions({ ...genOptions, assignTeachers: e.target.checked })}
             />
-            Assign teachers where a class has none (within their weekly hours)
+            {t("Assign teachers where a class has none (within their weekly hours)")}
           </label>
         </div>
       )}
@@ -206,21 +207,21 @@ const TimetablePage: React.FC = () => {
         <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-5 text-sm space-y-1 print:hidden">
           {steps.classesCreated.length > 0 && (
             <p>
-              <span className="font-semibold">Classes created:</span> {steps.classesCreated.join(", ")}
+              <span className="font-semibold">{t("Classes created:")}</span> {steps.classesCreated.join(", ")}
             </p>
           )}
           {steps.teachersAssigned > 0 && (
             <p>
-              <span className="font-semibold">Teacher assignments made:</span> {steps.teachersAssigned}
+              <span className="font-semibold">{t("Teacher assignments made:")}</span> {steps.teachersAssigned}
             </p>
           )}
           {steps.teachersMissing.length > 0 && (
             <>
-              <p className="font-semibold text-amber-900">No teacher could be assigned to:</p>
-              <ul className="list-disc ml-5 text-gray-800">
+              <p className="font-semibold text-amber-900">{t("No teacher could be assigned to:")}</p>
+              <ul className="list-disc ms-5 text-gray-800">
                 {steps.teachersMissing.map((m) => (
                   <li key={`${m.className}-${m.subjectName}`}>
-                    {m.className} · {m.subjectName} ({m.hours} h): {m.reason}
+                    {m.className} · {m.subjectName} ({t("{n} h", { n: m.hours })}): {m.reason}
                   </li>
                 ))}
               </ul>
@@ -232,8 +233,8 @@ const TimetablePage: React.FC = () => {
       {slots.length === 0 && (
         <div className="bg-white rounded-xl border border-gray-200 p-10 text-center">
           <Calendar className="w-10 h-10 text-gray-300 mx-auto mb-2" />
-          <p className="text-gray-700 mb-4">Set up the weekly schedule first — the timetable fills its periods.</p>
-          <Button onClick={() => navigate("/schedule")}>Go to Weekly schedule</Button>
+          <p className="text-gray-700 mb-4">{t("Set up the weekly schedule first — the timetable fills its periods.")}</p>
+          <Button onClick={() => navigate("/schedule")}>{t("Go to Weekly schedule")}</Button>
         </div>
       )}
 
@@ -241,13 +242,13 @@ const TimetablePage: React.FC = () => {
         <div className={`rounded-xl border p-5 print:hidden ${report.length ? "bg-amber-50 border-amber-200" : "bg-green-50 border-green-200"}`}>
           {report.length === 0 ? (
             <p className="flex items-center gap-2 font-medium text-green-800">
-              <CheckCircle2 className="w-5 h-5" /> Every lesson was placed.
+              <CheckCircle2 className="w-5 h-5" /> {t("Every lesson was placed.")}
             </p>
           ) : (
             <>
               <p className="flex items-center gap-2 font-semibold text-amber-900 mb-3">
                 <AlertTriangle className="w-5 h-5" />
-                {report.reduce((n, u) => n + u.missing, 0)} lessons could not be placed
+                {t("{n} lessons could not be placed", { n: report.reduce((n, u) => n + u.missing, 0) })}
               </p>
               <ul className="space-y-1.5 text-sm">
                 {report.map((u) => (
@@ -256,7 +257,7 @@ const TimetablePage: React.FC = () => {
                       {u.className} · {u.subjectName}
                       {u.teacherName ? ` (${u.teacherName})` : ""}
                     </span>{" "}
-                    — {u.missing} lesson{u.missing === 1 ? "" : "s"}: {u.reason}
+                    — {tn(u.missing, "{n} lesson", "{n} lessons")}: {u.reason}
                   </li>
                 ))}
               </ul>
@@ -267,7 +268,7 @@ const TimetablePage: React.FC = () => {
 
       {!report && missing > 0 && entries.length > 0 && (
         <p className="text-sm text-amber-700 print:hidden">
-          {missing} required lesson{missing === 1 ? " is" : "s are"} not in the timetable. Generate again to see why.
+          {tn(missing, "{n} required lesson is not in the timetable. Generate again to see why.", "{n} required lessons are not in the timetable. Generate again to see why.")}
         </p>
       )}
 
@@ -283,12 +284,12 @@ const TimetablePage: React.FC = () => {
                   onClick={() => setView(v)}
                   className={`px-4 py-1.5 rounded-md text-sm font-medium ${view === v ? "bg-white shadow text-gray-900" : "text-gray-600"}`}
                 >
-                  By {v}
+                  {t({ class: "By class", teacher: "By teacher", room: "By room" }[v])}
                 </button>
               ))}
             </div>
             <select
-              aria-label="Show timetable for"
+              aria-label={t("Show timetable for")}
               className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
               value={selected ?? ""}
               onChange={(e) => setSelected(Number(e.target.value))}
@@ -306,9 +307,9 @@ const TimetablePage: React.FC = () => {
             <table className="w-full text-sm table-fixed">
               <thead className="bg-gray-50 text-gray-600">
                 <tr>
-                  <th className="w-28 px-3 py-3 text-left font-semibold">Period</th>
+                  <th className="w-28 px-3 py-3 text-start font-semibold">{t("Period")}</th>
                   {days.map((d) => (
-                    <th key={d} className="px-3 py-3 text-left font-semibold">{DAYS[d]}</th>
+                    <th key={d} className="px-3 py-3 text-start font-semibold">{dayName(d)}</th>
                   ))}
                 </tr>
               </thead>
@@ -328,8 +329,8 @@ const TimetablePage: React.FC = () => {
                                 {e.subject.name}
                                 {(e.week === "A" || e.week === "B") && (
                                   <span
-                                    title={`Week ${e.week} only`}
-                                    className="ml-1.5 inline-block px-1.5 rounded bg-white/70 border border-current text-[10px] font-bold align-middle"
+                                    title={t("Week {week} only", { week: e.week })}
+                                    className="ms-1.5 inline-block px-1.5 rounded bg-white/70 border border-current text-[10px] font-bold align-middle"
                                   >
                                     {e.week}
                                   </span>
@@ -352,8 +353,8 @@ const TimetablePage: React.FC = () => {
             </table>
             {alternating && (
               <p className="px-4 py-3 text-xs text-gray-600 border-t border-gray-100">
-                <strong>A</strong> = week A only (weeks 1, 3, 5…), <strong>B</strong> = week B only (weeks 2, 4, 6…).
-                Lessons without a letter are every week.
+                <strong>A</strong> = {t("week A only (weeks 1, 3, 5…)")}, <strong>B</strong> = {t("week B only (weeks 2, 4, 6…)")}.{" "}
+                {t("Lessons without a letter are every week.")}
               </p>
             )}
           </div>

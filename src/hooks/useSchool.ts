@@ -13,6 +13,7 @@ import {
 } from '../redux/slices/SchoolSlice';
 import { School, SchoolFormData } from '../types/schoolTypes';
 import { errorMessage } from '../utils/errors';
+import { t } from '../i18n';
 
 interface UseSchoolFormOptions {
   initialData?: School | null;
@@ -91,14 +92,14 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
   // ─── Validation ────────────────────────────────────────────────────────────
   const validate = (): boolean => {
     const newErrors: Partial<Record<keyof SchoolFormData, string>> = {};
-    if (!formData.name.trim()) newErrors.name = 'School name is required';
+    if (!formData.name.trim()) newErrors.name = t('School name is required');
     if (formData.email && !/^\S+@\S+\.\S+$/.test(formData.email)) {
-      newErrors.email = 'Invalid email';
+      newErrors.email = t('Invalid email');
     }
     COUNT_FIELDS.forEach((key) => {
       const val = formData[key];
-      if (val < 0) newErrors[key] = 'Must be 0 or more';
-      if (!Number.isInteger(val)) newErrors[key] = 'Must be a whole number';
+      if (val < 0) newErrors[key] = t('Must be 0 or more');
+      if (!Number.isInteger(val)) newErrors[key] = t('Must be a whole number');
     });
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -121,13 +122,13 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
     const { name, value } = e.target;
     if (isTextField(name)) {
       if (name === 'name' && !value.trim()) {
-        setErrors((prev) => ({ ...prev, name: 'School name is required' }));
+        setErrors((prev) => ({ ...prev, name: t('School name is required') }));
       }
       return;
     }
     const parsed = parseInt(value, 10);
     if (isNaN(parsed) || parsed < 0) {
-      setErrors((prev) => ({ ...prev, [name]: 'Must be 0 or more' }));
+      setErrors((prev) => ({ ...prev, [name]: t('Must be 0 or more') }));
     }
   };
 
@@ -158,7 +159,7 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
       const ok =
         remove.length === 0 ||
         window.confirm(
-          `This removes ${remove.length} room(s): ${remove.map((r) => r.name).join(', ')}.\nLessons in them keep their time but lose the room until you regenerate the timetable. Continue?`,
+          t('This removes {n} room(s): {names}.\nLessons in them keep their time but lose the room until you regenerate the timetable. Continue?', { n: remove.length, names: remove.map((r) => r.name).join(', ') }),
         );
       if (ok && (create.length || remove.length)) {
         const applied = await window.api.syncRooms(saved.id, counts, true);
@@ -169,7 +170,7 @@ export const useSchoolForm = (options: UseSchoolFormOptions = {}) => {
             .join(', ') + '.',
         );
       } else {
-        setRoomSummary(ok ? 'Rooms already match.' : 'Rooms left unchanged.');
+        setRoomSummary(ok ? t('Rooms already match.') : t('Rooms left unchanged.'));
       }
       await dispatch(fetchSchool());
       setShowSuccess(true);

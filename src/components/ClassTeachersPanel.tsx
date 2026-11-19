@@ -5,6 +5,7 @@ import { useClassSubject } from '../hooks/useClassSubject';
 import { useCanManage } from '../hooks/useCanManage';
 import { SchoolClass } from '../types/managementTypes';
 import { Teacher } from '../types/teacherType';
+import { t } from '../i18n';
 
 interface Assignment {
   teacherId: number;
@@ -47,11 +48,11 @@ const ClassTeachersPanel: React.FC<{ cls: SchoolClass; onChanged: () => void }> 
     onChanged();
   };
 
-  if (loading) return <p className="text-sm text-gray-500 p-4">Loading…</p>;
+  if (loading) return <p className="text-sm text-gray-500 p-4">{t("Loading…")}</p>;
   if (classSubjects.length === 0) {
     return (
       <p className="text-sm text-gray-500 p-4">
-        This class's level has no subjects yet. Add them on the Levels page.
+        {t("This class's level has no subjects yet. Add them on the Levels page.")}
       </p>
     );
   }
@@ -74,16 +75,16 @@ const ClassTeachersPanel: React.FC<{ cls: SchoolClass; onChanged: () => void }> 
           <div key={cs.subjectId} className="flex items-center gap-3 border border-gray-200 rounded-lg px-4 py-2">
             <div className="w-40">
               <p className="font-medium text-gray-900">{cs.subject.name}</p>
-              <p className="text-xs text-gray-500">{cs.hoursPerWeek} h/week</p>
+              <p className="text-xs text-gray-500">{t("{n} h/week", { n: cs.hoursPerWeek })}</p>
             </div>
             <div className="flex-1 flex flex-wrap gap-2">
-              {assigned.length === 0 && <span className="text-sm text-amber-700">No teacher</span>}
+              {assigned.length === 0 && <span className="text-sm text-amber-700">{t("No teacher")}</span>}
               {assigned.map((a) => (
                 <span key={a.teacherId} className="inline-flex items-center gap-1 px-2 py-1 bg-blue-50 text-blue-700 rounded text-sm">
                   {a.teacher.name}
                   {canManage && (
                     <button
-                      aria-label={`Remove ${a.teacher.name} from ${cs.subject.name}`}
+                      aria-label={t("Remove {teacher} from {subject}", { teacher: a.teacher.name, subject: cs.subject.name })}
                       onClick={() =>
                         run(
                           window.api.unassignClassFromTeacher({
@@ -104,13 +105,13 @@ const ClassTeachersPanel: React.FC<{ cls: SchoolClass; onChanged: () => void }> 
             {canManage && (
               <div className="flex items-center gap-2">
                 <select
-                  aria-label={`Teacher for ${cs.subject.name}`}
+                  aria-label={t("Teacher for {subject}", { subject: cs.subject.name })}
                   className="border border-gray-300 rounded-md px-2 py-1.5 text-sm"
                   value={choice[cs.subjectId] ?? ''}
                   onChange={(e) => setChoice({ ...choice, [cs.subjectId]: Number(e.target.value) })}
                 >
                   <option value="">
-                    {qualified.length ? 'Choose a teacher…' : 'No other qualified teacher'}
+                    {qualified.length ? t('Choose a teacher…') : t('No other qualified teacher')}
                   </option>
                   {qualified.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -119,7 +120,7 @@ const ClassTeachersPanel: React.FC<{ cls: SchoolClass; onChanged: () => void }> 
                   ))}
                 </select>
                 <button
-                  aria-label={`Assign teacher for ${cs.subject.name}`}
+                  aria-label={t("Assign teacher for {subject}", { subject: cs.subject.name })}
                   disabled={!choice[cs.subjectId]}
                   onClick={() =>
                     run(

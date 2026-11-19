@@ -1,6 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { checkAuth, login, setupSuperAdmin } from '../../api/auth';
 import { CurrentUser } from '../../types/authTypes';
+import { t } from '../../i18n';
 
 interface AuthState {
   status: 'checking' | 'needsSetup' | 'signedOut' | 'signedIn' | 'unreachable';
@@ -24,7 +25,7 @@ const authSlice = createSlice({
     sessionExpired: (state) => {
       state.status = 'signedOut';
       state.user = null;
-      state.error = 'Your session ended. Please sign in again.';
+      state.error = t('Your session ended. Please sign in again.');
     },
   },
   extraReducers: (builder) => {
@@ -39,7 +40,7 @@ const authSlice = createSlice({
       })
       .addCase(checkAuth.rejected, (state, action) => {
         state.status = 'unreachable';
-        state.error = action.payload ?? 'Cannot reach the server';
+        state.error = action.payload ?? t('Cannot reach the server');
       });
 
     for (const thunk of [login, setupSuperAdmin]) {
@@ -55,7 +56,7 @@ const authSlice = createSlice({
         })
         .addCase(thunk.rejected, (state, action) => {
           state.submitting = false;
-          state.error = action.payload ?? 'Something went wrong';
+          state.error = action.payload ?? t('Something went wrong');
         });
     }
   },

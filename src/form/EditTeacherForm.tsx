@@ -126,7 +126,7 @@ const EditTeacherForm: React.FC = () => {
         onClick={() => navigate("/teachers")}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
       >
-        <ChevronRight className="w-4 h-4 rotate-180" />
+        <ChevronRight className="w-4 h-4 rotate-180 rtl:rotate-0" />
         <span className="font-medium">Back to Teachers</span>
       </button>
 

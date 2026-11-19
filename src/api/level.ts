@@ -3,6 +3,7 @@ import { getCurrentSchoolId } from './currentSchool';
 import { FetchArgs } from '../types/types';
 import { AssignSubjectsPayload, GetLevelResult, Level, LevelFormData } from '../types/levelTypes';
 import { errorMessage } from '../utils/errors';
+import { t } from '../i18n';
 
 export const fetchLevels = createAsyncThunk(
   'levels/fetchLevels',
@@ -16,7 +17,7 @@ export const fetchLevels = createAsyncThunk(
       });
 
       if (!result.success) {
-        return rejectWithValue(result.error || 'Failed to fetch Levels');
+        return rejectWithValue(result.error || t('Failed to fetch Levels'));
       }
 
       return result;
@@ -36,7 +37,7 @@ export const createLevel = createAsyncThunk(
         schoolId: getCurrentSchoolId(getState),
       });
       if (!result.success) {
-        return rejectWithValue(result.error || 'Create Level failed');
+        return rejectWithValue(result.error || t('Create Level failed'));
       }
       console.log('data: ', result.data);
       return result.data as Level;
@@ -55,7 +56,7 @@ export const updateLevel = createAsyncThunk(
     try {
       const result = await window.api.updateLevel({ id, ...data });
       if (!result.success) {
-        return rejectWithValue(result.error || 'Update Level failed');
+        return rejectWithValue(result.error || t('Update Level failed'));
       }
       return result.data as Level;
     } catch (err) {
@@ -70,7 +71,7 @@ export const deleteLevel = createAsyncThunk(
     try {
       const result = await window.api.deleteLevel(id);
       if (!result.success) {
-        return rejectWithValue(result.error || 'Delete Level failed');
+        return rejectWithValue(result.error || t('Delete Level failed'));
       }
       return id;
     } catch (err) {
@@ -90,7 +91,7 @@ export const assignLevelSubjects = createAsyncThunk(
 
       if (!result.success) {
         return rejectWithValue(
-          result.error || "Assign subjects failed"
+          result.error || t("Assign subjects failed")
         );
       }
 

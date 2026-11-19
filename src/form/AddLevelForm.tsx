@@ -8,6 +8,7 @@ import Button from '../components/Button';
 import { useLevelForm } from '../hooks/useLevel';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAppSelector } from '../redux/hooks';
+import { t } from '../i18n';
 
 const AddLevelForm: React.FC = () => {
   const navigate = useNavigate();
@@ -38,27 +39,27 @@ const AddLevelForm: React.FC = () => {
         onClick={() => navigate('/levels')}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
       >
-        <ChevronRight className="w-4 h-4 rotate-180" />
-        <span className="font-medium">Back to Levels</span>
+        <ChevronRight className="w-4 h-4 rotate-180 rtl:rotate-0" />
+        <span className="font-medium">{t("Back to Levels")}</span>
       </button>
 
       <div className="bg-white rounded-2xl shadow-lg border border-gray-200">
         <PageHeader
           icon={School}
-          title={pickedLevel ? 'Edit Level' : 'Add New Level'}
-          subtitle={pickedLevel ? 'Change this level and its classes' : 'Create a new educational level'}
+          title={pickedLevel ? t('Edit Level') : t('Add New Level')}
+          subtitle={pickedLevel ? t('Change this level and its classes') : t('Create a new educational level')}
           gradient="from-purple-600 to-violet-600"
         />
         {/* Success Message */}
         {pickedLevel ? (
           <SuccessMessage
             show={showSuccess}
-            message="Level Updated successfully!"
+            message={t("Level updated successfully!")}
           />
         ) : (
           <SuccessMessage
             show={showSuccess}
-            message="Level added successfully!"
+            message={t("Level added successfully!")}
           />
         )}
         {showSuccess && buildSummary && (
@@ -68,63 +69,63 @@ const AddLevelForm: React.FC = () => {
         )}
         <div className="p-8 space-y-6">
           <FormInput
-            label="Level Number"
+            label={t("Level Number")}
             name="levelNumber"
             type="text"
             value={formData.levelNumber}
             onChange={handleChange}
             onBlur={handleBlur}
             error={errors.levelNumber}
-            placeholder="e.g. 1 to 4 for a Tunisian lycée"
+            placeholder={t("e.g. 1 to 4 for a Tunisian lycée")}
             min={1}
             max={13}
             required
           />
 
           <FormInput
-            label="Section / branch"
+            label={t("Section / branch")}
             name="branch"
             value={formData.branch}
             onChange={handleChange}
             onBlur={handleBlur}
             error={errors.branch}
-            placeholder="e.g. Sciences expérimentales — leave empty if none"
+            placeholder={t("e.g. Sciences expérimentales — leave empty if none")}
             optional
           />
 
           <FormInput
-            label="Minimum students per class"
+            label={t("Minimum students per class")}
             name="minStudents"
             type="number"
             value={formData.minStudents ?? ''}
             onChange={handleChange}
             onBlur={handleBlur}
             error={errors.minStudents}
-            placeholder="e.g. 15"
+            placeholder={t("e.g. {n}", { n: 15 })}
             optional
           />
 
           <FormInput
-            label="Maximum students per class"
+            label={t("Maximum students per class")}
             name="maxStudents"
             type="number"
             value={formData.maxStudents ?? ''}
             onChange={handleChange}
             onBlur={handleBlur}
             error={errors.maxStudents}
-            placeholder="e.g. 36"
+            placeholder={t("e.g. {n}", { n: 36 })}
             optional
           />
 
           <FormInput
-            label="Total students in this level"
+            label={t("Total students in this level")}
             name="totalStudents"
             type="number"
             value={formData.totalStudents ?? ''}
             onChange={handleChange}
             onBlur={handleBlur}
             error={errors.totalStudents}
-            placeholder="e.g. 140"
+            placeholder={t("e.g. {n}", { n: 140 })}
             optional
           />
 
@@ -137,19 +138,19 @@ const AddLevelForm: React.FC = () => {
               onChange={(e) => setBuildClasses(e.target.checked)}
             />
             <span>
-              <span className="font-semibold">Create the classes from the total students</span>
+              <span className="font-semibold">{t("Create the classes from the total students")}</span>
               <span className="block text-gray-600">
                 {formData.totalStudents && formData.maxStudents
-                  ? `${formData.totalStudents} students, at most ${formData.maxStudents} per class → ${Math.ceil(formData.totalStudents / formData.maxStudents)} classes, students split evenly. Existing classes are kept; none are deleted.`
-                  : 'Fill in the total students and the maximum per class to use this.'}
+                  ? t('{students} students, at most {max} per class → {n} classes, students split evenly. Existing classes are kept; none are deleted.', { students: formData.totalStudents, max: formData.maxStudents, n: Math.ceil(formData.totalStudents / formData.maxStudents) })
+                  : t('Fill in the total students and the maximum per class to use this.')}
               </span>
             </span>
           </label>
 
           <InfoBox
             variant="purple"
-            title="Note"
-            message="A year can have several sections, each its own level: for example 3ème année Mathématiques and 3ème année Lettres."
+            title={t("Note")}
+            message={t("A year can have several sections, each its own level: for example 3ème année Mathématiques and 3ème année Lettres.")}
           />
 
           {submitError && (
@@ -168,7 +169,7 @@ const AddLevelForm: React.FC = () => {
               icon={Save}
               className="from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 focus:ring-purple-500"
             >
-              {isSubmitting ? 'Saving...' : 'Save Level'}
+              {isSubmitting ? t('Saving...') : t('Save Level')}
             </Button>
 
             <Button
@@ -177,7 +178,7 @@ const AddLevelForm: React.FC = () => {
               disabled={isSubmitting}
               icon={X}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
           </div>
         </div>

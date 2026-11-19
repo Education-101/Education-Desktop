@@ -246,3 +246,17 @@ refused with the reason (doesn't fit the sitting, no free room, not enough super
 The demo's Lycée Lkbir has its main subjects marked and two sessions (Semester 1 and
 Semester 2 exams, 2 supervisors a room): after the one-click timetable, **Plan exams**
 places all 175 exams (390 class exams, 780 supervisions).
+
+## Languages
+
+English, French and Arabic. Pick one on the sign-in screen, in the header or in Settings; the
+app remembers it. Arabic turns every screen right-to-left.
+
+- **Screens**: `src/i18n/` — `t('English text')` shows the text in the chosen language
+  (`fr.ts`, `ar.ts` are keyed by the English text; `tn()` for singular/plural).
+- **Server messages** (errors, Issues, reasons something couldn't be placed): the desktop
+  app sends the language with each request; `server/src/lib/i18n.ts` translates the reply's
+  message fields, keeping names and numbers.
+- Tests (`server/test/i18n.test.ts`, `serverI18n.test.ts`) fail if a screen text has no French
+  or Arabic translation, or if the demo schools' Issues still contain English.
+

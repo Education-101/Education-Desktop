@@ -7,6 +7,7 @@ import {
 } from '../types/teacherType';
 import { FetchArgs } from '../types/types';
 import { errorMessage } from '../utils/errors';
+import { t } from '../i18n';
 
 
 export const fetchTeachers = createAsyncThunk(
@@ -21,7 +22,7 @@ export const fetchTeachers = createAsyncThunk(
       });
 
       if (!result.success) {
-        return rejectWithValue(result.error || 'Failed to fetch teachers');
+        return rejectWithValue(result.error || t('Failed to fetch teachers'));
       }
 
       return result;
@@ -40,7 +41,7 @@ export const createTeacher = createAsyncThunk(
         schoolId: getCurrentSchoolId(getState),
       });
       if (!result.success) {
-        return rejectWithValue(result.error || 'Create teacher failed');
+        return rejectWithValue(result.error || t('Create teacher failed'));
       }
       return result.data as Teacher;
     } catch (err) {
@@ -58,7 +59,7 @@ export const updateTeacher = createAsyncThunk(
     try {
       const result = await window.api.updateTeacher({ id, ...data });
       if (!result.success) {
-        return rejectWithValue(result.error || 'Update teacher failed');
+        return rejectWithValue(result.error || t('Update teacher failed'));
       }
       return result.data as Teacher;
     } catch (err) {
@@ -73,7 +74,7 @@ export const deleteTeacher = createAsyncThunk(
     try {
       const result = await window.api.deleteTeacher(id);
       if (!result.success) {
-        return rejectWithValue(result.error || 'Delete teacher failed');
+        return rejectWithValue(result.error || t('Delete teacher failed'));
       }
       return id;
     } catch (err) {

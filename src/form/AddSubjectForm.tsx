@@ -8,6 +8,7 @@ import Button from '../components/Button';
 import { useSubjectForm } from '../hooks/useSubject';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAppSelector } from '../redux/hooks';
+import { t } from '../i18n';
 // Define props
 
 
@@ -41,15 +42,15 @@ const AddSubjectForm: React.FC = () => {
         onClick={() => navigate('/subjects')}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
       >
-        <ChevronRight className="w-4 h-4 rotate-180" />
-        <span className="font-medium">Back</span>
+        <ChevronRight className="w-4 h-4 rotate-180 rtl:rotate-0" />
+        <span className="font-medium">{t("Back")}</span>
       </button>
 
       <div className="bg-white rounded-2xl shadow-lg border border-gray-200">
         <PageHeader
           icon={BookMarked}
-          title={pickedSubject ? 'Edit Subject' : 'Add New Subject'}
-          subtitle="Manage your subjects"
+          title={pickedSubject ? t('Edit Subject') : t('Add New Subject')}
+          subtitle={t("Manage your subjects")}
           gradient="from-green-600 to-emerald-600"
         />
 
@@ -57,14 +58,14 @@ const AddSubjectForm: React.FC = () => {
           show={showSuccess}
           message={
             pickedSubject
-              ? 'Subject updated successfully!'
-              : 'Subject added successfully!'
+              ? t('Subject updated successfully!')
+              : t('Subject added successfully!')
           }
         />
 
         <div className="p-8 space-y-6">
           <FormInput
-            label="Subject Name"
+            label={t("Subject Name")}
             name="name"
             type="text"
             value={formData.name}
@@ -74,7 +75,7 @@ const AddSubjectForm: React.FC = () => {
             required
           />
           <FormInput
-            label="Subject Code"
+            label={t("Subject Code")}
             name="code"
             type="text"
             value={formData.code}
@@ -85,29 +86,29 @@ const AddSubjectForm: React.FC = () => {
           />
           <label className="block">
             <span className="block text-sm font-semibold text-gray-700 mb-2">
-              Needs equipment <span className="text-gray-400 font-normal">(optional)</span>
+              {t("Needs equipment")} <span className="text-gray-400 font-normal">{t("(Optional)")}</span>
             </span>
             <input
               name="requiredEquipment"
               list="equipment-names"
               value={formData.requiredEquipment}
               onChange={handleChange}
-              placeholder="Nothing special — any room"
+              placeholder={t("Nothing special — any room")}
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-green-500"
             />
             <datalist id="equipment-names">
               {equipmentNames.map((name) => (
-                <option key={name} value={name} />
+                <option key={name} value={name} label={t(name)} />
               ))}
             </datalist>
             <span className="block text-xs text-gray-500 mt-1">
-              Pick or type an item (PCs, Lab benches (SVT)…). Lessons go only to rooms that have it — set room equipment on the Classrooms page.
+              {t("Pick or type an item (PCs, Lab benches (SVT)…). Lessons go only to rooms that have it — set room equipment on the Classrooms page.")}
             </span>
           </label>
           <InfoBox
             variant="green"
-            title="Next Steps"
-            message="After creating the subject, you can assign it to teachers and classes."
+            title={t("Next Steps")}
+            message={t("After creating the subject, you can assign it to teachers and classes.")}
           />
 
           {submitError && (
@@ -125,7 +126,7 @@ const AddSubjectForm: React.FC = () => {
               fullWidth
               icon={Save}
             >
-              {isSubmitting ? 'Saving...' : 'Save Subject'}
+              {isSubmitting ? t('Saving...') : t('Save Subject')}
             </Button>
 
             <Button
@@ -134,7 +135,7 @@ const AddSubjectForm: React.FC = () => {
               disabled={isSubmitting}
               icon={X}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
           </div>
         </div>

@@ -15,6 +15,7 @@ import ErrorAleart from '../../components/ErrorAleart';
 import { useSchoolForm } from '../../hooks/useSchool';
 import { useAppSelector } from '../../redux/hooks';
 import { School } from '../../types/schoolTypes';
+import { t } from '../../i18n';
 
 const SchoolPage: React.FC = () => {
   const navigate = useNavigate();
@@ -46,8 +47,8 @@ const SchoolPage: React.FC = () => {
     return (
       <LoadingScreen
         Icon={SchoolIcon}
-        title="Loading Schools..."
-        message="Please wait while we fetch the data"
+        title={t("Loading schools...")}
+        message={t("Please wait while we fetch the data")}
       />
     );
   }
@@ -81,8 +82,8 @@ const SchoolPage: React.FC = () => {
     <div className="max-w-7xl mx-auto p-6 space-y-6">
       {/* Sub-Header */}
       <SubHeader
-        title="School Management"
-        message="View and manage your schools"
+        title={t("School Management")}
+        message={t("View and manage your schools")}
         onClick={
           isSuperAdmin
             ? () => {
@@ -91,7 +92,7 @@ const SchoolPage: React.FC = () => {
               }
             : undefined
         }
-        buttonName="Add New School"
+        buttonName={t("Add New School")}
         Icon={SchoolIcon}
       />
 
@@ -101,7 +102,7 @@ const SchoolPage: React.FC = () => {
           Icon={AlertCircle}
           RefreshIcon={RefreshCw}
           onClick={refreshList}
-          title="Error Loading Schools"
+          title={t("Error Loading Schools")}
           message={apiError}
         />
       )}
@@ -109,12 +110,12 @@ const SchoolPage: React.FC = () => {
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <StatsCards
-          title="Total Schools"
+          title={t("Total Schools")}
           number={schools.length}
           Icon={SchoolIcon}
         />
         <StatsCards
-          title="Total Classes"
+          title={t("Total Classes")}
           number={totalAllClasses}
           Icon={SchoolIcon}
         />
@@ -128,19 +129,19 @@ const SchoolPage: React.FC = () => {
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
                   {[
-                    'School',
-                    'Normal',
-                    'Sport',
-                    'Science',
-                    'Physic',
-                    'Info',
-                    'Technique',
-                    'Total',
+                    t('School'),
+                    t('Ordinary'),
+                    t('Sport'),
+                    t('Science'),
+                    t('Physics'),
+                    t('Computer'),
+                    t('Technology'),
+                    t('Total'),
                     '',
                   ].map((h) => (
                     <th
                       key={h}
-                      className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider"
+                      className="px-6 py-4 text-start text-xs font-semibold text-slate-600 uppercase tracking-wider"
                     >
                       {h}
                     </th>
@@ -207,7 +208,7 @@ const SchoolPage: React.FC = () => {
                           <button
                             onClick={() => handleEdit(s)}
                             className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                            aria-label={`Edit school ${s.name}`}
+                            aria-label={t("Edit school {name}", { name: s.name })}
                           >
                             <Edit className="w-4 h-4" />
                           </button>
@@ -216,7 +217,7 @@ const SchoolPage: React.FC = () => {
                           <button
                             onClick={() => handleDelete(s.id)}
                             className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                            aria-label={`Delete school ${s.name}`}
+                            aria-label={t("Delete school {name}", { name: s.name })}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -285,7 +286,7 @@ const SchoolPage: React.FC = () => {
                       onClick={() => handleEdit(s)}
                       className="flex-1 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center justify-center gap-2"
                     >
-                      <Edit className="w-4 h-4" /> Edit
+                      <Edit className="w-4 h-4" /> {t("Edit")}
                     </button>
                   )}
                   {isSuperAdmin && (
@@ -293,7 +294,7 @@ const SchoolPage: React.FC = () => {
                       onClick={() => handleDelete(s.id)}
                       className="flex-1 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center justify-center gap-2"
                     >
-                      <Trash2 className="w-4 h-4" /> Delete
+                      <Trash2 className="w-4 h-4" /> {t("Delete")}
                     </button>
                   )}
                 </div>
@@ -310,12 +311,12 @@ const SchoolPage: React.FC = () => {
             </div>
             <div>
               <h3 className="text-lg font-semibold text-slate-900 mb-2">
-                No Schools yet
+                {t("No schools yet")}
               </h3>
               <p className="text-sm text-slate-600">
                 {isSuperAdmin
-                  ? 'Get started by adding your first school to the system'
-                  : 'No school has been assigned to you yet. Ask the super admin for access.'}
+                  ? t('Get started by adding your first school to the system')
+                  : t('No school has been assigned to you yet. Ask the super admin for access.')}
               </p>
             </div>
             {isSuperAdmin && (
@@ -327,7 +328,7 @@ const SchoolPage: React.FC = () => {
                 className="inline-flex items-center gap-2 px-6 py-3 bg-violet-600 text-white rounded-lg font-semibold hover:bg-violet-700 active:bg-violet-800 transition-colors shadow-md hover:shadow-lg"
               >
                 <Plus className="w-5 h-5" />
-                Add Your First School
+                {t("Add Your First School")}
               </button>
             )}
           </div>
