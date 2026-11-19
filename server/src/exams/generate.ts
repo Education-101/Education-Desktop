@@ -12,14 +12,16 @@ import type { ExamInput, ExamPlan, PlannedExam, UnplacedExam } from './types';
  * Preferences: main subjects early in the session but never on two exam days
  * in a row for a level (a lighter exam in between), at most one exam a day per
  * level while days are free (never two main ones the same day if avoidable),
- * mornings first, supervision shared evenly between teachers.
+ * exams spread over the day's sittings (the least crowded sitting first, so
+ * rooms and supervisors stay free for changes), supervision shared evenly.
  */
 
 const SAME_DAY_PENALTY = 100; // per exam the level already has that day
 const TWO_MAIN_PENALTY = 200; // a second main exam on the same day
-const MAIN_LATE_PENALTY = 3; // per sitting later in the session, for main exams
+const MAIN_LATE_PENALTY = 40; // per exam day later in the session, for main exams (beats crowding)
 const MAIN_IN_A_ROW_PENALTY = 150; // a main exam the exam day before or after another main one
-const LATE_SITTING_PENALTY = 1; // afternoon after morning
+const CROWD_PENALTY = 2; // per class already sitting an exam in that sitting
+const LATE_SITTING_PENALTY = 1; // between equally crowded sittings, the earlier one
 
 export const toMinutes = (time: string) => {
   const [h, m] = time.split(':').map(Number);
@@ -44,6 +46,7 @@ export const planExams = (input: ExamInput): ExamPlan => {
   const levelAt = new Set<string>(); // "levelId@slot"
   const roomsAt = new Map<string, Set<number>>(); // slot → rooms taken
   const teachersAt = new Map<string, Set<number>>(); // slot → teachers watching
+  const classesAt = new Map<string, number>(); // slot → classes sitting an exam
   const examsOnDay = new Map<string, { all: number; main: number }>(); // "levelId@date"
   const mainOnDay = (levelId: number, day: number) =>
     day >= 0 && day < input.dates.length ? (examsOnDay.get(`${levelId}@${input.dates[day]}`)?.main ?? 0) : 0;
@@ -117,8 +120,9 @@ export const planExams = (input: ExamInput): ExamPlan => {
         (subject.isMain
           ? TWO_MAIN_PENALTY * day.main +
             MAIN_IN_A_ROW_PENALTY * (mainOnDay(level.id, slot.day - 1) + mainOnDay(level.id, slot.day + 1)) +
-            MAIN_LATE_PENALTY * (slot.day * sittings.length + slot.sitting)
+            MAIN_LATE_PENALTY * slot.day
           : 0) +
+        CROWD_PENALTY * (classesAt.get(slot.key) ?? 0) +
         LATE_SITTING_PENALTY * slot.sitting;
       if (best && score >= best.score) continue; // can't beat it; skip the allocation work
       const result = allocate(exam, slot);
@@ -161,6 +165,7 @@ export const planExams = (input: ExamInput): ExamPlan => {
       }
     }
     roomsAt.set(slot.key, takenRooms);
+    classesAt.set(slot.key, (classesAt.get(slot.key) ?? 0) + papers.length);
     teachersAt.set(slot.key, busy);
     const day = examsOnDay.get(`${level.id}@${slot.date}`) ?? { all: 0, main: 0 };
     examsOnDay.set(`${level.id}@${slot.date}`, { all: day.all + 1, main: day.main + Number(subject.isMain) });

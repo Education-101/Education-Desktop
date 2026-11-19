@@ -222,7 +222,9 @@ Page: **Exams**. Logic: `server/src/exams/generate.ts` (pure), tests: `server/te
    in its own room big enough for it, with that many supervisors (any free teacher, shared
    evenly; teachers' availability is respected). A level has one exam at a time, main
    subjects start the session but never on two exam days in a row (a lighter exam goes
-   between them), and at most one exam a day while days are free. Anything that
+   between them), and at most one exam a day while days are free. Exams are spread over
+   the day's sittings (the least crowded first), so rooms and supervisors stay free for
+   moving exams by hand. Anything that
    can't be planned is listed with the reason (no sitting long enough, not enough rooms or
    supervisors, no free sitting left).
 

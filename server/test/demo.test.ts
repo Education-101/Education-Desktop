@@ -93,6 +93,13 @@ describe('demo data', () => {
     expect(unplaced).toEqual([]);
     expect(papers.every((p: { supervisors: unknown[]; classroom: unknown }) => p.supervisors.length === 2 && p.classroom)).toBe(true);
 
+    // spread over the day's sittings, not everyone at 08:00
+    const perSitting = new Map<string, number>();
+    for (const p of papers as { startTime: string }[]) perSitting.set(p.startTime, (perSitting.get(p.startTime) ?? 0) + 1);
+    console.log('  class exams per sitting:', Object.fromEntries([...perSitting].sort()));
+    expect([...perSitting.keys()].sort()).toEqual(['08:00', '10:30', '14:00']);
+    expect(Math.max(...perSitting.values())).toBeLessThan(papers.length * 0.5);
+
     // bac Math: Maths and Physique are main, never on two exam days in a row for any class
     type Paper = { class: { name: string }; subject: { name: string }; isMain: boolean; date: string; startTime: string };
     const fourM1 = papers.filter((p: Paper) => p.class.name === '4M1');
@@ -102,6 +109,11 @@ describe('demo data', () => {
     for (const name of classes) {
       const days = [...new Set(papers.filter((p: Paper) => p.class.name === name && p.isMain).map((p: Paper) => examDays.indexOf(p.date)))].sort((a, b) => (a as number) - (b as number)) as number[];
       for (let i = 1; i < days.length; i++) expect(days[i] - days[i - 1], `${name} main exams in a row`).toBeGreaterThan(1);
+    }
+    // and every class starts the session with one of its main exams
+    for (const name of classes) {
+      const first = papers.filter((p: Paper) => p.class.name === name).sort((a: Paper, b: Paper) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`))[0];
+      expect(first.isMain, `${name} starts with ${first.subject.name}`).toBe(true);
     }
   }, 120_000);
 
