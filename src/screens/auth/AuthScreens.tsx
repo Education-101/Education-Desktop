@@ -33,14 +33,32 @@ const ErrorText: React.FC<{ message: string | null }> = ({ message }) =>
     </div>
   ) : null;
 
+// Development only (npm run dev): start with the demo owner's sign-in filled in.
+// A built app never contains or remembers a password.
+const DEMO_SIGN_IN = import.meta.env.DEV ? { email: 'owner@demo.school', password: 'demo-password' } : null;
+const LAST_EMAIL_KEY = 'lastSignInEmail';
+
+const lastEmail = () => {
+  try {
+    return localStorage.getItem(LAST_EMAIL_KEY);
+  } catch {
+    return null;
+  }
+};
+
 export const LoginScreen: React.FC = () => {
   const dispatch = useAppDispatch();
   const { submitting, error } = useAppSelector((s) => s.auth);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState(() => lastEmail() ?? DEMO_SIGN_IN?.email ?? '');
+  const [password, setPassword] = useState(DEMO_SIGN_IN?.password ?? '');
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    try {
+      localStorage.setItem(LAST_EMAIL_KEY, email.trim());
+    } catch {
+      // storage unavailable: just don't remember it
+    }
     dispatch(login({ email, password }));
   };
 
