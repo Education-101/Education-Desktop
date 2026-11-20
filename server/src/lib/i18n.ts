@@ -256,6 +256,22 @@ const MESSAGES: [string, string, string][] = [
   ['{cls} still has {n} students: move or remove them first', "{cls} a encore {n} élèves : déplacez-les ou supprimez-les d'abord", 'ما زال في {cls} {n} تلميذ: انقلهم أو احذفهم أولًا'],
   ['Class', 'Classe', 'القسم'],
   ['These subjects are shared by all {n} class(es) in {label}', 'Ces matières sont communes aux {n} classe(s) de {label}', 'هذه المواد مشتركة بين كل الأقسام الـ{n} في {label}'],
+
+  // ── Mobile accounts and class life ─────────────────────────────────────────
+  ['Student', 'Élève', 'التلميذ'], ['Report', 'Signalement', 'البلاغ'],
+  ['Enter your sign-in name', "Saisissez votre identifiant", 'أدخل اسم الدخول'],
+  ['Wrong sign-in name or password', 'Identifiant ou mot de passe incorrect', 'اسم الدخول أو كلمة المرور غير صحيحة'],
+  ['This is an admin account: sign in with the desktop app', "C'est un compte administrateur : connectez-vous avec l'application de bureau", 'هذا حساب مشرف: سجّل الدخول من تطبيق الحاسوب'],
+  ['This is a teacher account: sign in with the teacher app', "C'est un compte enseignant : connectez-vous avec l'application enseignant", 'هذا حساب أستاذ: سجّل الدخول من تطبيق الأساتذة'],
+  ['This is a student account: choose the student space', "C'est un compte élève : choisissez l'espace élève", 'هذا حساب تلميذ: اختر فضاء التلميذ'],
+  ['This is a parent account: choose the parent space', "C'est un compte parent : choisissez l'espace parents", 'هذا حساب ولي: اختر فضاء الأولياء'],
+  ['Sign-in name: at least 3 characters', 'Identifiant : au moins 3 caractères', 'اسم الدخول: 3 أحرف على الأقل'],
+  ['Sign-in name: use letters, digits and . _ - + @', 'Identifiant : utilisez des lettres, des chiffres et . _ - + @', 'اسم الدخول: استعمل الحروف والأرقام و. _ - + @'],
+  ['This sign-in name is already used', 'Cet identifiant est déjà utilisé', 'اسم الدخول هذا مستعمل بالفعل'],
+  ['Reply: at most 1000 characters', 'Réponse : 1000 caractères au plus', 'الرد: 1000 حرف كحد أقصى'],
+  ['Your report was reopened', 'Votre signalement a été rouvert', 'أُعيد فتح بلاغك'],
+  ['Your report is being handled', 'Votre signalement est en cours de traitement', 'بلاغك قيد المعالجة'],
+  ['Your report is fixed', 'Votre signalement est réglé', 'تمّ إصلاح ما أبلغت عنه'],
 ];
 
 type Compiled = { pattern: RegExp; names: string[]; fr: string; ar: string; weight: number };

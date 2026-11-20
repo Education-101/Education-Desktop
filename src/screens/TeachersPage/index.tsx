@@ -11,7 +11,9 @@ import {
   Edit,
   Trash2,
   UserCircle2,
+  Smartphone,
 } from 'lucide-react';
+import TeacherAccountPanel from '../../components/TeacherAccountPanel';
 import SubHeader from '../../components/sub-component/SubHeader';
 import { useCanManage } from '../../hooks/useCanManage';
 import { useAppSelector } from '../../redux/hooks';
@@ -30,6 +32,8 @@ const TeachersPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
+  // the teacher whose teacher-app account is shown under their row
+  const [accountOf, setAccountOf] = useState<number | null>(null);
   const {
     loading,
     teachers,
@@ -162,8 +166,8 @@ const TeachersPage: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredTeachers.map((teacher: Teacher, index: number) => (
+                  <React.Fragment key={teacher.id}>
                   <tr
-                    key={teacher.id}
                     className="hover:bg-slate-50 transition-colors group"
                     style={{
                       animation: `fadeIn 0.3s ease-in-out ${
@@ -234,6 +238,14 @@ const TeachersPage: React.FC = () => {
                     {/* Actions */}
                     <td className="px-6 py-4">
                       <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() => setAccountOf(accountOf === teacher.id ? null : teacher.id)}
+                          className={`p-2 rounded-lg transition-colors ${accountOf === teacher.id ? 'bg-emerald-100 text-emerald-700' : 'text-emerald-600 hover:bg-emerald-50'}`}
+                          aria-label={t("Teacher app account of {name}", { name: teacher.name })}
+                          title={t("Teacher app account")}
+                        >
+                          <Smartphone className="w-4 h-4" />
+                        </button>
                         {canManage && (
                           <button
                             onClick={() => handleEdit(teacher)}
@@ -255,6 +267,15 @@ const TeachersPage: React.FC = () => {
                       </div>
                     </td>
                   </tr>
+                  {accountOf === teacher.id && (
+                    <tr className="bg-emerald-50/40">
+                      <td colSpan={5} className="px-6 py-3">
+                        <p className="text-xs font-semibold text-slate-600 mb-1">{t("Teacher app account")}</p>
+                        <TeacherAccountPanel teacherId={teacher.id} canManage={canManage} />
+                      </td>
+                    </tr>
+                  )}
+                  </React.Fragment>
                 ))}
               </tbody>
             </table>

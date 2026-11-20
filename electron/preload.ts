@@ -19,6 +19,7 @@ import {
   timetableApi,
   examsApi,
   studentsApi,
+  classLifeApi,
 } from './api';
 // The page gets window.api (one function per server route) and one event.
 // No raw ipcRenderer: the page cannot reach any other IPC channel.
@@ -63,6 +64,7 @@ const api = {
   ...timetableApi,
   ...examsApi,
   ...studentsApi,
+  ...classLifeApi,
 };
 contextBridge.exposeInMainWorld("api", api);
 

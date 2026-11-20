@@ -64,7 +64,12 @@ export const userRoutes =
 
     app.get('/users', superAdminOnly, async () => ({
       success: true,
-      data: await db.user.findMany({ select: publicUser, orderBy: { name: 'asc' } }),
+      // mobile app accounts are managed from their school's pages
+      data: await db.user.findMany({
+        where: { role: { in: ['SUPER_ADMIN', 'ADMIN'] } },
+        select: publicUser,
+        orderBy: { name: 'asc' },
+      }),
     }));
 
     app.post('/users', superAdminOnly, async (request, reply) => {

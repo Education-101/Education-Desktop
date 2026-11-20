@@ -64,6 +64,14 @@ password `demo-password`:
 | amal@demo.school | Admin: manages Al Noor, can only view Riverside |
 | sami@demo.school | Admin: can only view Riverside |
 
+Mobile app accounts (same password; for the apps that come next):
+
+| Sign-in name | Space |
+|---|---|
+| teacher@demo.school | Teacher app (teaches 7A) |
+| student@demo.school | Student space (Adam Haddad, 7A) |
+| parent@demo.school | Parent space (Karim Haddad: Adam and Lina) |
+
 - **Al Noor School**: 17 teachers, 9 classes, complete and healthy; its timetable is
   already generated (234 of 234 lessons).
 - **Lycée Lkbir**: a Tunisian lycée, 1ère to 4ème année (Bac) with its sections:
@@ -270,4 +278,37 @@ that still has students can't be deleted (its contacts would be lost).
 
      /classes/:classId/students   list, add (with guardians)
      /students/:id                update (guardians replaced, may move class), delete
+
+## Students, attendance and reports
+
+- **Students** (menu): every student of the school, searchable by name, parent or phone, filtered
+  by class or "not in a class yet". Add a student here without a class and place them later, or
+  from a class as before. Each student's page shows their contacts, their **app accounts**,
+  totals (absences, late arrivals, times sent out, lessons present), the times they were sent out
+  of class with the teacher's reason, and their absences, which an admin can **correct** (e.g. a
+  doctor's note).
+- **App accounts**: a student, each parent and each teacher (Teachers → phone icon) can get an
+  account for the mobile apps. The sign-in name defaults to the phone number (a teacher's: their
+  email); the admin gets a one-time password to hand over, and the app asks for a new one at the
+  first sign-in. A parent with several children has one account: giving a second child's parent
+  the same sign-in name links that child. Each app takes only its own kind of account
+  (`POST /auth/login` with `space`: admin, teacher, student or parent).
+- **Student feedback** (menu): students sent out of class (new ones highlighted; the menu badge
+  counts them) and absences / late arrivals, filtered by class, teacher and dates.
+- **Equipment reports** (menu): what teachers report broken, by room and status (new → in
+  progress → fixed) with a reply to the teacher, who gets a notification.
+
+Teachers will record attendance, send students out and report equipment from the teacher app;
+parents and students will see it in the student/parent app (next phases).
+
+     /schools/:schoolId/students           all students (?search, ?classId=<id>|none), add
+     /students/:id                         the student's page (history and accounts)
+     /students/:id/account                 POST create / new password, DELETE
+     /guardians/:id/account                (same, parent space)
+     /teachers/:id/account                 GET, POST, DELETE (teacher app)
+     /schools/:schoolId/attendance         absences (?status, ?classId, ?teacherId, ?from, ?to)
+     /attendance/:id                       PUT: an admin's correction
+     /schools/:schoolId/exclusions         students sent out; POST .../exclusions/seen
+     /schools/:schoolId/equipment-reports  reports; /equipment-reports/:id GET (photo), PUT
+     /schools/:schoolId/inbox              counts for the menu badges
 

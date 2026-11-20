@@ -11,6 +11,16 @@ import {
 } from '../lib/auth';
 import { conflict, HttpError } from '../lib/errors';
 import { DUMMY_HASH, hashPassword, verifyPassword } from '../lib/password';
+import type { Role } from '../../generated/prisma/client';
+
+/** Why an account can't sign in to another app's space. */
+const ACCOUNT_KIND: Record<Role, string> = {
+  SUPER_ADMIN: 'This is an admin account: sign in with the desktop app',
+  ADMIN: 'This is an admin account: sign in with the desktop app',
+  TEACHER: 'This is a teacher account: sign in with the teacher app',
+  STUDENT: 'This is a student account: choose the student space',
+  PARENT: 'This is a parent account: choose the parent space',
+};
 
 export const Email = z.string().trim().toLowerCase().pipe(z.email('Invalid email'));
 export const Password = z
@@ -18,7 +28,20 @@ export const Password = z
   .min(8, 'Password must be at least 8 characters')
   .max(200, 'Password is too long');
 
-const Credentials = z.object({ email: Email, password: z.string().min(1).max(200) });
+/** Which app is signing in; each takes only its own kind of account. */
+export const SPACES = {
+  admin: ['SUPER_ADMIN', 'ADMIN'],
+  teacher: ['TEACHER'],
+  student: ['STUDENT'],
+  parent: ['PARENT'],
+} as const satisfies Record<string, readonly Role[]>;
+
+const Credentials = z.object({
+  // an email for admins; mobile accounts may also use a phone number or a username
+  email: z.string().trim().toLowerCase().min(1, 'Enter your sign-in name').max(100),
+  password: z.string().min(1).max(200),
+  space: z.enum(['admin', 'teacher', 'student', 'parent']).default('admin'),
+});
 
 // ── Brake on password guessing: 5 failures per email per 15 minutes ──────────
 const MAX_FAILURES = 5;
@@ -45,6 +68,10 @@ const describe = (user: AuthUser) => ({
   email: user.email,
   role: user.role,
   schools: [...user.schools].map(([schoolId, access]) => ({ schoolId, access })),
+  schoolId: user.schoolId,
+  teacherId: user.teacherId,
+  studentId: user.studentId,
+  mustChangePassword: user.mustChangePassword,
 });
 
 const signIn = async (db: Db, userId: number) => {
@@ -93,16 +120,19 @@ export const authRoutes =
     });
 
     app.post('/auth/login', access({ public: true }), async (request) => {
-      const { email, password } = Credentials.parse(request.body);
+      const { email, password, space } = Credentials.parse(request.body);
       checkLocked(email);
 
       const user = await db.user.findUnique({ where: { email } });
       const valid = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
       if (!user || !valid || !user.isActive) {
         recordFailure(email);
-        throw new HttpError(401, 'Wrong email or password');
+        throw new HttpError(401, space === 'admin' ? 'Wrong email or password' : 'Wrong sign-in name or password');
       }
       failures.delete(email);
+      if (!(SPACES[space] as readonly Role[]).includes(user.role)) {
+        throw new HttpError(403, ACCOUNT_KIND[user.role]);
+      }
       return { success: true, data: await signIn(db, user.id) };
     });
 
@@ -128,7 +158,7 @@ export const authRoutes =
       }
       await db.user.update({
         where: { id: me.id },
-        data: { passwordHash: await hashPassword(newPassword) },
+        data: { passwordHash: await hashPassword(newPassword), mustChangePassword: false },
       });
       await deleteUserSessions(db, me.id, bearerToken(request) as string);
       return { success: true };

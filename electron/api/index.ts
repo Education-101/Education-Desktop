@@ -16,3 +16,4 @@ export * from './TimeSlots.api';
 export * from './Timetable.api';
 export * from './Exams.api';
 export * from './Students.api';
+export * from './ClassLife.api';

@@ -1,6 +1,7 @@
 // Keeps the demo data honest: Al Noor stays healthy, Riverside keeps its planted problems.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DEMO_PASSWORD, DEMO_USERS, seedDemo } from '../src/demo/seedDemo';
+import { DEMO_APP_USERS, seedClassLife } from '../src/demo/classLife';
 import { startTestServer } from './testServer';
 
 let server: Awaited<ReturnType<typeof startTestServer>>;
@@ -116,6 +117,28 @@ describe('demo data', () => {
       expect(first.isMain, `${name} starts with ${first.subject.name}`).toBe(true);
     }
   }, 120_000);
+
+  it('Al Noor 7A has students, two weeks of attendance and app accounts', async () => {
+    const students = await get(`/schools/${ids.alNoorId}/students`);
+    expect(students).toHaveLength(9);
+    expect(students.filter((s: { classId: number | null }) => s.classId === null).map((s: { name: string }) => s.name)).toEqual(['Jad Moussa']);
+    const omar = await get(`/students/${students.find((s: { name: string }) => s.name === 'Omar Khalil').id}`);
+    expect(omar.totals.absent).toBe(5);
+    expect(omar.attendance[0].subject.name).toBeTruthy();
+    expect(await get(`/schools/${ids.alNoorId}/inbox`)).toEqual({ newExclusions: 1, openReports: 1 });
+
+    const spaces = ['teacher', 'student', 'parent'];
+    for (const [i, u] of DEMO_APP_USERS.entries()) {
+      const res = await server.call('POST', '/auth/login', { email: u.email, password: DEMO_PASSWORD, space: spaces[i] });
+      expect(res.status, u.email).toBe(200);
+      expect(res.body.data.user.mustChangePassword).toBe(false);
+    }
+    // the parent account covers both children
+    const parent = await server.db.user.findUniqueOrThrow({ where: { email: 'parent@demo.school' }, include: { guardianOf: true } });
+    expect(parent.guardianOf).toHaveLength(2);
+    // seeding again changes nothing
+    expect(await seedClassLife(server.db, DEMO_PASSWORD)).toBe(false);
+  });
 
   it('Riverside shows the planted problems', async () => {
     const analysis = await get(`/schools/${ids.riversideId}/analysis`);

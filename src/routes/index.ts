@@ -34,6 +34,10 @@ export const IssuesPage = lazyLoad(() => import('../screens/IssuesPage'));
 export const ClassesPage = lazyLoad(() => import('../screens/ClassesPage'));
 export const ClassroomsPage = lazyLoad(() => import('../screens/ClassroomsPage'));
 export const SchedulePage = lazyLoad(() => import('../screens/SchedulePage'));
+export const StudentsPage = lazyLoad(() => import('../screens/StudentsPage'));
+export const StudentPage = lazyLoad(() => import('../screens/StudentPage'));
+export const FeedbackPage = lazyLoad(() => import('../screens/FeedbackPage'));
+export const EquipmentReportsPage = lazyLoad(() => import('../screens/EquipmentReportsPage'));
 export const NotFound = lazyLoad(() => import('../screens/NotFound'));
 
 // Route interface
@@ -84,6 +88,10 @@ export const routes: AppRoute[] = [
         ],
       },
       { path: 'classes', element: ClassesPage },
+      { path: 'students', element: StudentsPage },
+      { path: 'students/:id', element: StudentPage },
+      { path: 'feedback', element: FeedbackPage },
+      { path: 'equipment-reports', element: EquipmentReportsPage },
       { path: 'classrooms', element: ClassroomsPage },
       { path: 'schedule', element: SchedulePage },
       { path: 'timetable', element: TimetablePage },

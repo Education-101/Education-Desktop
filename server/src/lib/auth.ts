@@ -27,6 +27,11 @@ export type AuthUser = {
   role: Role;
   /** schoolId → access level (empty for super admins: they see everything) */
   schools: Map<number, SchoolAccess>;
+  /** mobile accounts: their school and who they are */
+  schoolId: number | null;
+  teacherId: number | null;
+  studentId: number | null;
+  mustChangePassword: boolean;
 };
 
 declare module 'fastify' {
@@ -100,6 +105,10 @@ const loadUser = async (db: Db, token: string): Promise<AuthUser | null> => {
     email: user.email,
     role: user.role,
     schools: new Map(user.schools.map((s) => [s.schoolId, s.access])),
+    schoolId: user.schoolId,
+    teacherId: user.teacherId,
+    studentId: user.studentId,
+    mustChangePassword: user.mustChangePassword,
   };
 };
 

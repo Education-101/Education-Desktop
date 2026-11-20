@@ -12,6 +12,7 @@ import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import { buildApp } from '../app';
 import { createDb } from '../db';
 import { addMissingDemoSchools, DEMO_PASSWORD, DEMO_USERS, seedDemo } from './seedDemo';
+import { DEMO_APP_USERS } from './classLife';
 
 const root = join(import.meta.dirname, '..', '..');
 const dataDir = process.env.DEMO_DB_DIR ?? join(root, '.demo-db');
@@ -55,7 +56,7 @@ if (fresh) {
   await seedDemo(db);
 } else {
   const added = await addMissingDemoSchools(db);
-  if (added.length) console.log(`Added new demo school(s): ${added.join(', ')}`);
+  if (added.length) console.log(`Added to the demo: ${added.join(', ')}`);
 }
 
 const app = buildApp(db, { logger: { level: 'warn' } });
@@ -67,6 +68,9 @@ console.log(`
 
   Sign in to the desktop app with (password: ${DEMO_PASSWORD}):
 ${DEMO_USERS.map((u) => `    ${u.email.padEnd(20)} ${u.role}`).join('\n')}
+
+  Mobile apps (same password):
+${DEMO_APP_USERS.map((u) => `    ${u.email.padEnd(20)} ${u.role}`).join('\n')}
 
   Ctrl+C to stop.
 `);

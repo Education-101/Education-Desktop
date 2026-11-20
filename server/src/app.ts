@@ -21,7 +21,8 @@ import { classroomCollectionRoutes, classroomItemRoutes } from './routes/classro
 import { timeSlotCollectionRoutes, timeSlotItemRoutes } from './routes/timeSlots';
 import { timetableRoutes } from './routes/timetable';
 import { examSessionCollectionRoutes, examSessionItemRoutes } from './routes/exams';
-import { classStudentRoutes, studentItemRoutes } from './routes/students';
+import { classStudentRoutes, schoolStudentRoutes, studentItemRoutes } from './routes/students';
+import { classLifeCollectionRoutes, classLifeItemRoutes } from './routes/classLife';
 
 /**
  * Route layout:
@@ -76,6 +77,8 @@ export const buildApp = (db: Db, opts: FastifyServerOptions = {}) => {
       scoped.register(timeSlotCollectionRoutes(db));
       scoped.register(timetableRoutes(db));
       scoped.register(examSessionCollectionRoutes(db));
+      scoped.register(schoolStudentRoutes(db));
+      scoped.register(classLifeCollectionRoutes(db));
     },
     { prefix: '/schools/:schoolId' },
   );
@@ -90,6 +93,7 @@ export const buildApp = (db: Db, opts: FastifyServerOptions = {}) => {
   app.register(examSessionItemRoutes(db));
   app.register(classStudentRoutes(db));
   app.register(studentItemRoutes(db));
+  app.register(classLifeItemRoutes(db));
 
   return app;
 };

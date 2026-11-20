@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -17,6 +17,9 @@ import {
   DoorOpen,
   Clock,
   ClipboardList,
+  Contact,
+  MessageSquareWarning,
+  Wrench,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { logout } from '../api/auth';
@@ -27,7 +30,33 @@ interface MenuItem {
   path: string;
   icon: LucideIcon;
   label: string;
+  /** a count to show next to the label (new items) */
+  badge?: number;
 }
+
+/** New exclusions and open equipment reports of the current school, kept fresh. */
+const useInbox = () => {
+  const schoolId = useAppSelector((s) => s.school.currentSchoolId);
+  const location = useLocation();
+  const [inbox, setInbox] = useState({ newExclusions: 0, openReports: 0 });
+  useEffect(() => {
+    if (!schoolId) return;
+    let alive = true;
+    const load = () =>
+      window.api.getInbox(schoolId).then((r) => {
+        if (alive && r.success) setInbox(r.data);
+      });
+    load();
+    const timer = setInterval(load, 60_000);
+    window.addEventListener('inbox:changed', load);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+      window.removeEventListener('inbox:changed', load);
+    };
+  }, [schoolId, location.pathname]);
+  return inbox;
+};
 
 const Sidebar: React.FC = () => {
   const navigate = useNavigate();
@@ -35,6 +64,7 @@ const Sidebar: React.FC = () => {
   const dispatch = useAppDispatch();
   const user = useAppSelector((s) => s.auth.user);
   const isSuperAdmin = user?.role === 'SUPER_ADMIN';
+  const inbox = useInbox();
   // first letter of the first two words, ignoring "(Owner)"-style decorations
   const initials =
     (user?.name ?? '')
@@ -51,6 +81,9 @@ const Sidebar: React.FC = () => {
     { id: 'subjects', path: '/subjects', icon: BookMarked, label: t('Subjects') },
     { id: 'levels', path: '/levels', icon: School, label: t('Levels') },
     { id: 'classes', path: '/classes', icon: GraduationCap, label: t('Student groups') },
+    { id: 'students', path: '/students', icon: Contact, label: t('Students') },
+    { id: 'feedback', path: '/feedback', icon: MessageSquareWarning, label: t('Student feedback'), badge: inbox.newExclusions },
+    { id: 'reports', path: '/equipment-reports', icon: Wrench, label: t('Equipment reports'), badge: inbox.openReports },
     { id: 'classrooms', path: '/classrooms', icon: DoorOpen, label: t('Classrooms') },
     { id: 'schedule', path: '/schedule', icon: Clock, label: t('Weekly schedule') },
     { id: 'timetable', path: '/timetable', icon: Calendar, label: t('Timetable') },
@@ -81,7 +114,7 @@ const Sidebar: React.FC = () => {
       <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
         {menuItems.map((item) => {
           const Icon = item.icon;
-          const isActive = location.pathname === item.path;
+          const isActive = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(`${item.path}/`));
           return (
             <button
               key={item.id}
@@ -93,7 +126,15 @@ const Sidebar: React.FC = () => {
               }`}
             >
               <Icon className="w-5 h-5" />
-              <span className="font-medium">{item.label}</span>
+              <span className="font-medium text-start leading-tight">{item.label}</span>
+              {item.badge ? (
+                <span
+                  aria-label={t('{n} new', { n: item.badge })}
+                  className="ms-auto shrink-0 min-w-5 px-1 py-px rounded-full bg-orange-500 text-white text-[11px] font-bold text-center"
+                >
+                  {item.badge}
+                </span>
+              ) : null}
             </button>
           );
         })}

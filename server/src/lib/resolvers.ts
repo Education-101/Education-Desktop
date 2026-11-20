@@ -40,6 +40,19 @@ export const resolvers = (db: Db) => {
       fromParam(name, (id) => db.student.findUnique({ where: { id }, select })),
     examSession: (name = 'id') =>
       fromParam(name, (id) => db.examSession.findUnique({ where: { id }, select })),
+    attendance: (name = 'id') =>
+      fromParam(name, (id) => db.attendance.findUnique({ where: { id }, select })),
+    exclusion: (name = 'id') =>
+      fromParam(name, (id) => db.exclusion.findUnique({ where: { id }, select })),
+    equipmentReport: (name = 'id') =>
+      fromParam(name, (id) => db.equipmentReport.findUnique({ where: { id }, select })),
+    guardian: (name = 'id'): SchoolResolver => async (request) => {
+      const guardian = await db.studentGuardian.findUnique({
+        where: { id: param(request, name) },
+        select: { student: { select } },
+      });
+      return guardian?.student.schoolId ?? null;
+    },
 
     availability: (): SchoolResolver => async (request) => {
       const slot = await db.teacherAvailability.findUnique({
