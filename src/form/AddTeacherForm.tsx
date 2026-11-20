@@ -164,7 +164,7 @@ const AddTeacherForm: React.FC = () => {
 
               <Button
                 variant="outline"
-                onClick={() => navigate("/")}
+                onClick={() => navigate("/teachers")}
                 disabled={isSubmitting}
                 icon={X}
               >
@@ -184,7 +184,7 @@ const AddTeacherForm: React.FC = () => {
 
               <Button
                 variant="outline"
-                onClick={() => setShowAssignModal(false)}
+                onClick={() => navigate("/teachers")}
                 icon={ChevronRight}
               >
                 {t("Done")}

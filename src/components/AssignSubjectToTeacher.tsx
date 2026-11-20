@@ -56,7 +56,10 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
   const successTimeoutRef = useRef<NodeJS.Timeout>();
 
   useEffect(() => {
-    dispatch(fetchSubjects({ page: 1, pageSize: 100, search: '' }));
+    // set here, not only at creation: React's development check unmounts and
+    // mounts every component once, and the cleanup below would leave it false
+    isMountedRef.current = true;
+    dispatch(fetchSubjects({ page: 1, pageSize: 1000, search: '' }));
 
     return () => {
       isMountedRef.current = false;
@@ -66,46 +69,31 @@ const AssignSubjectToTeacher: React.FC<AssignSubjectToTeacherProps> = ({
     };
   }, [dispatch]);
 
+  // the teacher's subjects when the dialog opened (whichever list arrives first)
+  const [assignedIds, setAssignedIds] = useState<Set<number>>(new Set());
+
   useEffect(() => {
-    if (reduxSubjects && reduxSubjects.length > 0) {
-      const cards: SubjectCard[] = reduxSubjects.map((subject) => ({
+    setSubjectCards(
+      (reduxSubjects ?? []).map((subject) => ({
         id: subject.id,
         name: subject.name,
         code: subject.code,
-        assigned: false,
+        assigned: assignedIds.has(subject.id),
         isLoading: false,
-      }));
-
-      if (isMountedRef.current) {
-        setSubjectCards(cards);
-      }
-    }
-  }, [reduxSubjects]);
+      })),
+    );
+  }, [reduxSubjects, assignedIds]);
 
   useEffect(() => {
     if (!teacherId) return;
-
-    const fetchAssignedSubjects = async () => {
-      try {
-        const result = await window.api.getTeacherSubjects(teacherId);
+    window.api
+      .getTeacherSubjects(teacherId)
+      .then((result) => {
         if (result.success && result.data) {
-          const assignedIds = new Set(
-            result.data.map((ts: { subjectId: number }) => ts.subjectId),
-          );
-
-          setSubjectCards((prev) =>
-            prev.map((subject) => ({
-              ...subject,
-              assigned: assignedIds.has(subject.id),
-            })),
-          );
+          setAssignedIds(new Set(result.data.map((ts: { subjectId: number }) => ts.subjectId)));
         }
-      } catch (error) {
-        console.error('Failed to fetch assigned subjects:', error);
-      }
-    };
-
-    fetchAssignedSubjects();
+      })
+      .catch((error) => console.error('Failed to fetch assigned subjects:', error));
   }, [teacherId]);
 
   const getSubjectName = useCallback(
