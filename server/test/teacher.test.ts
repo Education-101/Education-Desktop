@@ -111,11 +111,16 @@ describe('attendance', () => {
 describe('sending a student out', () => {
   it('records the reason and tells the parents', async () => {
     const lina = students.find((s) => s.name === 'Lina Haddad')!.id;
-    const res = await call('POST', `/teacher/lessons/${lessonId}/exclusions`, { date: day, studentId: lina, reason: 'Kept talking during the test' });
+    const res = await call('POST', `/teacher/lessons/${lessonId}/exclusions`, { date: day, studentId: lina, reason: 'Kept talking during the test', note: 'For the school only' });
     expect(res.status).toBe(201);
     const note = await server.db.notification.findFirstOrThrow({ where: { user: { email: 'parent@demo.school' } }, orderBy: { id: 'desc' } });
     expect(note).toMatchObject({ kind: 'EXCLUSION', title: 'Sent out of class: Lina Haddad' });
     expect(note.body).toContain('Kept talking during the test');
+    expect(note.body).not.toContain('For the school only');
+    // the parent's app shows the reason, not the teacher's note for the school
+    const seen = (await call('GET', `/me/students/${lina}/attendance`, undefined, parent)).body.data.exclusions[0];
+    expect(seen.reason).toBe('Kept talking during the test');
+    expect(seen.note).toBeUndefined();
     const lesson = (await call('GET', `/teacher/lessons/${lessonId}`)).body.data;
     expect(lesson.students.find((s: { id: number }) => s.id === lina).exclusion.reason).toBe('Kept talking during the test');
     // the admins see it as new

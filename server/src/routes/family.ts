@@ -117,7 +117,8 @@ export const familyRoutes =
         }),
         db.exclusion.findMany({
           where: { studentId: id },
-          select: { id: true, date: true, startTime: true, endTime: true, reason: true, note: true, ...lesson },
+          // the teacher's note is for the school only; the reason is what the family sees
+          select: { id: true, date: true, startTime: true, endTime: true, reason: true, ...lesson },
           orderBy: newest,
         }),
         db.attendance.groupBy({ by: ['status'], where: { studentId: id }, _count: true }),
