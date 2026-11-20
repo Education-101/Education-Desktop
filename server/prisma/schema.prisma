@@ -655,6 +655,8 @@ model PushToken {
   id        Int      @id @default(autoincrement())
   userId    Int
   token     String   @unique
+  /// the app's language, for the push texts
+  lang      String   @default("en")
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -1,5 +1,6 @@
 import type { Db } from '../db';
 import { hashPassword } from '../lib/password';
+import { attendanceNotice, exclusionNotice } from '../lib/notify';
 
 /*
  * Class life for the demo, in Al Noor School's class 7A: students with their
@@ -177,4 +178,43 @@ export const seedClassLife = async (db: Db, password: string) => {
     });
   }
   return true;
+};
+
+/**
+ * The notices the demo's student and parent would have received for the
+ * absences, late arrivals and exclusions so far. Once only.
+ */
+export const seedDemoNotifications = async (db: Db) => {
+  const users = await db.user.findMany({
+    where: { email: { in: ['student@demo.school', 'parent@demo.school'] } },
+    include: { guardianOf: { select: { studentId: true } }, _count: { select: { notifications: true } } },
+  });
+  let added = 0;
+  for (const user of users) {
+    if (user._count.notifications) continue;
+    const studentIds = user.studentId ? [user.studentId] : user.guardianOf.map((g) => g.studentId);
+    const include = { student: { select: { name: true } }, subject: { select: { name: true } } };
+    const [marks, exclusions] = await Promise.all([
+      db.attendance.findMany({ where: { studentId: { in: studentIds }, status: { not: 'PRESENT' } }, include }),
+      db.exclusion.findMany({ where: { studentId: { in: studentIds } }, include }),
+    ]);
+    const at = (r: { date: string; startTime: string }) => new Date(`${r.date}T${r.startTime}:00`);
+    const rows = [
+      ...marks.map((m) => ({
+        ...attendanceNotice(m.studentId, m.student.name, m.status as 'ABSENT' | 'LATE', { subject: m.subject?.name ?? null, date: m.date, startTime: m.startTime, endTime: m.endTime }),
+        createdAt: at(m),
+      })),
+      ...exclusions.map((x) => ({
+        ...exclusionNotice(x.studentId, x.student.name, x.reason, { subject: x.subject?.name ?? null, date: x.date, startTime: x.startTime, endTime: x.endTime }),
+        createdAt: at(x),
+      })),
+    ];
+    // the older ones have been read
+    const recent = Date.now() - 3 * 86400_000;
+    await db.notification.createMany({
+      data: rows.map((r) => ({ ...r, userId: user.id, readAt: r.createdAt.getTime() < recent ? r.createdAt : null })),
+    });
+    added += rows.length;
+  }
+  return added > 0;
 };

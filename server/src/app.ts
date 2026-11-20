@@ -23,14 +23,26 @@ import { timetableRoutes } from './routes/timetable';
 import { examSessionCollectionRoutes, examSessionItemRoutes } from './routes/exams';
 import { classStudentRoutes, schoolStudentRoutes, studentItemRoutes } from './routes/students';
 import { classLifeCollectionRoutes, classLifeItemRoutes } from './routes/classLife';
+import { familyRoutes } from './routes/family';
 
 /**
  * Route layout:
  *   /schools/:schoolId/<things>   list + create inside one school
  *   /<things>/:id                 read/update/delete one record
  */
-export const buildApp = (db: Db, opts: FastifyServerOptions = {}) => {
-  const app = Fastify(opts);
+export const buildApp = (db: Db, opts: FastifyServerOptions & { corsAnyOrigin?: boolean } = {}) => {
+  const { corsAnyOrigin, ...fastifyOpts } = opts;
+  const app = Fastify(fastifyOpts);
+  // The desktop app and the phones don't need CORS; a browser preview of the
+  // mobile apps (expo start --web) does. Only the demo turns it on.
+  if (corsAnyOrigin) {
+    app.addHook('onRequest', async (request, reply) => {
+      reply.header('access-control-allow-origin', '*');
+      reply.header('access-control-allow-headers', 'authorization, content-type, accept-language');
+      reply.header('access-control-allow-methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+      if (request.method === 'OPTIONS') return reply.status(204).send();
+    });
+  }
   app.setErrorHandler(errorHandler);
   // messages (errors, issues, reasons) in the language the desktop app asks for
   app.addHook('preSerialization', async (request, _reply, payload) =>
@@ -94,6 +106,7 @@ export const buildApp = (db: Db, opts: FastifyServerOptions = {}) => {
   app.register(classStudentRoutes(db));
   app.register(studentItemRoutes(db));
   app.register(classLifeItemRoutes(db));
+  app.register(familyRoutes(db));
 
   return app;
 };

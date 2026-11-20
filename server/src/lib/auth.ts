@@ -15,6 +15,7 @@ export type Access =
   | { public: true } // no login needed
   | { user: true } // any signed-in user; the route filters by user itself
   | { superAdmin: true }
+  | { roles: Role[] } // mobile app accounts; the route checks whose data it is
   | { school: SchoolResolver }; // VIEW for reads, MANAGE for changes
 
 /** Route options carrying an access rule: `app.get(url, access({...}), handler)` */
@@ -141,6 +142,10 @@ export const installAuth = (app: FastifyInstance, db: Db) => {
     const user = request.user as AuthUser;
     if ('superAdmin' in access) {
       if (!isSuperAdmin(user)) throw forbidden('Only the super admin can do this');
+      return;
+    }
+    if ('roles' in access) {
+      if (!access.roles.includes(user.role)) throw forbidden('This account cannot do this');
       return;
     }
     const schoolId = await access.school(request);

@@ -59,11 +59,13 @@ if (fresh) {
   if (added.length) console.log(`Added to the demo: ${added.join(', ')}`);
 }
 
-const app = buildApp(db, { logger: { level: 'warn' } });
-await app.listen({ host: '127.0.0.1', port: PORT });
+// HOST=0.0.0.0 lets phones on the same Wi-Fi reach the demo (mobile apps)
+const HOST = process.env.HOST ?? '127.0.0.1';
+const app = buildApp(db, { logger: { level: 'warn' }, corsAnyOrigin: true });
+await app.listen({ host: HOST, port: PORT });
 
 console.log(`
-  Demo server running on http://127.0.0.1:${PORT}
+  Demo server running on http://${HOST}:${PORT}
   Demo database: ${dataDir}${fresh ? ' (new)' : ' (kept from last time — npm run demo:reset to start over)'}
 
   Sign in to the desktop app with (password: ${DEMO_PASSWORD}):

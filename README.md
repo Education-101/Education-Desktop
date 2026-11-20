@@ -298,8 +298,25 @@ that still has students can't be deleted (its contacts would be lost).
 - **Equipment reports** (menu): what teachers report broken, by room and status (new → in
   progress → fixed) with a reply to the teacher, who gets a notification.
 
-Teachers will record attendance, send students out and report equipment from the teacher app;
-parents and students will see it in the student/parent app (next phases).
+Teachers will record attendance, send students out and report equipment from the teacher app
+(next phase).
+
+## Student and parent app
+
+The mobile app lives next to this project, in `../Education-Family` (see its README). It signs in
+with `space: student` or `space: parent` and uses these routes, open to STUDENT and PARENT
+accounts only; each checks the student is the caller or one of their children:
+
+     /me/children                        the student, or the parent's children
+     /me/students/:id/timetable?date=    the class's lessons for that week (A or B)
+     /me/students/:id/attendance         totals, absences / late arrivals, exclusions
+     /me/notifications                   the account's notices (+ unread count); POST .../read
+     /me/push-token                      POST / DELETE this phone's Expo push token
+
+Weeks A and B follow the calendar: odd ISO weeks are week A, even ones week B
+(`server/src/lib/weeks.ts`). A notice is stored for the app's list and pushed to the account's
+phones in their app's language (off in tests, or with `PUSH=off`). For phones on the Wi-Fi, start
+the demo with `HOST=0.0.0.0`; the demo also answers browser previews of the app (CORS).
 
      /schools/:schoolId/students           all students (?search, ?classId=<id>|none), add
      /students/:id                         the student's page (history and accounts)

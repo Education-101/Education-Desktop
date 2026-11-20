@@ -272,6 +272,11 @@ const MESSAGES: [string, string, string][] = [
   ['Your report was reopened', 'Votre signalement a été rouvert', 'أُعيد فتح بلاغك'],
   ['Your report is being handled', 'Votre signalement est en cours de traitement', 'بلاغك قيد المعالجة'],
   ['Your report is fixed', 'Votre signalement est réglé', 'تمّ إصلاح ما أبلغت عنه'],
+  ['This account cannot do this', 'Ce compte ne peut pas faire cela', 'لا يمكن لهذا الحساب القيام بذلك'],
+  ['This student is not one of yours', "Cet élève n'est pas le vôtre", 'هذا التلميذ ليس من أبنائك'],
+  ['Absent: {name}', 'Absent : {name}', 'غائب: {name}'],
+  ['Late: {name}', 'En retard : {name}', 'متأخر: {name}'],
+  ['Sent out of class: {name}', 'Exclu du cours : {name}', 'مطرود من الحصة: {name}'],
 ];
 
 type Compiled = { pattern: RegExp; names: string[]; fr: string; ar: string; weight: number };
@@ -309,7 +314,7 @@ export const translate = (lang: Lang, text: string, depth = 0): string => {
 };
 
 /** Reply fields that carry messages for people (never names or data). */
-const MESSAGE_KEYS = new Set(['error', 'reason', 'title', 'detail', 'solutions', 'warnings', 'levelLabel', 'message']);
+const MESSAGE_KEYS = new Set(['error', 'reason', 'title', 'body', 'detail', 'solutions', 'warnings', 'levelLabel', 'message']);
 
 /** Translates the message fields of a reply, deep; everything else is left alone. */
 export const translatePayload = (lang: Lang, payload: unknown, key?: string): unknown => {
