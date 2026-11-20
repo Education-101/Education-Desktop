@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Bell, School as SchoolIcon } from 'lucide-react';
 import { useSchoolForm } from '../hooks/useSchool';
 import { useCanManage } from '../hooks/useCanManage';
-import { LanguageSelect, locale, t } from '../i18n';
+import { locale, t } from '../i18n';
 const Header: React.FC = () => {
   const today = new Date();
   const dayName = today.toLocaleDateString(locale(), { weekday: 'long' });
@@ -56,7 +56,6 @@ const Header: React.FC = () => {
 
         {/* Right Section */}
         <div className="flex items-center gap-4">
-          <LanguageSelect />
           {/* Notification Bell */}
           <button className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
             <Bell className="w-6 h-6" />

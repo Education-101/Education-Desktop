@@ -249,8 +249,8 @@ places all 175 exams (390 class exams, 780 supervisions).
 
 ## Languages
 
-English, French and Arabic. Pick one in the window's **Language** menu (next to Help), in the
-header or in Settings; the app remembers it, and the menu bar follows the language too. Arabic turns every screen right-to-left.
+English, French and Arabic. Pick one in the window's **Language** menu (next to Help) or in
+Settings; the app remembers it, and the menu bar follows the language too. Arabic turns every screen right-to-left.
 
 - **Screens**: `src/i18n/` — `t('English text')` shows the text in the chosen language
   (`fr.ts`, `ar.ts` are keyed by the English text; `tn()` for singular/plural).
