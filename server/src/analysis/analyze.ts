@@ -259,6 +259,26 @@ export const analyzeSchool = (school: SchoolSnapshot): Analysis => {
   }
 
   // ── Assignments: who teaches what to which class ──────────────────────────
+  // one teacher per subject in a class
+  const teachersOf = new Map<string, number[]>();
+  for (const a of school.assignments) {
+    const key = `${a.classId}:${a.subjectId}`;
+    teachersOf.set(key, [...(teachersOf.get(key) ?? []), a.teacherId]);
+  }
+  for (const [key, ids] of teachersOf) {
+    if (ids.length < 2) continue;
+    const [classId, subjectId] = key.split(':').map(Number);
+    const names = ids.map((id) => teacherById.get(id)?.name ?? '');
+    add({
+      id: `shared-subject-${key}`,
+      severity: 'warning',
+      category: 'assignments',
+      title: `${classById.get(classId)?.name} has ${ids.length} teachers for ${subjectName.get(subjectId)}`,
+      detail: `${list(names)} all teach it: a subject in a class should have one teacher.`,
+      solutions: [`Keep one of them for ${subjectName.get(subjectId)} in ${classById.get(classId)?.name} and remove the others`],
+    });
+  }
+
   const assignedHours = new Map<number, number>();
   const covered = new Set<string>(); // "classId:subjectId"
   for (const a of school.assignments) {

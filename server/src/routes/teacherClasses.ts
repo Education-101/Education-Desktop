@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Db } from '../db';
 import { access } from '../lib/auth';
 import { resolvers } from '../lib/resolvers';
-import { badRequest, notFound } from '../lib/errors';
+import { badRequest, conflict, notFound } from '../lib/errors';
 import { assertSameSchool } from '../lib/scope';
 import { idParams, SchoolParams } from '../lib/validation';
 
@@ -80,6 +80,15 @@ export const teacherClassItemRoutes =
       });
       if (!teaches) throw badRequest('Teacher does not teach this subject');
 
+      // one teacher per subject in a class
+      const other = await db.teacherClass.findFirst({
+        where: { classId, subjectId, NOT: { teacherId } },
+        select: { teacher: { select: { name: true } } },
+      });
+      if (other) {
+        throw conflict(`${other.teacher.name} already teaches ${subject!.name} to ${class_!.name}: remove that assignment first`);
+      }
+
       const assignment = await db.teacherClass.upsert({
         where: { teacherId_classId_subjectId: { teacherId, classId, subjectId } },
         update: { maxHoursPerWeek: maxHoursPerWeek ?? null },
@@ -124,19 +133,22 @@ export const teacherClassItemRoutes =
     app.get('/teacher-classes/:teacherId/:classId/:subjectId/can-assign', access({ school: r.assignmentKey() }),
       async (request) => {
         const { teacherId, classId, subjectId } = KeyParams.parse(request.params);
-        const [teaches, existing] = await Promise.all([
+        const [teaches, existing, other] = await Promise.all([
           db.teacherSubject.findUnique({
             where: { teacherId_subjectId: { teacherId, subjectId } },
           }),
           db.teacherClass.findUnique({
             where: { teacherId_classId_subjectId: { teacherId, classId, subjectId } },
           }),
+          db.teacherClass.findFirst({ where: { classId, subjectId, NOT: { teacherId } } }),
         ]);
         const reason = !teaches
           ? 'Teacher does not teach this subject'
           : existing
             ? 'Teacher is already assigned to this class for this subject'
-            : 'Can assign';
+            : other
+              ? 'Another teacher already teaches this subject to this class'
+              : 'Can assign';
         return { success: true, data: { canAssign: reason === 'Can assign', reason } };
       },
     );
