@@ -31,6 +31,16 @@ const api = {
       ipcRenderer.off("auth:expired", listener);
     };
   },
+  /** Called when a language is picked in the window's Language menu. */
+  onLanguageMenu: (callback: (lang: string) => void) => {
+    const listener = (_event: unknown, lang: string) => callback(lang);
+    ipcRenderer.on("language:set", listener);
+    return () => {
+      ipcRenderer.off("language:set", listener);
+    };
+  },
+  /** Tell the window's menu which language the page shows. */
+  reportLanguage: (lang: string) => ipcRenderer.send("language:current", lang),
   /** Give keyboard focus back to the page (after a native popup). */
   refocus: () => ipcRenderer.invoke("window:refocus") as Promise<void>,
   ...schoolApi,

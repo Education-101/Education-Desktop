@@ -4,7 +4,7 @@ import FormInput from '../../components/FormInput';
 import Button from '../../components/Button';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { login, setupSuperAdmin } from '../../api/auth';
-import { LanguageSelect, t } from '../../i18n';
+import { t } from '../../i18n';
 
 const AuthCard: React.FC<{
   title: string;
@@ -21,7 +21,6 @@ const AuthCard: React.FC<{
           <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
           <p className="text-sm text-gray-500">{subtitle}</p>
         </div>
-        <LanguageSelect className="ms-auto border border-gray-300 rounded-lg px-2 py-1 text-sm bg-white" />
       </div>
       {children}
     </div>

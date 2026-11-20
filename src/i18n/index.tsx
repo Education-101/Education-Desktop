@@ -72,7 +72,12 @@ const LanguageContext = createContext<{ lang: Lang; setLang: (lang: Lang) => voi
 /** Holds the chosen language; changing it redraws everything below in that language. */
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLangState] = useState<Lang>(current);
-  useEffect(() => applyToDocument(lang), [lang]);
+  useEffect(() => {
+    applyToDocument(lang);
+    window.api?.reportLanguage?.(lang); // keeps the window's Language menu ticked right
+  }, [lang]);
+  // the window's Language menu
+  useEffect(() => window.api?.onLanguageMenu?.((next) => isLang(next) && setLang(next)), []);
   const setLang = (next: Lang) => {
     current = next;
     try {
