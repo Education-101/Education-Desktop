@@ -31,6 +31,11 @@ model School {
   timetablePublishedAt            DateTime?
   /// the lessons the last Generate could not place, and why
   timetableUnplaced               Json?
+  /// the school year, YYYY-MM-DD: its first school week is week A, then the
+  /// weeks alternate B, A, B…; semester 2 starts on semester2Start
+  yearStart                       String?
+  semester2Start                  String?
+  yearEnd                         String?
   // TODO: superseded by Classroom.labs; kept until the School page is reworked
   totalNormalClassesNumber        Int      @default(0)
   totalSportClassesNumber         Int      @default(0)

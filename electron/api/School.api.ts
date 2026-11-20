@@ -13,6 +13,10 @@ export type SchoolData = {
   totalPhysicClassesNumber?: number;
   totalInformatiqueClassesNumber?: number;
   totalTechniqueClassesNumber?: number;
+  /** the school year, YYYY-MM-DD ('' clears) */
+  yearStart?: string | null;
+  semester2Start?: string | null;
+  yearEnd?: string | null;
 };
 
 export const schoolApi = {

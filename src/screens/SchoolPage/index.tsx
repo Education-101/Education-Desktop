@@ -13,6 +13,7 @@ import StatsCards from '../../components/sub-component/StatsCards';
 import LoadingScreen from '../../components/LoadingScreen';
 import ErrorAleart from '../../components/ErrorAleart';
 import { useSchoolForm } from '../../hooks/useSchool';
+import SchoolYearCard from '../../components/SchoolYearCard';
 import { useAppSelector } from '../../redux/hooks';
 import { School } from '../../types/schoolTypes';
 import { t } from '../../i18n';
@@ -95,6 +96,9 @@ const SchoolPage: React.FC = () => {
         buttonName={t("Add New School")}
         Icon={SchoolIcon}
       />
+
+      {/* the current school's year: weeks A / B and semesters */}
+      <SchoolYearCard />
 
       {/* Error Alert */}
       {apiError && (

@@ -1,7 +1,7 @@
 // The student / parent app's routes, on the demo data.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DEMO_PASSWORD, seedDemo } from '../src/demo/seedDemo';
-import { isoWeek, mondayOf, weekOf } from '../src/lib/weeks';
+import { isoWeek, mondayOf, semesterOf, weekOf } from '../src/lib/weeks';
 import { startTestServer } from './testServer';
 
 let server: Awaited<ReturnType<typeof startTestServer>>;
@@ -40,6 +40,19 @@ describe('weeks A and B', () => {
     expect(isoWeek('2026-11-16')).toBe(47);
     expect(weekOf('2026-11-20')).toBe('A');
     expect(weekOf('2026-11-23')).toBe('B');
+  });
+
+  it('with the school year set, its first school week is week A', () => {
+    const start = '2026-09-15'; // a Tuesday: that whole week is A
+    expect(weekOf('2026-09-14', start)).toBe('A');
+    expect(weekOf('2026-09-18', start)).toBe('A');
+    expect(weekOf('2026-09-21', start)).toBe('B');
+    expect(weekOf('2026-09-28', start)).toBe('A');
+    expect(weekOf('2026-11-16', start)).toBe('B'); // 9 weeks later
+    expect(weekOf('2027-01-04', start)).toBe('A'); // 16 weeks later
+    expect(semesterOf('2026-11-20', { yearStart: start, semester2Start: '2027-01-04', yearEnd: '2027-06-30' })).toBe(1);
+    expect(semesterOf('2027-02-01', { yearStart: start, semester2Start: '2027-01-04', yearEnd: '2027-06-30' })).toBe(2);
+    expect(semesterOf('2027-07-15', { yearStart: start, semester2Start: '2027-01-04', yearEnd: '2027-06-30' })).toBeNull();
     expect(mondayOf('2026-11-20')).toBe('2026-11-16');
   });
 });
@@ -69,7 +82,9 @@ describe('timetable', () => {
     const res = await get(`/me/students/${adam}/timetable?date=2026-11-18`, parent);
     expect(res.status).toBe(200);
     const tt = res.body.data;
-    expect(tt).toMatchObject({ monday: '2026-11-16', week: weekOf('2026-11-18') });
+    // Al Noor's year starts on Monday 7 September: 16 November is 10 weeks later, week A
+    expect(tt).toMatchObject({ monday: '2026-11-16', week: weekOf('2026-11-18', '2026-09-07') });
+    expect(tt.week).toBe('A');
     expect(tt.days).toEqual([0, 1, 2, 3, 4]);
     expect(tt.lessons.length).toBeGreaterThan(20);
     expect(tt.lessons[0]).toMatchObject({ dayOfWeek: 0, startTime: '08:00' });

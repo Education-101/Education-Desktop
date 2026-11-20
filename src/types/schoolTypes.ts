@@ -15,6 +15,10 @@ export interface School extends SchoolClassCounts {
   phone: string | null;
   email: string | null;
   isActive: boolean;
+  /** the school year, YYYY-MM-DD: the first school week is week A */
+  yearStart?: string | null;
+  semester2Start?: string | null;
+  yearEnd?: string | null;
   createdAt: string;
   updatedAt: string;
   _count?: { teachers: number; classes: number; levels: number };

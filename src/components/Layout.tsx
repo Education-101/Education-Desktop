@@ -2,9 +2,11 @@ import React from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
+import { InboxProvider } from "../hooks/useInbox";
 
 const Layout: React.FC = () => {
   return (
+    <InboxProvider>
     <div className="flex h-screen bg-gray-50 overflow-hidden print:block print:h-auto print:overflow-visible">
       {/* Sidebar */}
       <Sidebar />
@@ -20,6 +22,7 @@ const Layout: React.FC = () => {
         </div>
       </main>
     </div>
+    </InboxProvider>
   );
 };
 

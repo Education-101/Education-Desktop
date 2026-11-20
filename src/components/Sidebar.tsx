@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -24,6 +24,7 @@ import {
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { logout } from '../api/auth';
 import { t } from '../i18n';
+import { useInbox } from '../hooks/useInbox';
 
 interface MenuItem {
   id: string;
@@ -35,38 +36,6 @@ interface MenuItem {
   /** red for problems; orange (default) for new items */
   badgeTone?: 'red' | 'orange';
 }
-
-/**
- * Counts for the menu, kept fresh: the school's problems (Issues), new
- * exclusions and open equipment reports.
- */
-const useInbox = () => {
-  const schoolId = useAppSelector((s) => s.school.currentSchoolId);
-  const location = useLocation();
-  const [inbox, setInbox] = useState({ newExclusions: 0, openReports: 0, issues: 0, errors: 0 });
-  useEffect(() => {
-    if (!schoolId) return;
-    let alive = true;
-    const load = () =>
-      Promise.all([window.api.getInbox(schoolId), window.api.getSchoolAnalysis(schoolId)]).then(([r, a]) => {
-        if (!alive) return;
-        setInbox((prev) => ({
-          ...prev,
-          ...(r.success ? r.data : {}),
-          ...(a.success ? { issues: a.data.summary.errors + a.data.summary.warnings, errors: a.data.summary.errors } : {}),
-        }));
-      });
-    load();
-    const timer = setInterval(load, 60_000);
-    window.addEventListener('inbox:changed', load);
-    return () => {
-      alive = false;
-      clearInterval(timer);
-      window.removeEventListener('inbox:changed', load);
-    };
-  }, [schoolId, location.pathname]);
-  return inbox;
-};
 
 const Sidebar: React.FC = () => {
   const navigate = useNavigate();
@@ -84,6 +53,7 @@ const Sidebar: React.FC = () => {
       .slice(0, 2)
       .toUpperCase() || '?';
 
+  // in the order the school works through them; the two class-life inboxes after Exams
   const menuItems: MenuItem[] = [
     { id: 'dashboard', path: '/', icon: LayoutDashboard, label: t('Dashboard') },
     {
@@ -94,21 +64,21 @@ const Sidebar: React.FC = () => {
       badge: inbox.issues,
       badgeTone: inbox.errors ? 'red' : 'orange',
     },
-    { id: 'teachers', path: '/teachers', icon: Users, label: t('Teachers') },
     { id: 'subjects', path: '/subjects', icon: BookMarked, label: t('Subjects') },
     { id: 'levels', path: '/levels', icon: School, label: t('Levels') },
-    { id: 'classes', path: '/classes', icon: GraduationCap, label: t('Student groups') },
+    { id: 'teachers', path: '/teachers', icon: Users, label: t('Teachers') },
     { id: 'students', path: '/students', icon: Contact, label: t('Students') },
-    { id: 'feedback', path: '/feedback', icon: MessageSquareWarning, label: t('Student feedback'), badge: inbox.newExclusions },
-    { id: 'reports', path: '/equipment-reports', icon: Wrench, label: t('Equipment reports'), badge: inbox.openReports },
     { id: 'classrooms', path: '/classrooms', icon: DoorOpen, label: t('Classrooms') },
+    { id: 'classes', path: '/classes', icon: GraduationCap, label: t('Student groups') },
     { id: 'schedule', path: '/schedule', icon: Clock, label: t('Weekly schedule') },
     { id: 'timetable', path: '/timetable', icon: Calendar, label: t('Timetable') },
     { id: 'exams', path: '/exams', icon: ClipboardList, label: t('Exams') },
-    { id: 'school', path: '/school', icon: SchoolIcon, label: t('School') },
+    { id: 'feedback', path: '/feedback', icon: MessageSquareWarning, label: t('Student feedback'), badge: inbox.newExclusions },
+    { id: 'reports', path: '/equipment-reports', icon: Wrench, label: t('Equipment reports'), badge: inbox.openReports },
     ...(isSuperAdmin
       ? [{ id: 'users', path: '/users', icon: UserCog, label: t('Users') }]
       : []),
+    { id: 'school', path: '/school', icon: SchoolIcon, label: t('School') },
     { id: 'settings', path: '/settings', icon: Settings, label: t('Settings') },
   ];
 

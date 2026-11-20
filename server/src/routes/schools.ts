@@ -3,12 +3,17 @@ import { z } from 'zod';
 import type { Db } from '../db';
 import { access, isSuperAdmin, type AuthUser } from '../lib/auth';
 import { resolvers } from '../lib/resolvers';
-import { conflict, notFound } from '../lib/errors';
+import { badRequest, conflict, notFound } from '../lib/errors';
 import { idParams, optionalText } from '../lib/validation';
 import { countRooms, planRoomSync, ROOM_KINDS, type RoomKind } from '../lib/roomSync';
 import { createPlannedRooms } from '../lib/roomCreate';
 
 const count = z.number().int().min(0);
+/** an optional date; '' and null clear it */
+const Day = z
+  .union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a date like 2026-09-15'), z.literal(''), z.null()])
+  .optional()
+  .transform((v) => (v === '' ? null : v));
 
 const SchoolBody = z.object({
   name: z.string().trim().min(1, 'School name is required'),
@@ -23,7 +28,18 @@ const SchoolBody = z.object({
   totalPhysicClassesNumber: count.optional(),
   totalInformatiqueClassesNumber: count.optional(),
   totalTechniqueClassesNumber: count.optional(),
+  /** the school year: first day (week A), semester 2's first day, last day */
+  yearStart: Day,
+  semester2Start: Day,
+  yearEnd: Day,
 });
+
+/** The year's dates must come in order. */
+const checkYear = (d: { yearStart?: string | null; semester2Start?: string | null; yearEnd?: string | null }) => {
+  if (d.yearStart && d.semester2Start && d.semester2Start <= d.yearStart) throw badRequest('Semester 2 must start after the school year starts');
+  if (d.yearEnd && d.semester2Start && d.yearEnd <= d.semester2Start) throw badRequest('The school year must end after semester 2 starts');
+  if (d.yearEnd && d.yearStart && d.yearEnd <= d.yearStart) throw badRequest('The school year must end after it starts');
+};
 
 const Params = idParams('id');
 
@@ -91,6 +107,7 @@ export const schoolRoutes =
 
     app.post('/schools', access({ superAdmin: true }), async (request, reply) => {
       const data = SchoolBody.parse(request.body);
+      checkYear(data);
       const school = await db.school.create({ data });
       return reply.status(201).send({ success: true, data: school });
     });
@@ -98,6 +115,8 @@ export const schoolRoutes =
     app.put('/schools/:id', access({ school: r.school('id') }), async (request) => {
       const { id } = Params.parse(request.params);
       const data = SchoolBody.partial().parse(request.body);
+      const current = await db.school.findUnique({ where: { id }, select: { yearStart: true, semester2Start: true, yearEnd: true } });
+      checkYear({ ...current, ...Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined)) });
       const school = await db.school.update({ where: { id }, data });
       return { success: true, data: school };
     });

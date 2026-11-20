@@ -69,11 +69,12 @@ export const familyRoutes =
       const id = await ownStudent(request);
       const { date } = z.object({ date: Day.optional() }).parse(request.query);
       const day = date ?? today();
-      const week = weekOf(day);
       const student = await db.student.findUniqueOrThrow({
         where: { id },
-        select: { classId: true, schoolId: true, school: { select: { timetablePublishedAt: true } } },
+        select: { classId: true, schoolId: true, school: { select: { timetablePublishedAt: true, yearStart: true } } },
       });
+      // the school's first week is week A
+      const week = weekOf(day, student.school.yearStart);
       // nothing until the school publishes its timetable from the desktop app
       const published = student.school.timetablePublishedAt !== null;
       const [slots, entries] = await Promise.all([

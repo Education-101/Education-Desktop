@@ -24,9 +24,11 @@ const Photo = z
 
 const forbidden = (message: string) => new HttpError(403, message);
 
-/** Whether the teacher's school has published its timetable to the apps. */
-const isPublished = async (db: Db, schoolId: number) =>
-  (await db.school.findUnique({ where: { id: schoolId }, select: { timetablePublishedAt: true } }))?.timetablePublishedAt != null;
+/** Whether the teacher's school has published its timetable to the apps, and its first day (week A). */
+const schoolYear = async (db: Db, schoolId: number) => {
+  const s = await db.school.findUnique({ where: { id: schoolId }, select: { timetablePublishedAt: true, yearStart: true } });
+  return { published: s?.timetablePublishedAt != null, yearStart: s?.yearStart ?? null };
+};
 
 const teacherOf = (request: { user: AuthUser | null }) => {
   const user = request.user as AuthUser;
@@ -58,11 +60,12 @@ export const teacherRoutes =
     const ownLesson = async (request: { user: AuthUser | null; params: unknown }, date: string) => {
       const { teacherId, schoolId } = teacherOf(request);
       const { id } = Params.parse(request.params);
-      if (!(await isPublished(db, schoolId))) throw new HttpError(409, 'The school has not published the timetable yet');
+      const year = await schoolYear(db, schoolId);
+      if (!year.published) throw new HttpError(409, 'The school has not published the timetable yet');
       const lesson = await db.timetable.findUnique({ where: { id }, select: lessonSelect });
       if (!lesson) throw notFound('Lesson');
       if (lesson.teacherId !== teacherId) throw forbidden('This is not one of your lessons');
-      if (lesson.dayOfWeek !== weekdayOf(date) || (lesson.week !== 'EVERY' && lesson.week !== weekOf(date))) {
+      if (lesson.dayOfWeek !== weekdayOf(date) || (lesson.week !== 'EVERY' && lesson.week !== weekOf(date, year.yearStart))) {
         throw badRequest('This lesson does not take place on that day');
       }
       return lesson;
@@ -79,10 +82,11 @@ export const teacherRoutes =
       const { date } = z.object({ date: Day.optional() }).parse(request.query);
       const day = date ?? today();
       // nothing until the school publishes its timetable from the desktop app
-      const published = await isPublished(db, schoolId);
+      const { published, yearStart } = await schoolYear(db, schoolId);
+      const week = weekOf(day, yearStart); // the school's first week is week A
       const lessons = published
         ? await db.timetable.findMany({
-            where: { teacherId, dayOfWeek: weekdayOf(day), week: { in: ['EVERY', weekOf(day)] } },
+            where: { teacherId, dayOfWeek: weekdayOf(day), week: { in: ['EVERY', week] } },
             select: lessonSelect,
           })
         : [];
@@ -96,7 +100,7 @@ export const teacherRoutes =
         success: true,
         data: {
           date: day,
-          week: weekOf(day),
+          week,
           isToday: day === today(),
           published,
           lessons: lessons.map(({ timeSlot, teacherId: _t, schoolId: _s, ...l }) => {

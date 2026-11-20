@@ -285,6 +285,7 @@ export const seedDemo = async (db: Db) => {
   await seedClassLife(db, DEMO_PASSWORD);
   await seedDemoNotifications(db);
   await seedClassLists(db);
+  await seedSchoolYears(db);
 
   return { alNoorId: alNoor.id, riversideId: riverside.id, lyceeId };
 };
@@ -302,5 +303,20 @@ export const addMissingDemoSchools = async (db: Db) => {
   if (await seedClassLife(db, DEMO_PASSWORD)) added.push('Al Noor 7A students, attendance and app accounts');
   if (await seedDemoNotifications(db)) added.push('notifications for the student and parent apps');
   if (await seedClassLists(db)) added.push('class lists for the other Al Noor classes');
+  if (await seedSchoolYears(db)) added.push('school year dates (first week = week A)');
   return added;
+};
+
+/** The demo schools' year 2026-2027: the first school week is week A. Only schools without dates get them. */
+const DEMO_YEARS: Record<string, { yearStart: string; semester2Start: string; yearEnd: string }> = {
+  'Al Noor School': { yearStart: '2026-09-07', semester2Start: '2027-01-25', yearEnd: '2027-06-25' },
+  'Riverside Academy': { yearStart: '2026-09-07', semester2Start: '2027-01-25', yearEnd: '2027-06-25' },
+  [LYCEE_NAME]: { yearStart: '2026-09-15', semester2Start: '2027-01-04', yearEnd: '2027-06-30' },
+};
+export const seedSchoolYears = async (db: Db) => {
+  let set = 0;
+  for (const [name, year] of Object.entries(DEMO_YEARS)) {
+    set += (await db.school.updateMany({ where: { name, yearStart: null }, data: year })).count;
+  }
+  return set > 0;
 };

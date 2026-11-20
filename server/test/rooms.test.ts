@@ -115,3 +115,15 @@ describe('migration from lab types to equipment', () => {
     await pg.close();
   });
 });
+
+describe('the school year', () => {
+  it('stores the dates in order and refuses them out of order', async () => {
+    const school = (await server.call('POST', '/schools', { name: 'Year School' }, owner)).body.data.id;
+    const ok = await server.call('PUT', `/schools/${school}`, { yearStart: '2026-09-15', semester2Start: '2027-01-04', yearEnd: '2027-06-30' }, owner);
+    expect(ok.body.data).toMatchObject({ yearStart: '2026-09-15', semester2Start: '2027-01-04', yearEnd: '2027-06-30' });
+    const bad = await server.call('PUT', `/schools/${school}`, { semester2Start: '2026-09-01' }, owner);
+    expect(bad.body.error).toBe('Semester 2 must start after the school year starts');
+    const cleared = await server.call('PUT', `/schools/${school}`, { yearEnd: '' }, owner);
+    expect(cleared.body.data.yearEnd).toBeNull();
+  });
+});

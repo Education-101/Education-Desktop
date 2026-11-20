@@ -10,7 +10,22 @@ export const isoWeek = (date: string) => {
   return Math.ceil(((d.getTime() - yearStart) / 86400_000 + 1) / 7);
 };
 
-export const weekOf = (date: string): 'A' | 'B' => (isoWeek(date) % 2 === 1 ? 'A' : 'B');
+/**
+ * Week A or B. With the school's first day (`yearStart`), its first school
+ * week is week A and the weeks alternate from there; without it, odd ISO
+ * weeks are A.
+ */
+export const weekOf = (date: string, yearStart?: string | null): 'A' | 'B' => {
+  if (!yearStart) return isoWeek(date) % 2 === 1 ? 'A' : 'B';
+  const weeks = Math.round((Date.parse(`${mondayOf(date)}T00:00:00Z`) - Date.parse(`${mondayOf(yearStart)}T00:00:00Z`)) / (7 * 86400_000));
+  return Math.abs(weeks) % 2 === 0 ? 'A' : 'B';
+};
+
+/** Semester 1 or 2 of the school year on a date; null outside the year or when the dates are not set. */
+export const semesterOf = (date: string, year: { yearStart: string | null; semester2Start: string | null; yearEnd: string | null }) => {
+  if (!year.yearStart || date < year.yearStart || (year.yearEnd && date > year.yearEnd)) return null;
+  return year.semester2Start && date >= year.semester2Start ? 2 : 1;
+};
 
 /** 0 = Monday … 6 = Sunday */
 export const weekdayOf = (date: string) => (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
