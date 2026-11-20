@@ -44,24 +44,25 @@ const TeachersPage: React.FC = () => {
     pickNavigationToTeacher,
   } = useTeacherForm({ search: searchQuery });
   useEffect(() => {
-    refreshList(1); // Fetch the first page on mount
+    refreshList(1); // the first page, again whenever the search changes
   }, [refreshList]);
   // Check if we're on the main teachers list page or a sub-route
   const isListView = location.pathname === '/teachers';
+  // back from adding or editing a teacher: the form reloaded the list without
+  // this page's search, so load it again with the search still in the box
+  const wasListView = React.useRef(isListView);
+  useEffect(() => {
+    if (isListView && !wasListView.current) refreshList();
+    wasListView.current = isListView;
+  }, [isListView, refreshList]);
   // If we're on a sub-route (add/edit), show the child component
   if (!isListView) {
     return <Outlet />;
   }
 
-  // Filter teachers based on search query
-  const filteredTeachers = teachers.filter(
-    (teacher: Teacher) =>
-      teacher.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      teacher.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      teacher?.subjects?.some((subject) =>
-        subject.subject.name.toLowerCase().includes(searchQuery.toLowerCase()),
-      ),
-  );
+  // the server already searches names, emails, phones and subjects, and
+  // pages the result: filtering here again would hide teachers of other pages
+  const filteredTeachers: Teacher[] = teachers;
 
   const handleEdit = (teacher: Teacher) => {
     pickNavigationToTeacher(teacher);

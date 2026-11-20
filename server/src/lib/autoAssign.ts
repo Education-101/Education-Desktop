@@ -10,7 +10,9 @@ export interface AutoAssignResult {
 /**
  * Two steps, never going over anyone's weekly limit:
  *  1. Teachers over their limit (e.g. after a subject's hours were raised)
- *     hand classes to qualified teachers with room, until they fit.
+ *     hand classes to qualified teachers with room, until they fit; when
+ *     nobody has room for a whole class, its hours are shared with teachers
+ *     who have a few free (e.g. 1 h each).
  *  2. Every class subject without a teacher gets the qualified active teacher
  *     with the fewest hours so far.
  * Other assignments are kept as they are. Hours are counted per week of the
@@ -93,6 +95,45 @@ export const autoAssignTeachers = async (db: Db, schoolId: number): Promise<Auto
       load.set(to.id, added(to.id, item.hours, item.week));
       item.a.teacherId = to.id;
       moved.push({ className: className.get(item.a.classId) ?? '', subjectName: item.subject, hours: item.hours, from: over.name, to: to.name });
+    }
+
+    // Still over, and nobody has room for a whole class: share a class's hours
+    // with colleagues who each have a few free (each then teaches a fixed
+    // number of that subject's hours to the class).
+    for (const item of mine) {
+      const excess = busiest(loadOf(over.id)) - over.maxHoursPerWeek;
+      if (excess <= 0) break;
+      if (item.a.teacherId !== over.id || item.week !== 'EVERY') continue;
+      const helpers = qualifiedFor(item.a.subjectId)
+        .filter((t) => t.id !== over.id)
+        .filter((t) => !assignments.some((b) => b.teacherId === t.id && b.classId === item.a.classId && b.subjectId === item.a.subjectId))
+        .map((t) => ({ t, free: t.maxHoursPerWeek - busiest(loadOf(t.id)) }))
+        .filter((h) => h.free > 0)
+        // fewest pieces: the teachers with the most free hours first
+        .sort((x, y) => y.free - x.free || x.t.name.localeCompare(y.t.name));
+      const give = Math.min(excess, item.hours, helpers.reduce((n, h) => n + h.free, 0));
+      if (give <= 0) continue;
+
+      const keep = item.hours - give;
+      if (keep > 0) await db.teacherClass.update({ where: { id: item.a.id }, data: { maxHoursPerWeek: keep } });
+      else await db.teacherClass.delete({ where: { id: item.a.id } });
+      item.a.maxHoursPerWeek = keep;
+      if (keep === 0) item.a.teacherId = -1; // no longer theirs
+      load.set(over.id, removed(over.id, give, 'EVERY'));
+
+      let left = give;
+      for (const h of helpers) {
+        if (left === 0) break;
+        const part = Math.min(h.free, left);
+        left -= part;
+        const row = await db.teacherClass.create({
+          data: { teacherId: h.t.id, classId: item.a.classId, subjectId: item.a.subjectId, maxHoursPerWeek: part },
+          select: { id: true, teacherId: true, classId: true, subjectId: true, maxHoursPerWeek: true },
+        });
+        assignments.push(row);
+        load.set(h.t.id, added(h.t.id, part, 'EVERY'));
+        moved.push({ className: className.get(item.a.classId) ?? '', subjectName: item.subject, hours: part, from: over.name, to: h.t.name });
+      }
     }
   }
 

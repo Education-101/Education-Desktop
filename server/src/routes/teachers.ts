@@ -46,6 +46,7 @@ export const teacherCollectionRoutes =
         where.OR = [
           { name: { contains: search, mode: 'insensitive' } },
           { phone: { contains: search, mode: 'insensitive' } },
+          { email: { contains: search, mode: 'insensitive' } },
           {
             subjects: {
               some: {
