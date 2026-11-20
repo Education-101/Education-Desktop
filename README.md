@@ -298,8 +298,7 @@ that still has students can't be deleted (its contacts would be lost).
 - **Equipment reports** (menu): what teachers report broken, by room and status (new → in
   progress → fixed) with a reply to the teacher, who gets a notification.
 
-Teachers will record attendance, send students out and report equipment from the teacher app
-(next phase).
+Teachers record attendance, send students out and report equipment from the teacher app (below).
 
 ## Student and parent app
 
@@ -328,4 +327,20 @@ the demo with `HOST=0.0.0.0`; the demo also answers browser previews of the app 
      /schools/:schoolId/exclusions         students sent out; POST .../exclusions/seen
      /schools/:schoolId/equipment-reports  reports; /equipment-reports/:id GET (photo), PUT
      /schools/:schoolId/inbox              counts for the menu badges
+
+## Teacher app
+
+The teacher app lives in `../Education-Teacher` (see its README). It signs in with
+`space: teacher` and uses these routes, open to TEACHER accounts only:
+
+     /teacher/day?date=                     the teacher's lessons that day (week A/B), with attendance state
+     /teacher/lessons/:id?date=             a lesson (timetable entry): the class list and marks
+     /teacher/lessons/:id/attendance        PUT the marks (today only, own lessons, own students)
+     /teacher/lessons/:id/exclusions        POST: send a student out with the reason (today only)
+     /teacher/rooms                         the school's rooms and their equipment
+     /teacher/reports                       GET own reports; POST a report (photo: JPEG/PNG data URL)
+
+A new absence or late arrival, and a student sent out, notify the student's parents and the
+student (`lib/notify.ts`); the exclusion also shows as new in **Student feedback**. Saving the
+same marks again notifies no one twice. The demo gives every Al Noor class a short class list.
 

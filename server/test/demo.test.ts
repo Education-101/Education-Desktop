@@ -119,8 +119,11 @@ describe('demo data', () => {
   }, 120_000);
 
   it('Al Noor 7A has students, two weeks of attendance and app accounts', async () => {
-    const students = await get(`/schools/${ids.alNoorId}/students`);
-    expect(students).toHaveLength(9);
+    const students = await get(`/schools/${ids.alNoorId}/students?pageSize=500`);
+    const cls7A = students.find((s: { name: string }) => s.name === 'Adam Haddad').classId;
+    expect(students.filter((s: { classId: number | null }) => s.classId === cls7A)).toHaveLength(8);
+    // every other class has a short list for the teacher app (9 classes, 6 each)
+    expect(students).toHaveLength(8 + 1 + 8 * 6);
     expect(students.filter((s: { classId: number | null }) => s.classId === null).map((s: { name: string }) => s.name)).toEqual(['Jad Moussa']);
     const omar = await get(`/students/${students.find((s: { name: string }) => s.name === 'Omar Khalil').id}`);
     expect(omar.totals.absent).toBe(5);

@@ -3,7 +3,7 @@ import { hashPassword } from '../lib/password';
 import { KIND_DEFAULTS } from '../lib/equipment';
 import { generateAndSaveTimetable } from '../timetable/save';
 import { LYCEE_NAME, seedLyceeLkbir } from './lyceeLkbir';
-import { seedClassLife, seedDemoNotifications } from './classLife';
+import { seedClassLife, seedClassLists, seedDemoNotifications } from './classLife';
 
 /*
  * Dummy data for trying the app.
@@ -282,6 +282,7 @@ export const seedDemo = async (db: Db) => {
   const lyceeId = await seedLyceeLkbir(db);
   await seedClassLife(db, DEMO_PASSWORD);
   await seedDemoNotifications(db);
+  await seedClassLists(db);
 
   return { alNoorId: alNoor.id, riversideId: riverside.id, lyceeId };
 };
@@ -298,5 +299,6 @@ export const addMissingDemoSchools = async (db: Db) => {
   }
   if (await seedClassLife(db, DEMO_PASSWORD)) added.push('Al Noor 7A students, attendance and app accounts');
   if (await seedDemoNotifications(db)) added.push('notifications for the student and parent apps');
+  if (await seedClassLists(db)) added.push('class lists for the other Al Noor classes');
   return added;
 };

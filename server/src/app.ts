@@ -24,6 +24,7 @@ import { examSessionCollectionRoutes, examSessionItemRoutes } from './routes/exa
 import { classStudentRoutes, schoolStudentRoutes, studentItemRoutes } from './routes/students';
 import { classLifeCollectionRoutes, classLifeItemRoutes } from './routes/classLife';
 import { familyRoutes } from './routes/family';
+import { teacherRoutes } from './routes/teacher';
 
 /**
  * Route layout:
@@ -107,6 +108,7 @@ export const buildApp = (db: Db, opts: FastifyServerOptions & { corsAnyOrigin?: 
   app.register(studentItemRoutes(db));
   app.register(classLifeItemRoutes(db));
   app.register(familyRoutes(db));
+  app.register(teacherRoutes(db));
 
   return app;
 };

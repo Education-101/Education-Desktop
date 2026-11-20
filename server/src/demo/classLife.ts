@@ -218,3 +218,29 @@ export const seedDemoNotifications = async (db: Db) => {
   }
   return added > 0;
 };
+
+const FIRST = ['Ali', 'Maya', 'Karim', 'Yasmine', 'Hadi', 'Rita', 'Samir', 'Jana', 'Tarek', 'Lea', 'Fares', 'Nadine', 'Ziad', 'Celine', 'Majd', 'Hala'];
+const LAST = ['Khoury', 'Saleh', 'Mansour', 'Aoun', 'Daher', 'Nasr', 'Rizk', 'Haddad', 'Karam', 'Saab', 'Tannous', 'Hayek'];
+
+/**
+ * A few students in every other Al Noor class, so the teacher app has a class
+ * list whatever the day. Only classes that have none get them.
+ */
+export const seedClassLists = async (db: Db) => {
+  const classes = await db.class.findMany({
+    where: { school: { name: 'Al Noor School' }, students: { none: {} } },
+    orderBy: { name: 'asc' },
+    select: { id: true, schoolId: true },
+  });
+  let n = 0;
+  for (const cls of classes) {
+    await db.student.createMany({
+      data: Array.from({ length: 6 }, () => {
+        const name = `${FIRST[n % FIRST.length]} ${LAST[(n * 5 + Math.floor(n / FIRST.length)) % LAST.length]}`;
+        n++;
+        return { schoolId: cls.schoolId, classId: cls.id, name };
+      }),
+    });
+  }
+  return classes.length > 0;
+};
