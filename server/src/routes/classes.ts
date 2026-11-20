@@ -15,7 +15,7 @@ const ClassBody = z.object({
 
 const classInclude = {
   level: { select: { id: true, levelNumber: true, branch: true, maxStudents: true } },
-  _count: { select: { teachers: true } },
+  _count: { select: { teachers: true, students: true } },
 } as const;
 
 /** /schools/:schoolId/classes */
@@ -75,6 +75,10 @@ export const classItemRoutes =
 
     app.delete('/classes/:id', access({ school: r.class() }), async (request) => {
       const { id } = Params.parse(request.params);
+      const cls = await db.class.findUnique({ where: { id }, select: { name: true, _count: { select: { students: true } } } });
+      if (cls?._count.students) {
+        throw conflict(`${cls.name} still has ${cls._count.students} students: move or remove them first`);
+      }
       await db.class.delete({ where: { id } });
       return { success: true };
     });

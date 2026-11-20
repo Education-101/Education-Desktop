@@ -73,103 +73,146 @@ const sessionDates = (session: Session) => {
 
 const MainStar = () => <Star aria-label={t("Main subject")} className="w-3.5 h-3.5 text-indigo-600 fill-indigo-600 flex-shrink-0" />;
 
+// stable colour per subject, as in the weekly timetable
+const PALETTE = [
+  "bg-blue-50 border-blue-200 text-blue-900",
+  "bg-emerald-50 border-emerald-200 text-emerald-900",
+  "bg-amber-50 border-amber-200 text-amber-900",
+  "bg-violet-50 border-violet-200 text-violet-900",
+  "bg-rose-50 border-rose-200 text-rose-900",
+  "bg-cyan-50 border-cyan-200 text-cyan-900",
+  "bg-lime-50 border-lime-200 text-lime-900",
+  "bg-orange-50 border-orange-200 text-orange-900",
+];
+
+/** Monday of a date's week (YYYY-MM-DD). */
+const mondayOf = (date: string) => {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+};
+const weekdayOf = (date: string) => (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
+const dayMonth = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString(locale(), { day: "numeric", month: "short" });
+
 interface GridProps {
   /** "level": each cell lists the level's classes; "class": one class's exam */
   mode: "level" | "class";
   papers: Paper[];
   dates: string[];
   sittings: Sitting[];
+  colour: (subjectId: number) => string;
+  /** level view: write the supervisors under each class (otherwise on hover) */
+  showSupervisors?: boolean;
   /** set when exams can be dragged to another day / sitting */
   onMove?: (paper: Paper, date: string, sitting: Sitting) => void;
 }
 
-/** Days × sittings table of exams; cards can be dragged to another cell. */
-const ExamGrid: React.FC<GridProps> = ({ mode, papers, dates, sittings, onMove }) => {
+/** One table per week, like the timetable: days across, sittings down. Cards can be dragged. */
+const ExamGrid: React.FC<GridProps> = ({ mode, papers, dates, sittings, colour, showSupervisors, onMove }) => {
   const [over, setOver] = useState<string | null>(null);
   const examAt = (date: string, sitting: Sitting) =>
     papers
       .filter((p) => p.date === date && p.startTime >= sitting.startTime && p.startTime < sitting.endTime)
       .sort((a, b) => a.class.name.localeCompare(b.class.name, undefined, { numeric: true }));
+  const weeks = [...dates.reduce((map, date) => map.set(mondayOf(date), [...(map.get(mondayOf(date)) ?? []), date]), new Map<string, string[]>())];
+  const supervisors = (p: Paper) => p.supervisors.map((s) => s.name).join(", ");
+
   return (
-    <table className="w-full text-sm table-fixed">
-      <thead className="bg-gray-50 text-gray-600">
-        <tr>
-          <th className="w-32 px-3 py-3 text-start font-semibold">{t("Day")}</th>
-          {sittings.map((s) => (
-            <th key={s.startTime} className="px-3 py-3 text-start font-semibold">
-              {s.startTime}–{s.endTime}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-gray-100">
-        {dates.map((date) => (
-          <tr key={date} className="break-inside-avoid">
-            <td className="px-3 py-2 font-medium text-gray-700 whitespace-nowrap align-top">{niceDate(date)}</td>
-            {sittings.map((s) => {
-              const exam = examAt(date, s);
-              const first = exam[0];
-              const key = `${date} ${s.startTime}`;
-              return (
-                <td
-                  key={s.startTime}
-                  data-cell={key}
-                  className={`px-2 py-1.5 align-top h-14 ${over === key ? "bg-blue-50 outline outline-2 outline-blue-400 -outline-offset-2" : ""}`}
-                  onDragOver={onMove ? (e) => (e.preventDefault(), setOver(key)) : undefined}
-                  onDragLeave={onMove ? () => setOver((k) => (k === key ? null : k)) : undefined}
-                  onDrop={
-                    onMove
-                      ? (e) => {
-                          e.preventDefault();
-                          setOver(null);
-                          const id = Number(e.dataTransfer.getData("text/plain"));
-                          const paper = papers.find((p) => p.id === id);
-                          if (paper) onMove(paper, date, s);
+    <div className="divide-y divide-gray-200">
+      {weeks.map(([monday, days]) => (
+        <section key={monday} className="break-inside-avoid">
+          {weeks.length > 1 && (
+            <h4 className="px-4 pt-3 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
+              {t("Week of {date}", { date: niceDate(monday) })}
+            </h4>
+          )}
+          <table className="w-full text-sm table-fixed">
+            <thead className="bg-gray-50 text-gray-600">
+              <tr>
+                <th className="w-28 px-3 py-2.5 text-start font-semibold">{t("Time")}</th>
+                {days.map((date) => (
+                  <th key={date} className="px-3 py-2.5 text-start font-semibold">
+                    {dayName(weekdayOf(date))}
+                    <span className="block text-xs font-normal text-gray-500">{dayMonth(date)}</span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {sittings.map((s) => (
+                <tr key={s.startTime}>
+                  <td className="px-3 py-2 font-medium text-gray-700 whitespace-nowrap align-top">
+                    {s.startTime}–{s.endTime}
+                  </td>
+                  {days.map((date) => {
+                    const exam = examAt(date, s);
+                    const first = exam[0];
+                    const key = `${date} ${s.startTime}`;
+                    return (
+                      <td
+                        key={date}
+                        data-cell={key}
+                        className={`px-1.5 py-1.5 align-top h-16 ${over === key ? "bg-blue-50 outline outline-2 outline-blue-400 -outline-offset-2" : ""}`}
+                        onDragOver={onMove ? (e) => (e.preventDefault(), setOver(key)) : undefined}
+                        onDragLeave={onMove ? () => setOver((k) => (k === key ? null : k)) : undefined}
+                        onDrop={
+                          onMove
+                            ? (e) => {
+                                e.preventDefault();
+                                setOver(null);
+                                const id = Number(e.dataTransfer.getData("text/plain"));
+                                const paper = papers.find((p) => p.id === id);
+                                if (paper) onMove(paper, date, s);
+                              }
+                            : undefined
                         }
-                      : undefined
-                  }
-                >
-                  {first && (
-                    <div
-                      draggable={!!onMove}
-                      data-paper={first.id}
-                      onDragStart={(e) => e.dataTransfer.setData("text/plain", String(first.id))}
-                      title={onMove ? t("Drag to another day or sitting") : undefined}
-                      className={`border rounded-lg px-2 py-1.5 ${onMove ? "cursor-grab active:cursor-grabbing" : ""} ${first.isMain ? "bg-indigo-50 border-indigo-200" : "bg-gray-50 border-gray-200"}`}
-                    >
-                      <p className="font-semibold leading-tight flex items-center gap-1">
-                        {first.isMain && <MainStar />}
-                        {first.subject.name}
-                      </p>
-                      <p className="text-xs text-gray-600">
-                        {first.startTime}–{first.endTime}
-                      </p>
-                      {mode === "level" ? (
-                        exam.map((p) => (
-                          <p key={p.id} className="text-xs text-gray-700 mt-0.5">
-                            <strong>{p.class.name}</strong> · {room(p)}
-                            {p.supervisors.length > 0 && ` · ${p.supervisors.map((t) => t.name).join(", ")}`}
-                          </p>
-                        ))
-                      ) : (
-                        <>
-                          <p className="text-xs text-gray-700 mt-0.5">
-                            {t("Room")} <strong>{room(first)}</strong>
-                          </p>
-                          {first.supervisors.length > 0 && (
-                            <p className="text-xs text-gray-600">{first.supervisors.map((t) => t.name).join(", ")}</p>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  )}
-                </td>
-              );
-            })}
-          </tr>
-        ))}
-      </tbody>
-    </table>
+                      >
+                        {first && (
+                          <div
+                            draggable={!!onMove}
+                            data-paper={first.id}
+                            onDragStart={(e) => e.dataTransfer.setData("text/plain", String(first.id))}
+                            title={onMove ? t("Drag to another day or sitting") : undefined}
+                            className={`border rounded-lg px-2 py-1.5 ${colour(first.subject.id)} ${first.isMain ? "ring-1 ring-indigo-400" : ""} ${onMove ? "cursor-grab active:cursor-grabbing" : ""}`}
+                          >
+                            <p className="font-semibold leading-tight flex items-center gap-1">
+                              {first.isMain && <MainStar />}
+                              <span className="truncate">{first.subject.name}</span>
+                            </p>
+                            <p className="text-xs opacity-75">
+                              {first.startTime}–{first.endTime}
+                            </p>
+                            {mode === "level" ? (
+                              <div className="flex flex-wrap gap-1 mt-1">
+                                {exam.map((p) => (
+                                  <span key={p.id} title={supervisors(p)} className="text-xs bg-white/70 border border-current/10 rounded px-1.5 py-0.5">
+                                    <strong>{p.class.name}</strong> · {room(p)}
+                                    {showSupervisors && p.supervisors.length > 0 && (
+                                      <span className="block opacity-75">{supervisors(p)}</span>
+                                    )}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
+                              <>
+                                <p className="text-xs mt-1">
+                                  {t("Room")} <strong>{room(first)}</strong>
+                                </p>
+                                {first.supervisors.length > 0 && <p className="text-xs opacity-75">{supervisors(first)}</p>}
+                              </>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
+    </div>
   );
 };
 
@@ -187,6 +230,7 @@ const ExamsPage: React.FC = () => {
   const [selected, setSelected] = useState<string>("");
   const [notice, setNotice] = useState<string | null>(null);
   const [printAll, setPrintAll] = useState(false);
+  const [showSupervisors, setShowSupervisors] = useState(false);
 
   const session = sessions.find((s) => s.id === sessionId) ?? null;
 
@@ -297,6 +341,8 @@ const ExamsPage: React.FC = () => {
         : p.supervisors.some((t) => String(t.id) === selected),
   );
   const allDates = session ? sessionDates(session) : [];
+  const subjectIds = [...new Set(papers.map((p) => p.subject.id))].sort((a, b) => a - b);
+  const colour = (subjectId: number) => PALETTE[subjectIds.indexOf(subjectId) % PALETTE.length];
   const sittings = session?.sittings ?? [];
   const classes = [...new Map(papers.map((p) => [p.class.id, p.class])).values()].sort((a, b) =>
     a.name.localeCompare(b.name, undefined, { numeric: true }),
@@ -546,6 +592,12 @@ const ExamsPage: React.FC = () => {
                   ))}
                 </select>
                 {view === "teacher" && <span className="text-sm text-gray-600">{tn(shown.length, "{n} supervision", "{n} supervisions")}</span>}
+                {view === "level" && (
+                  <label className="flex items-center gap-2 text-sm text-gray-700">
+                    <input type="checkbox" checked={showSupervisors} onChange={(e) => setShowSupervisors(e.target.checked)} />
+                    {t("Show supervisors")}
+                  </label>
+                )}
               </div>
 
               <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
@@ -558,6 +610,8 @@ const ExamsPage: React.FC = () => {
                     papers={shown}
                     dates={allDates}
                     sittings={sittings}
+                    colour={colour}
+                    showSupervisors={showSupervisors}
                     onMove={canManage ? move : undefined}
                   />                ) : (
                   <table className="w-full text-sm">
@@ -623,7 +677,7 @@ const ExamsPage: React.FC = () => {
             {(() => {
               const mine = papers.filter((p) => p.class.id === cls.id);
               const days = allDates.filter((d) => mine.some((p) => p.date === d));
-              return <ExamGrid mode="class" papers={mine} dates={days} sittings={sittings} />;
+              return <ExamGrid mode="class" papers={mine} dates={days} sittings={sittings} colour={colour} />;
             })()}
           </section>
         ))}

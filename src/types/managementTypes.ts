@@ -5,7 +5,7 @@ export interface SchoolClass {
   levelId: number;
   studentCount: number;
   level: { id: number; levelNumber: number; branch: string | null; maxStudents: number | null };
-  _count: { teachers: number };
+  _count: { teachers: number; students?: number };
 }
 
 export type LabType = 'PHYSIC' | 'SCIENCE' | 'INFORMATIQUE' | 'SPORT' | 'TECHNIQUE';

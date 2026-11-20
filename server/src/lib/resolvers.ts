@@ -36,6 +36,8 @@ export const resolvers = (db: Db) => {
       fromParam(name, (id) => db.classroom.findUnique({ where: { id }, select })),
     timeSlot: (name = 'id') =>
       fromParam(name, (id) => db.timeSlot.findUnique({ where: { id }, select })),
+    student: (name = 'id') =>
+      fromParam(name, (id) => db.student.findUnique({ where: { id }, select })),
     examSession: (name = 'id') =>
       fromParam(name, (id) => db.examSession.findUnique({ where: { id }, select })),
 

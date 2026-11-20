@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Check, GraduationCap, Pencil, Plus, Trash2, Users, Wand2, X } from "lucide-react";
+import { Check, Contact, GraduationCap, Pencil, Plus, Trash2, Users, Wand2, X } from "lucide-react";
 import Button from "../components/Button";
 import ClassTeachersPanel from "../components/ClassTeachersPanel";
+import ClassStudentsPanel from "../components/ClassStudentsPanel";
 import Pagination from "../components/Pagination";
 import { useAppSelector } from "../redux/hooks";
 import { useCanManage } from "../hooks/useCanManage";
@@ -20,7 +21,10 @@ const ClassesPage: React.FC = () => {
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null); // new class
   const [editing, setEditing] = useState<{ id: number } & Draft | null>(null);
-  const [openTeachers, setOpenTeachers] = useState<number | null>(null);
+  // the panel open under a class: its teachers or its students
+  const [openPanel, setOpenPanel] = useState<{ classId: number; panel: "teachers" | "students" } | null>(null);
+  const toggle = (classId: number, panel: "teachers" | "students") =>
+    setOpenPanel(openPanel?.classId === classId && openPanel.panel === panel ? null : { classId, panel });
   const [buildPlan, setBuildPlan] = useState<{ levelId: number; plan: ClassPlan } | null>(null);
 
   /** Show what "Build classes" would do before changing anything. */
@@ -215,7 +219,13 @@ const ClassesPage: React.FC = () => {
                           {tn(c._count.teachers, "{n} teacher assignment", "{n} teacher assignments")}
                         </span>
                         <button
-                          onClick={() => setOpenTeachers(openTeachers === c.id ? null : c.id)}
+                          onClick={() => toggle(c.id, "students")}
+                          className="px-3 py-1.5 text-sm text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg flex items-center gap-1.5"
+                        >
+                          <Contact className="w-4 h-4" /> {t("Students")} ({c._count.students ?? 0})
+                        </button>
+                        <button
+                          onClick={() => toggle(c.id, "teachers")}
                           className="px-3 py-1.5 text-sm text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg flex items-center gap-1.5"
                         >
                           <Users className="w-4 h-4" /> {t("Teachers")}
@@ -232,9 +242,13 @@ const ClassesPage: React.FC = () => {
                         )}
                       </div>
                     )}
-                    {openTeachers === c.id && (
+                    {openPanel?.classId === c.id && (
                       <div className="bg-gray-50 border-t border-gray-100">
-                        <ClassTeachersPanel cls={c} onChanged={load} />
+                        {openPanel.panel === "teachers" ? (
+                          <ClassTeachersPanel cls={c} onChanged={load} />
+                        ) : (
+                          <ClassStudentsPanel cls={c} onChanged={load} />
+                        )}
                       </div>
                     )}
                   </li>

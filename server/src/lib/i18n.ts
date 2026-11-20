@@ -248,6 +248,13 @@ const MESSAGES: [string, string, string][] = [
   ['There must always be at least one active super admin', 'Il doit toujours y avoir au moins un super administrateur actif', 'يجب أن يوجد دائمًا مشرف عام نشط واحد على الأقل'],
   ['Unknown school in access list', "Établissement inconnu dans la liste d'accès", 'مؤسسة غير معروفة في قائمة الصلاحيات'],
   ['You cannot delete your own account', 'Vous ne pouvez pas supprimer votre propre compte', 'لا يمكنك حذف حسابك'],
+  ['Phone: at most 30 characters', 'Téléphone : 30 caractères au plus', 'الهاتف: 30 حرفًا كحد أقصى'],
+  ['Phone: use digits, spaces and +', 'Téléphone : utilisez des chiffres, des espaces et +', 'الهاتف: استعمل الأرقام والمسافات و+'],
+  ['Full name is required', 'Le nom complet est obligatoire', 'الاسم الكامل مطلوب'],
+  ['Guardian: full name is required', 'Responsable : le nom complet est obligatoire', 'الولي: الاسم الكامل مطلوب'],
+  ['That class belongs to a different school', 'Cette classe appartient à un autre établissement', 'هذا القسم تابع لمؤسسة أخرى'],
+  ['{cls} still has {n} students: move or remove them first', "{cls} a encore {n} élèves : déplacez-les ou supprimez-les d'abord", 'ما زال في {cls} {n} تلميذ: انقلهم أو احذفهم أولًا'],
+  ['Class', 'Classe', 'القسم'],
   ['These subjects are shared by all {n} class(es) in {label}', 'Ces matières sont communes aux {n} classe(s) de {label}', 'هذه المواد مشتركة بين كل الأقسام الـ{n} في {label}'],
 ];
 

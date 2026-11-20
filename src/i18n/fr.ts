@@ -588,6 +588,21 @@ const dictionary: Dictionary = {
   "Rooms:": "Salles :",
   "Saving creates the rooms to match these numbers (Salle 1, Labo Informatique 1…). Lowering a number asks before removing rooms. The timetable puts lab subjects only in their labs.": "L'enregistrement crée les salles selon ces nombres (Salle 1, Labo Informatique 1…). Diminuer un nombre demande confirmation avant de supprimer des salles. L'emploi du temps ne place les matières de laboratoire que dans leurs laboratoires.",
   "Save School": "Enregistrer l'établissement",
+  "Week of {date}": "Semaine du {date}",
+  "Show supervisors": "Afficher les surveillants",
+  "Father": "Père",
+  "Mother": "Mère",
+  "Other responsible": "Autre responsable",
+  "Delete {name}? Their contacts are deleted too.": "Supprimer {name} ? Ses contacts seront aussi supprimés.",
+  "{listed} of {total} students listed": "{listed} élèves enregistrés sur {total}",
+  "Add student": "Ajouter un élève",
+  "New student": "Nouvel élève",
+  "Full name": "Nom complet",
+  "{who}: full name": "{who} : nom complet",
+  "{who}: phone": "{who} : téléphone",
+  "No students listed yet.": "Aucun élève enregistré pour l'instant.",
+  "Student": "Élève",
+  "{n} student": "{n} élève",
 };
 
 export default dictionary;

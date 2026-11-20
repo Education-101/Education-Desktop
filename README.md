@@ -228,8 +228,10 @@ Page: **Exams**. Logic: `server/src/exams/generate.ts` (pure), tests: `server/te
    can't be planned is listed with the reason (no sitting long enough, not enough rooms or
    supervisors, no free sitting left).
 
-View the plan by level (days × sittings, with each class's room and supervisors), by class
-(the class's own exam table, e.g. 1A), or by supervisor (their duties). **Print all classes**
+View the plan like the weekly timetable — one table per week, days across and sittings
+down, one colour per subject — by level (each class with its room; supervisors on hover or
+with *Show supervisors*), by class (the class's own exam table, e.g. 1A), or by supervisor
+(their duties). **Print all classes**
 prints one page per class.
 
 **Move an exam by dragging it** to another day or sitting (by level or by class view): the
@@ -259,4 +261,13 @@ Settings; the app remembers it, and the menu bar follows the language too. Arabi
   message fields, keeping names and numbers.
 - Tests (`server/test/i18n.test.ts`, `serverI18n.test.ts`) fail if a screen text has no French
   or Arabic translation, or if the demo schools' Issues still contain English.
+
+## Students and their contacts
+
+**Student groups → Students** under each class: each student's full name and phone, and the
+father, mother and another responsible person with their phones, to call when needed. A class
+that still has students can't be deleted (its contacts would be lost).
+
+     /classes/:classId/students   list, add (with guardians)
+     /students/:id                update (guardians replaced, may move class), delete
 

@@ -21,6 +21,7 @@ import { classroomCollectionRoutes, classroomItemRoutes } from './routes/classro
 import { timeSlotCollectionRoutes, timeSlotItemRoutes } from './routes/timeSlots';
 import { timetableRoutes } from './routes/timetable';
 import { examSessionCollectionRoutes, examSessionItemRoutes } from './routes/exams';
+import { classStudentRoutes, studentItemRoutes } from './routes/students';
 
 /**
  * Route layout:
@@ -87,6 +88,8 @@ export const buildApp = (db: Db, opts: FastifyServerOptions = {}) => {
   app.register(classroomItemRoutes(db));
   app.register(timeSlotItemRoutes(db));
   app.register(examSessionItemRoutes(db));
+  app.register(classStudentRoutes(db));
+  app.register(studentItemRoutes(db));
 
   return app;
 };
