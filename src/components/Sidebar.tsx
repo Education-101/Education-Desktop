@@ -32,19 +32,29 @@ interface MenuItem {
   label: string;
   /** a count to show next to the label (new items) */
   badge?: number;
+  /** red for problems; orange (default) for new items */
+  badgeTone?: 'red' | 'orange';
 }
 
-/** New exclusions and open equipment reports of the current school, kept fresh. */
+/**
+ * Counts for the menu, kept fresh: the school's problems (Issues), new
+ * exclusions and open equipment reports.
+ */
 const useInbox = () => {
   const schoolId = useAppSelector((s) => s.school.currentSchoolId);
   const location = useLocation();
-  const [inbox, setInbox] = useState({ newExclusions: 0, openReports: 0 });
+  const [inbox, setInbox] = useState({ newExclusions: 0, openReports: 0, issues: 0, errors: 0 });
   useEffect(() => {
     if (!schoolId) return;
     let alive = true;
     const load = () =>
-      window.api.getInbox(schoolId).then((r) => {
-        if (alive && r.success) setInbox(r.data);
+      Promise.all([window.api.getInbox(schoolId), window.api.getSchoolAnalysis(schoolId)]).then(([r, a]) => {
+        if (!alive) return;
+        setInbox((prev) => ({
+          ...prev,
+          ...(r.success ? r.data : {}),
+          ...(a.success ? { issues: a.data.summary.errors + a.data.summary.warnings, errors: a.data.summary.errors } : {}),
+        }));
       });
     load();
     const timer = setInterval(load, 60_000);
@@ -76,7 +86,14 @@ const Sidebar: React.FC = () => {
 
   const menuItems: MenuItem[] = [
     { id: 'dashboard', path: '/', icon: LayoutDashboard, label: t('Dashboard') },
-    { id: 'issues', path: '/issues', icon: AlertTriangle, label: t('Issues') },
+    {
+      id: 'issues',
+      path: '/issues',
+      icon: AlertTriangle,
+      label: t('Issues'),
+      badge: inbox.issues,
+      badgeTone: inbox.errors ? 'red' : 'orange',
+    },
     { id: 'teachers', path: '/teachers', icon: Users, label: t('Teachers') },
     { id: 'subjects', path: '/subjects', icon: BookMarked, label: t('Subjects') },
     { id: 'levels', path: '/levels', icon: School, label: t('Levels') },
@@ -129,8 +146,10 @@ const Sidebar: React.FC = () => {
               <span className="font-medium text-start leading-tight">{item.label}</span>
               {item.badge ? (
                 <span
-                  aria-label={t('{n} new', { n: item.badge })}
-                  className="ms-auto shrink-0 min-w-5 px-1 py-px rounded-full bg-orange-500 text-white text-[11px] font-bold text-center"
+                  aria-label={item.id === 'issues' ? t('{n} problems', { n: item.badge }) : t('{n} new', { n: item.badge })}
+                  className={`ms-auto shrink-0 min-w-5 px-1 py-px rounded-full text-white text-[11px] font-bold text-center ${
+                    item.badgeTone === 'red' ? 'bg-red-500' : 'bg-orange-500'
+                  }`}
                 >
                   {item.badge}
                 </span>

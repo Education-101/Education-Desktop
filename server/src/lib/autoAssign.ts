@@ -3,12 +3,17 @@ import type { Db } from '../db';
 export interface AutoAssignResult {
   created: number;
   missing: { className: string; subjectName: string; hours: number; reason: string }[];
+  /** classes taken off a teacher who was over their weekly limit */
+  moved: { className: string; subjectName: string; hours: number; from: string; to: string }[];
 }
 
 /**
- * Gives every class subject without a teacher the qualified active teacher
- * with the fewest hours so far, never going over their weekly limit.
- * Existing assignments are kept as they are. Hours are counted per week of the
+ * Two steps, never going over anyone's weekly limit:
+ *  1. Teachers over their limit (e.g. after a subject's hours were raised)
+ *     hand classes to qualified teachers with room, until they fit.
+ *  2. Every class subject without a teacher gets the qualified active teacher
+ *     with the fewest hours so far.
+ * Other assignments are kept as they are. Hours are counted per week of the
  * A/B cycle: an alternating subject only fills the week it is taught in.
  */
 export const autoAssignTeachers = async (db: Db, schoolId: number): Promise<AutoAssignResult> => {
@@ -32,9 +37,10 @@ export const autoAssignTeachers = async (db: Db, schoolId: number): Promise<Auto
     }),
     db.teacherClass.findMany({
       where: { class: { schoolId }, teacher: { NOT: { status: 'Inactive' } } },
-      select: { teacherId: true, classId: true, subjectId: true, maxHoursPerWeek: true },
+      select: { id: true, teacherId: true, classId: true, subjectId: true, maxHoursPerWeek: true },
     }),
   ]);
+  const className = new Map(classes.map((c) => [c.id, c.name]));
 
   // hours each teacher already teaches, in week A and in week B
   const curriculum = new Map(
@@ -55,6 +61,42 @@ export const autoAssignTeachers = async (db: Db, schoolId: number): Promise<Auto
     covered.add(`${a.classId}:${a.subjectId}`);
   }
 
+  const removed = (teacherId: number, hours: number, week: 'EVERY' | 'A' | 'B') => {
+    const l = loadOf(teacherId);
+    return { A: l.A - (week === 'B' ? 0 : hours), B: l.B - (week === 'A' ? 0 : hours) };
+  };
+  const qualifiedFor = (subjectId: number) => teachers.filter((t) => t.subjects.some((s) => s.subjectId === subjectId));
+
+  // ── 1. overloaded teachers hand classes to colleagues with room ─────────
+  const moved: AutoAssignResult['moved'] = [];
+  for (const over of teachers) {
+    if (busiest(loadOf(over.id)) <= over.maxHoursPerWeek) continue;
+    // the smallest classes first: just enough moves to fit, and they find room easily
+    const mine = assignments
+      .filter((a) => a.teacherId === over.id)
+      .map((a) => {
+        const ls = curriculum.get(`${a.classId}:${a.subjectId}`);
+        return { a, hours: a.maxHoursPerWeek ?? ls?.hoursPerWeek ?? 0, week: ls?.week ?? ('EVERY' as const), subject: ls?.subject.name ?? '' };
+      })
+      .filter((x) => x.hours > 0)
+      .sort((x, y) => x.hours - y.hours);
+    for (const item of mine) {
+      if (busiest(loadOf(over.id)) <= over.maxHoursPerWeek) break;
+      const to = qualifiedFor(item.a.subjectId)
+        .filter((t) => t.id !== over.id && busiest(added(t.id, item.hours, item.week)) <= t.maxHoursPerWeek)
+        // the same teacher must not already teach this subject to this class
+        .filter((t) => !assignments.some((b) => b.teacherId === t.id && b.classId === item.a.classId && b.subjectId === item.a.subjectId))
+        .sort((x, y) => busiest(loadOf(x.id)) - busiest(loadOf(y.id)) || x.name.localeCompare(y.name))[0];
+      if (!to) continue;
+      await db.teacherClass.update({ where: { id: item.a.id }, data: { teacherId: to.id } });
+      load.set(over.id, removed(over.id, item.hours, item.week));
+      load.set(to.id, added(to.id, item.hours, item.week));
+      item.a.teacherId = to.id;
+      moved.push({ className: className.get(item.a.classId) ?? '', subjectName: item.subject, hours: item.hours, from: over.name, to: to.name });
+    }
+  }
+
+  // ── 2. class subjects without a teacher ─────────────────────────────────
   // biggest blocks first, so they still find a teacher with enough room
   const todo = classes
     .flatMap((c) =>
@@ -87,5 +129,5 @@ export const autoAssignTeachers = async (db: Db, schoolId: number): Promise<Auto
     created.push({ teacherId: teacher.id, classId: item.classId, subjectId: item.subjectId });
   }
   if (created.length) await db.teacherClass.createMany({ data: created, skipDuplicates: true });
-  return { created: created.length, missing };
+  return { created: created.length, missing, moved };
 };

@@ -31,6 +31,8 @@ interface GenerateSteps {
   classesCreated: string[];
   teachersAssigned: number;
   teachersMissing: { className: string; subjectName: string; hours: number; reason: string }[];
+  /** classes taken off teachers who were over their weekly limit */
+  teachersMoved: { className: string; subjectName: string; hours: number; from: string; to: string }[];
 }
 
 type View = "class" | "teacher" | "room";
@@ -74,6 +76,8 @@ const TimetablePage: React.FC = () => {
     if (ts.success) setSlots(ts.data);
     if (tt.success) {
       setEntries(tt.data.entries);
+      // why lessons were left out, kept from the last Generate
+      setReport(tt.data.unplaced ?? null);
       setInfo({ generatedAt: tt.data.generatedAt, publishedAt: tt.data.publishedAt, requested: tt.data.lessonsRequested, placed: tt.data.lessonsPlaced });
     } else {
       setError(tt.error);
@@ -244,7 +248,7 @@ const TimetablePage: React.FC = () => {
               checked={genOptions.assignTeachers}
               onChange={(e) => setGenOptions({ ...genOptions, assignTeachers: e.target.checked })}
             />
-            {t("Assign teachers where a class has none (within their weekly hours)")}
+            {t("Assign teachers where a class has none, and move classes off teachers over their weekly hours")}
           </label>
         </div>
       )}
@@ -260,6 +264,18 @@ const TimetablePage: React.FC = () => {
             <p>
               <span className="font-semibold">{t("Teacher assignments made:")}</span> {steps.teachersAssigned}
             </p>
+          )}
+          {steps.teachersMoved.length > 0 && (
+            <>
+              <p className="font-semibold">{t("Moved to a teacher with free hours (the first was over their weekly limit):")}</p>
+              <ul className="list-disc ms-5 text-gray-800">
+                {steps.teachersMoved.map((m) => (
+                  <li key={`${m.className}-${m.subjectName}`}>
+                    {m.className} · {m.subjectName} ({t("{n} h", { n: m.hours })}): {m.from} → {m.to}
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
           {steps.teachersMissing.length > 0 && (
             <>
@@ -314,7 +330,7 @@ const TimetablePage: React.FC = () => {
 
       {!report && missing > 0 && entries.length > 0 && (
         <p className="text-sm text-amber-700 print:hidden">
-          {tn(missing, "{n} required lesson is not in the timetable. Generate again to see why.", "{n} required lessons are not in the timetable. Generate again to see why.")}
+          {tn(missing, "{n} required lesson is not in the timetable: the school's setup changed since it was generated. Generate again.", "{n} required lessons are not in the timetable: the school's setup changed since it was generated. Generate again.")}
         </p>
       )}
 

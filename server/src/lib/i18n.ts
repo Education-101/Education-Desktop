@@ -104,6 +104,8 @@ const MESSAGES: [string, string, string][] = [
   ['Or add {subject} to {label}', 'Ou ajoutez {subject} à {label}', 'أو أضف {subject} إلى {label}'],
   ['{teacher} is assigned {hours}, over their limit', '{teacher} a {hours}, au-delà de sa limite', 'أُسندت إلى {teacher} {hours}، أكثر من حده'],
   ["{teacher}'s limit is {hours}: {extra} too many.", 'La limite de {teacher} est de {hours} : {extra} de trop.', 'حد {teacher} هو {hours}: {extra} زائدة.'],
+  ["{teacher}'s limit is {hours}: {extra} too many. The timetable leaves those lessons out.", "La limite de {teacher} est de {hours} : {extra} de trop. L'emploi du temps laisse ces cours de côté.", 'حد {teacher} هو {hours}: {extra} زائدة. يترك جدول الحصص هذه الحصص جانبًا.'],
+  ['Or generate the timetable with "Assign teachers" checked: it moves classes to teachers with free hours', "Ou générez l'emploi du temps avec « Affecter les enseignants » coché : les classes passent à des enseignants qui ont des heures libres", 'أو أنشئ جدول الحصص مع تحديد «إسناد الأساتذة»: تُنقل الأقسام إلى أساتذة لديهم ساعات فارغة'],
   ['Move {hours} of their classes to another teacher', 'Confiez {hours} de ses classes à un autre enseignant', 'انقل {hours} من أقسامه إلى أستاذ آخر'],
   ["Or raise {teacher}'s limit to {n} h", 'Ou portez la limite de {teacher} à {n} h', 'أو ارفع حد {teacher} إلى {n} س'],
   ['{teacher} is assigned more hours than they are available', "{teacher} a plus d'heures que ses disponibilités", 'أُسندت إلى {teacher} ساعات أكثر من أوقات توفره'],

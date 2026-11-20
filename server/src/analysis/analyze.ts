@@ -300,9 +300,10 @@ export const analyzeSchool = (school: SchoolSnapshot): Analysis => {
         severity: 'error',
         category: 'assignments',
         title: `${t.name} is assigned ${hours(assigned)}, over their limit`,
-        detail: `${t.name}'s limit is ${hours(t.maxHoursPerWeek)}: ${hours(assigned - t.maxHoursPerWeek)} too many.`,
+        detail: `${t.name}'s limit is ${hours(t.maxHoursPerWeek)}: ${hours(assigned - t.maxHoursPerWeek)} too many. The timetable leaves those lessons out.`,
         solutions: [
           `Move ${hours(assigned - t.maxHoursPerWeek)} of their classes to another teacher`,
+          `Or generate the timetable with "Assign teachers" checked: it moves classes to teachers with free hours`,
           `Or raise ${t.name}'s limit to ${assigned} h`,
         ],
       });

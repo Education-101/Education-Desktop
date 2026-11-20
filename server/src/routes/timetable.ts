@@ -9,6 +9,7 @@ import { buildLevelClasses } from '../lib/classBuild';
 import { autoAssignTeachers } from '../lib/autoAssign';
 import { z } from 'zod';
 import { badRequest } from '../lib/errors';
+import { Prisma } from '../../generated/prisma/client';
 
 const entrySelect = {
   id: true,
@@ -36,7 +37,7 @@ export const timetableRoutes =
       const [saved, input, school] = await Promise.all([
         entries(schoolId),
         loadTimetableInput(db, schoolId),
-        db.school.findUniqueOrThrow({ where: { id: schoolId }, select: { timetablePublishedAt: true } }),
+        db.school.findUniqueOrThrow({ where: { id: schoolId }, select: { timetablePublishedAt: true, timetableUnplaced: true } }),
       ]);
       const requested = input.lessons.reduce((n, l) => n + l.periods, 0);
       return {
@@ -46,6 +47,8 @@ export const timetableRoutes =
           generatedAt: saved[0]?.generatedAt ?? null,
           /** when it was made visible in the teacher and family apps; null = not published */
           publishedAt: school.timetablePublishedAt,
+          /** what the last Generate could not place, and why (null before any Generate) */
+          unplaced: saved.length ? school.timetableUnplaced : null,
           lessonsRequested: requested,
           lessonsPlaced: saved.length,
         },
@@ -85,6 +88,7 @@ export const timetableRoutes =
             classesCreated,
             teachersAssigned: assigned?.created ?? 0,
             teachersMissing: assigned?.missing ?? [],
+            teachersMoved: assigned?.moved ?? [],
           },
         },
       };
@@ -94,7 +98,7 @@ export const timetableRoutes =
       const { schoolId } = SchoolParams.parse(request.params);
       await db.$transaction([
         db.timetable.deleteMany({ where: { schoolId } }),
-        db.school.update({ where: { id: schoolId }, data: { timetablePublishedAt: null } }),
+        db.school.update({ where: { id: schoolId }, data: { timetablePublishedAt: null, timetableUnplaced: Prisma.DbNull } }),
       ]);
       return { success: true };
     });

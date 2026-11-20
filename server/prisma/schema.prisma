@@ -29,6 +29,8 @@ model School {
   /// when the timetable was made visible in the mobile apps; null = not
   /// published (generating or clearing a timetable unpublishes it)
   timetablePublishedAt            DateTime?
+  /// the lessons the last Generate could not place, and why
+  timetableUnplaced               Json?
   // TODO: superseded by Classroom.labs; kept until the School page is reworked
   totalNormalClassesNumber        Int      @default(0)
   totalSportClassesNumber         Int      @default(0)

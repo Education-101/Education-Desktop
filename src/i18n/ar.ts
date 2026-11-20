@@ -682,6 +682,13 @@ const dictionary: Dictionary = {
   "Check it, then publish it. Generating a new timetable takes it back from the apps until you publish again.": "راجعه ثم انشره. إنشاء جدول جديد يسحبه من التطبيقات حتى تنشره من جديد.",
   "Unpublish": "سحب من التطبيقات",
   "Publish to the apps": "النشر في التطبيقات",
+  "Assign teachers where a class has none, and move classes off teachers over their weekly hours": "إسناد أساتذة للأقسام التي ليس لها أستاذ، ونقل أقسام من الأساتذة الذين تجاوزوا ساعاتهم الأسبوعية",
+  "Moved to a teacher with free hours (the first was over their weekly limit):": "نُقل إلى أستاذ لديه ساعات فارغة (الأول تجاوز حده الأسبوعي):",
+  "{n} required lesson is not in the timetable: the school's setup changed since it was generated. Generate again.": "{n} حصة مطلوبة ليست في جدول الحصص: تغيّرت إعدادات المؤسسة منذ إنشائه. أنشئه من جديد.",
+  "{n} required lessons are not in the timetable: the school's setup changed since it was generated. Generate again.": "{n} حصص مطلوبة ليست في جدول الحصص: تغيّرت إعدادات المؤسسة منذ إنشائه. أنشئه من جديد.",
+  "Hours qualified teachers can give": "الساعات التي يمكن للأساتذة المؤهلين تقديمها",
+  "Enough teachers in total. Problems below are about how classes are shared between them.": "يوجد عدد كافٍ من الأساتذة إجمالًا. المشاكل أدناه تتعلق بتوزيع الأقسام بينهم.",
+  "Not enough teaching hours for every subject: see the subjects below.": "ساعات التدريس غير كافية لكل المواد: انظر المواد أدناه.",
 };
 
 export default dictionary;

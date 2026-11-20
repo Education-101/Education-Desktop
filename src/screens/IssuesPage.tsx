@@ -148,7 +148,7 @@ const IssuesPage: React.FC = () => {
               );
             })}
             <div className="bg-white rounded-xl border border-gray-200 p-5">
-              <p className="text-sm text-gray-600">{t("Teaching hours covered")}</p>
+              <p className="text-sm text-gray-600">{t("Hours qualified teachers can give")}</p>
               <p className="text-2xl font-bold text-gray-900">
                 {summary.hoursCovered}
                 <span className="text-base font-medium text-gray-500"> / {t("{n} h", { n: summary.hoursNeeded })}</span>
@@ -161,6 +161,11 @@ const IssuesPage: React.FC = () => {
                   }}
                 />
               </div>
+              <p className="text-xs text-gray-500 mt-2">
+                {summary.hoursCovered >= summary.hoursNeeded
+                  ? t("Enough teachers in total. Problems below are about how classes are shared between them.")
+                  : t("Not enough teaching hours for every subject: see the subjects below.")}
+              </p>
             </div>
           </div>
 

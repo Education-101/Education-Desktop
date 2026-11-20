@@ -1,4 +1,5 @@
 import type { Db } from '../db';
+import type { Prisma } from '../../generated/prisma/client';
 import { badRequest } from '../lib/errors';
 import { generateTimetable } from './generate';
 import { loadTimetableInput } from './load';
@@ -19,7 +20,10 @@ export const generateAndSaveTimetable = async (db: Db, schoolId: number) => {
   await db.$transaction(async (tx) => {
     await tx.timetable.deleteMany({ where: { schoolId } });
     // a new timetable reaches the apps only once an admin publishes it
-    await tx.school.update({ where: { id: schoolId }, data: { timetablePublishedAt: null } });
+    await tx.school.update({
+      where: { id: schoolId },
+      data: { timetablePublishedAt: null, timetableUnplaced: result.unplaced as unknown as Prisma.InputJsonValue },
+    });
     await tx.timetable.createMany({
       data: result.placements.map((p) => ({
         schoolId,

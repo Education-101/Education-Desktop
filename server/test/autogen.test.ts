@@ -103,4 +103,34 @@ describe('one click: classes, teachers, timetable', () => {
     const res = await call('POST', `/schools/${school}/timetable/generate`, { assignTeachers: true });
     expect(res.body.data.steps.teachersMissing[0]).toMatchObject({ subjectName: 'Philosophie', reason: 'No active teacher teaches Philosophie' });
   });
+
+  it('after hours go up, moves classes off overloaded teachers', async () => {
+    // Maths goes from 5 to 7 h/week: the Maths teachers' classes no longer fit in 20 h
+    const maths = await server.db.subject.findFirstOrThrow({ where: { schoolId: school, name: 'Maths' } });
+    await server.db.levelSubject.updateMany({ where: { subjectId: maths.id }, data: { hoursPerWeek: 7 } });
+    await call('PUT', `/schools/${school}/time-slots/week`, {
+      days: [0, 1, 2, 3, 4, 5],
+      periods: [['08:00', '09:00'], ['09:00', '10:00'], ['10:00', '11:00'], ['11:00', '12:00'], ['14:00', '15:00'], ['15:00', '16:00']].map(([startTime, endTime]) => ({ startTime, endTime })),
+    });
+    const overloaded = async () =>
+      (await call('GET', `/schools/${school}/analysis`)).body.data.issues.filter((i: { id: string }) => i.id.startsWith('teacher-overloaded'));
+    expect((await overloaded()).length).toBeGreaterThan(0);
+
+    // without "Assign teachers": the extra Maths lessons are left out, and the page can say why later
+    const plain = await call('POST', `/schools/${school}/timetable/generate`, {});
+    const left = plain.body.data.unplaced.filter((u: { subjectName: string }) => u.subjectName === 'Maths');
+    expect(left.length).toBeGreaterThan(0);
+    const saved = (await call('GET', `/schools/${school}/timetable`)).body.data.unplaced;
+    expect(saved).toEqual(plain.body.data.unplaced);
+
+    // with it: a third Maths teacher with room takes classes over
+    const t7 = await create(`/schools/${school}/teachers`, { name: 'T7', maxHoursPerWeek: 20 });
+    await call('POST', `/teachers/${t7.id}/subjects`, { subjectId: maths.id });
+    const fixed = await call('POST', `/schools/${school}/timetable/generate`, { assignTeachers: true });
+    const moved = fixed.body.data.steps.teachersMoved;
+    expect(moved.length).toBeGreaterThan(0);
+    expect(moved.every((m: { subjectName: string; to: string }) => m.subjectName === 'Maths' && m.to === 'T7')).toBe(true);
+    expect(fixed.body.data.unplaced.filter((u: { subjectName: string }) => u.subjectName === 'Maths')).toEqual([]);
+    expect(await overloaded()).toEqual([]);
+  });
 });

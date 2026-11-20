@@ -224,7 +224,7 @@ describe('assignments', () => {
       { teacherId: amal.id, classId: 71, subjectId: ENGLISH, maxHoursPerWeek: null },
     ];
     expect(issue(snapshot, `teacher-overloaded-${amal.id}`).detail).toBe(
-      "Amal's limit is 10 h/week: 2 h/week too many.",
+      "Amal's limit is 10 h/week: 2 h/week too many. The timetable leaves those lessons out.",
     );
     expect(issue(snapshot, `teacher-unavailable-${amal.id}`).detail).toBe(
       'Assigned 12 h/week, available 8 h/week.',

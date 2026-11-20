@@ -682,6 +682,13 @@ const dictionary: Dictionary = {
   "Check it, then publish it. Generating a new timetable takes it back from the apps until you publish again.": "Vérifiez-le, puis publiez-le. Générer un nouvel emploi du temps le retire des applications jusqu'à la prochaine publication.",
   "Unpublish": "Retirer des applications",
   "Publish to the apps": "Publier dans les applications",
+  "Assign teachers where a class has none, and move classes off teachers over their weekly hours": "Affecter des enseignants là où une classe n'en a pas, et décharger les enseignants au-delà de leurs heures hebdomadaires",
+  "Moved to a teacher with free hours (the first was over their weekly limit):": "Confié à un enseignant qui a des heures libres (le premier dépassait sa limite hebdomadaire) :",
+  "{n} required lesson is not in the timetable: the school's setup changed since it was generated. Generate again.": "{n} cours requis n'est pas dans l'emploi du temps : la configuration a changé depuis sa génération. Générez-le à nouveau.",
+  "{n} required lessons are not in the timetable: the school's setup changed since it was generated. Generate again.": "{n} cours requis ne sont pas dans l'emploi du temps : la configuration a changé depuis sa génération. Générez-le à nouveau.",
+  "Hours qualified teachers can give": "Heures que les enseignants qualifiés peuvent assurer",
+  "Enough teachers in total. Problems below are about how classes are shared between them.": "Assez d'enseignants au total. Les problèmes ci-dessous concernent la répartition des classes entre eux.",
+  "Not enough teaching hours for every subject: see the subjects below.": "Pas assez d'heures d'enseignement pour chaque matière : voir les matières ci-dessous.",
 };
 
 export default dictionary;
