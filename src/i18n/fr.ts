@@ -723,6 +723,10 @@ const dictionary: Dictionary = {
   "The sign-in name and password were sent by email to {to}. They choose their own password at the first sign-in.": "L'identifiant et le mot de passe ont été envoyés par e-mail à {to}. La personne choisira son propre mot de passe à la première connexion.",
   "Show password": "Afficher le mot de passe",
   "No email on file: give the sign-in name and password to the person yourself. They choose their own at the first sign-in.": "Aucun e-mail enregistré : remettez vous-même l'identifiant et le mot de passe à la personne. Elle choisira le sien à la première connexion.",
+  "School setup": "Configuration",
+  "Planning": "Planification",
+  "Class life": "Vie de classe",
+  "Administration": "Administration",
 };
 
 export default dictionary;

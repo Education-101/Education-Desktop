@@ -723,6 +723,10 @@ const dictionary: Dictionary = {
   "The sign-in name and password were sent by email to {to}. They choose their own password at the first sign-in.": "أُرسل اسم الدخول وكلمة المرور بالبريد الإلكتروني إلى {to}. سيختار الشخص كلمة مروره الخاصة عند أول دخول.",
   "Show password": "إظهار كلمة المرور",
   "No email on file: give the sign-in name and password to the person yourself. They choose their own at the first sign-in.": "لا يوجد بريد إلكتروني مسجّل: سلّم اسم الدخول وكلمة المرور للشخص بنفسك. سيختار كلمته الخاصة عند أول دخول.",
+  "School setup": "إعداد المؤسسة",
+  "Planning": "التخطيط",
+  "Class life": "الحياة المدرسية",
+  "Administration": "الإدارة",
 };
 
 export default dictionary;

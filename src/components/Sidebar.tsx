@@ -35,6 +35,8 @@ interface MenuItem {
   badge?: number;
   /** red for problems; orange (default) for new items */
   badgeTone?: 'red' | 'orange';
+  /** starts a group of the menu, with this heading above it */
+  section?: string;
 }
 
 const Sidebar: React.FC = () => {
@@ -64,21 +66,21 @@ const Sidebar: React.FC = () => {
       badge: inbox.issues,
       badgeTone: inbox.errors ? 'red' : 'orange',
     },
-    { id: 'subjects', path: '/subjects', icon: BookMarked, label: t('Subjects') },
+    { id: 'subjects', path: '/subjects', icon: BookMarked, label: t('Subjects'), section: t('School setup') },
     { id: 'levels', path: '/levels', icon: School, label: t('Levels') },
     { id: 'teachers', path: '/teachers', icon: Users, label: t('Teachers') },
     { id: 'students', path: '/students', icon: Contact, label: t('Students') },
     { id: 'classrooms', path: '/classrooms', icon: DoorOpen, label: t('Classrooms') },
     { id: 'classes', path: '/classes', icon: GraduationCap, label: t('Student groups') },
     { id: 'schedule', path: '/schedule', icon: Clock, label: t('Weekly schedule') },
-    { id: 'timetable', path: '/timetable', icon: Calendar, label: t('Timetable') },
+    { id: 'timetable', path: '/timetable', icon: Calendar, label: t('Timetable'), section: t('Planning') },
     { id: 'exams', path: '/exams', icon: ClipboardList, label: t('Exams') },
-    { id: 'feedback', path: '/feedback', icon: MessageSquareWarning, label: t('Student feedback'), badge: inbox.newExclusions },
+    { id: 'feedback', path: '/feedback', icon: MessageSquareWarning, label: t('Student feedback'), badge: inbox.newExclusions, section: t('Class life') },
     { id: 'reports', path: '/equipment-reports', icon: Wrench, label: t('Equipment reports'), badge: inbox.openReports },
     ...(isSuperAdmin
-      ? [{ id: 'users', path: '/users', icon: UserCog, label: t('Users') }]
+      ? [{ id: 'users', path: '/users', icon: UserCog, label: t('Users'), section: t('Administration') }]
       : []),
-    { id: 'school', path: '/school', icon: SchoolIcon, label: t('School') },
+    { id: 'school', path: '/school', icon: SchoolIcon, label: t('School'), ...(isSuperAdmin ? {} : { section: t('Administration') }) },
     { id: 'settings', path: '/settings', icon: Settings, label: t('Settings') },
   ];
 
@@ -98,15 +100,18 @@ const Sidebar: React.FC = () => {
       </div>
 
       {/* Navigation Menu */}
-      <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+      <nav className="sidebar-scroll flex-1 px-3 py-3 space-y-0.5 overflow-y-auto">
         {menuItems.map((item) => {
           const Icon = item.icon;
           const isActive = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(`${item.path}/`));
           return (
+            <React.Fragment key={item.id}>
+            {item.section && (
+              <p className="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500">{item.section}</p>
+            )}
             <button
-              key={item.id}
               onClick={() => navigate(item.path)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[15px] transition-all ${
                 isActive
                   ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg border border-[#FFD700]'
                   : 'text-gray-300 hover:bg-gray-700/50 hover:text-white'
@@ -125,6 +130,7 @@ const Sidebar: React.FC = () => {
                 </span>
               ) : null}
             </button>
+            </React.Fragment>
           );
         })}
       </nav>
