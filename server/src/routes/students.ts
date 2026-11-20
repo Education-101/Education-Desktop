@@ -200,6 +200,17 @@ const emailAccount = async (
   );
 };
 
+/**
+ * Once the password really went out by email, the desktop app doesn't get it:
+ * nobody but the person sees it. (Without a mail server, or when sending
+ * failed, the admin still needs it to hand over.)
+ */
+const withoutEmailedPassword = <T extends { password: string | null }>(result: T, email: Delivery | null) => ({
+  ...result,
+  password: email?.sent && email.via === 'smtp' ? null : result.password,
+  email,
+});
+
 /** The sign-in name when the admin gives none: the email, else the phone number, else the name. */
 const defaultLogin = (email: string | null, phone: string | null, name: string, id: number) =>
   email?.toLowerCase() || suggestLogin(phone, name, id);
@@ -278,7 +289,7 @@ export const studentItemRoutes =
         login: login ?? defaultLogin(student.email, student.phone, student.name, id),
       });
       const email = await emailAccount(db, request, result, { email: student.email, name: student.name, schoolId: student.schoolId, app: 'student' });
-      return { success: true, data: { ...result, email } };
+      return { success: true, data: withoutEmailedPassword(result, email) };
     });
 
     app.delete('/students/:id/account', access({ school: r.student() }), async (request) => {
@@ -304,7 +315,7 @@ export const studentItemRoutes =
         schoolId: guardian.student.schoolId,
         app: 'parent',
       });
-      return { success: true, data: { ...result, email } };
+      return { success: true, data: withoutEmailedPassword(result, email) };
     });
 
     /** Unlinks this child; the parent's account goes once no child is left. */
@@ -329,7 +340,7 @@ export const studentItemRoutes =
         login: login ?? defaultLogin(teacher.email, teacher.phone, teacher.name, id),
       });
       const email = await emailAccount(db, request, result, { email: teacher.email, name: teacher.name, schoolId: teacher.schoolId, app: 'teacher' });
-      return { success: true, data: { ...result, email } };
+      return { success: true, data: withoutEmailedPassword(result, email) };
     });
 
     app.get('/teachers/:id/account', access({ school: r.teacher() }), async (request) => {
