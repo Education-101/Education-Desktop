@@ -5,6 +5,8 @@
  *   npm run demo          start (seeds on first run, keeps changes afterwards)
  *   npm run demo:reset    wipe the demo database and seed it again
  */
+// mail settings (SMTP_*) from server/.env; the demo never uses DATABASE_URL
+import 'dotenv/config';
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
