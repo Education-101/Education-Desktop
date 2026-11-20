@@ -24,6 +24,10 @@ const Photo = z
 
 const forbidden = (message: string) => new HttpError(403, message);
 
+/** Whether the teacher's school has published its timetable to the apps. */
+const isPublished = async (db: Db, schoolId: number) =>
+  (await db.school.findUnique({ where: { id: schoolId }, select: { timetablePublishedAt: true } }))?.timetablePublishedAt != null;
+
 const teacherOf = (request: { user: AuthUser | null }) => {
   const user = request.user as AuthUser;
   if (!user.teacherId || !user.schoolId) throw forbidden('This account cannot do this');
@@ -52,8 +56,9 @@ export const teacherRoutes =
      * theirs, on that weekday, and in that week (A or B).
      */
     const ownLesson = async (request: { user: AuthUser | null; params: unknown }, date: string) => {
-      const { teacherId } = teacherOf(request);
+      const { teacherId, schoolId } = teacherOf(request);
       const { id } = Params.parse(request.params);
+      if (!(await isPublished(db, schoolId))) throw new HttpError(409, 'The school has not published the timetable yet');
       const lesson = await db.timetable.findUnique({ where: { id }, select: lessonSelect });
       if (!lesson) throw notFound('Lesson');
       if (lesson.teacherId !== teacherId) throw forbidden('This is not one of your lessons');
@@ -70,13 +75,17 @@ export const teacherRoutes =
 
     /** The teacher's lessons on a date (default today), in order, with what was recorded. */
     app.get('/teacher/day', teacherOnly, async (request) => {
-      const { teacherId } = teacherOf(request);
+      const { teacherId, schoolId } = teacherOf(request);
       const { date } = z.object({ date: Day.optional() }).parse(request.query);
       const day = date ?? today();
-      const lessons = await db.timetable.findMany({
-        where: { teacherId, dayOfWeek: weekdayOf(day), week: { in: ['EVERY', weekOf(day)] } },
-        select: lessonSelect,
-      });
+      // nothing until the school publishes its timetable from the desktop app
+      const published = await isPublished(db, schoolId);
+      const lessons = published
+        ? await db.timetable.findMany({
+            where: { teacherId, dayOfWeek: weekdayOf(day), week: { in: ['EVERY', weekOf(day)] } },
+            select: lessonSelect,
+          })
+        : [];
       lessons.sort((a, b) => a.timeSlot.startTime.localeCompare(b.timeSlot.startTime));
       const classIds = [...new Set(lessons.map((l) => l.class.id))];
       const [marks, students] = await Promise.all([
@@ -89,6 +98,7 @@ export const teacherRoutes =
           date: day,
           week: weekOf(day),
           isToday: day === today(),
+          published,
           lessons: lessons.map(({ timeSlot, teacherId: _t, schoolId: _s, ...l }) => {
             const mine = marks.filter((m) => m.classId === l.class.id && m.startTime === timeSlot.startTime);
             const count = (status: string) => mine.find((m) => m.status === status)?._count ?? 0;

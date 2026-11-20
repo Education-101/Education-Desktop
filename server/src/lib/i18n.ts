@@ -276,6 +276,8 @@ const MESSAGES: [string, string, string][] = [
   ['This student is not one of yours', "Cet élève n'est pas le vôtre", 'هذا التلميذ ليس من أبنائك'],
   ['Absent: {name}', 'Absent : {name}', 'غائب: {name}'],
   ['Lesson', 'Cours', 'الحصة'], ['Room', 'Salle', 'القاعة'],
+  ['The school has not published the timetable yet', "L'établissement n'a pas encore publié l'emploi du temps", 'لم تنشر المؤسسة جدول الحصص بعد'],
+  ['Generate the timetable before publishing it', "Générez l'emploi du temps avant de le publier", 'أنشئ جدول الحصص قبل نشره'],
   ['This is not one of your lessons', "Ce cours n'est pas l'un des vôtres", 'هذه الحصة ليست من حصصك'],
   ['This lesson does not take place on that day', "Ce cours n'a pas lieu ce jour-là", 'هذه الحصة لا تُقام في ذلك اليوم'],
   ['Attendance is taken on the day of the lesson', "L'appel se fait le jour du cours", 'يُسجَّل الحضور يوم الحصة'],

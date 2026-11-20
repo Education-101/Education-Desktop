@@ -70,14 +70,19 @@ export const familyRoutes =
       const { date } = z.object({ date: Day.optional() }).parse(request.query);
       const day = date ?? today();
       const week = weekOf(day);
-      const student = await db.student.findUniqueOrThrow({ where: { id }, select: { classId: true, schoolId: true } });
+      const student = await db.student.findUniqueOrThrow({
+        where: { id },
+        select: { classId: true, schoolId: true, school: { select: { timetablePublishedAt: true } } },
+      });
+      // nothing until the school publishes its timetable from the desktop app
+      const published = student.school.timetablePublishedAt !== null;
       const [slots, entries] = await Promise.all([
         db.timeSlot.findMany({
           where: { schoolId: student.schoolId },
           select: { dayOfWeek: true, startTime: true, endTime: true },
           orderBy: [{ dayOfWeek: 'asc' }, { startTime: 'asc' }],
         }),
-        student.classId
+        student.classId && published
           ? db.timetable.findMany({
               where: { classId: student.classId, week: { in: ['EVERY', week] } },
               select: {
@@ -99,6 +104,7 @@ export const familyRoutes =
         data: {
           monday: mondayOf(day),
           week,
+          published,
           days: [...new Set(slots.map((s) => s.dayOfWeek))],
           lessons,
         },

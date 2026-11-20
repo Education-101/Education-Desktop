@@ -8,6 +8,7 @@ import { generateAndSaveTimetable } from '../timetable/save';
 import { buildLevelClasses } from '../lib/classBuild';
 import { autoAssignTeachers } from '../lib/autoAssign';
 import { z } from 'zod';
+import { badRequest } from '../lib/errors';
 
 const entrySelect = {
   id: true,
@@ -32,13 +33,19 @@ export const timetableRoutes =
     /** The saved timetable, and how many required lessons it is missing. */
     app.get('/timetable', access({ school: r.school() }), async (request) => {
       const { schoolId } = SchoolParams.parse(request.params);
-      const [saved, input] = await Promise.all([entries(schoolId), loadTimetableInput(db, schoolId)]);
+      const [saved, input, school] = await Promise.all([
+        entries(schoolId),
+        loadTimetableInput(db, schoolId),
+        db.school.findUniqueOrThrow({ where: { id: schoolId }, select: { timetablePublishedAt: true } }),
+      ]);
       const requested = input.lessons.reduce((n, l) => n + l.periods, 0);
       return {
         success: true,
         data: {
           entries: saved,
           generatedAt: saved[0]?.generatedAt ?? null,
+          /** when it was made visible in the teacher and family apps; null = not published */
+          publishedAt: school.timetablePublishedAt,
           lessonsRequested: requested,
           lessonsPlaced: saved.length,
         },
@@ -85,7 +92,28 @@ export const timetableRoutes =
 
     app.delete('/timetable', access({ school: r.school() }), async (request) => {
       const { schoolId } = SchoolParams.parse(request.params);
-      await db.timetable.deleteMany({ where: { schoolId } });
+      await db.$transaction([
+        db.timetable.deleteMany({ where: { schoolId } }),
+        db.school.update({ where: { id: schoolId }, data: { timetablePublishedAt: null } }),
+      ]);
       return { success: true };
+    });
+
+    /**
+     * Shows the saved timetable in the teacher, student and parent apps
+     * (published: true), or takes it back (false).
+     */
+    app.post('/timetable/publish', access({ school: r.school() }), async (request) => {
+      const { schoolId } = SchoolParams.parse(request.params);
+      const { published } = z.object({ published: z.boolean() }).parse(request.body);
+      if (published && (await db.timetable.count({ where: { schoolId } })) === 0) {
+        throw badRequest('Generate the timetable before publishing it');
+      }
+      const school = await db.school.update({
+        where: { id: schoolId },
+        data: { timetablePublishedAt: published ? new Date() : null },
+        select: { timetablePublishedAt: true },
+      });
+      return { success: true, data: { publishedAt: school.timetablePublishedAt } };
     });
   };

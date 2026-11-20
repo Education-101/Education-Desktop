@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, Calendar, CheckCircle2, Printer, Sparkles, Trash2 } from "lucide-react";
+import { AlertTriangle, Calendar, CheckCircle2, EyeOff, Printer, Send, Smartphone, Sparkles, Trash2 } from "lucide-react";
 import Button from "../components/Button";
 import { useAppSelector } from "../redux/hooks";
 import { useCanManage } from "../hooks/useCanManage";
@@ -53,8 +53,9 @@ const TimetablePage: React.FC = () => {
   const canManage = useCanManage();
   const [slots, setSlots] = useState<TimeSlotRecord[]>([]);
   const [entries, setEntries] = useState<Entry[]>([]);
-  const [info, setInfo] = useState<{ generatedAt: string | null; requested: number; placed: number }>({
+  const [info, setInfo] = useState<{ generatedAt: string | null; publishedAt: string | null; requested: number; placed: number }>({
     generatedAt: null,
+    publishedAt: null,
     requested: 0,
     placed: 0,
   });
@@ -73,7 +74,7 @@ const TimetablePage: React.FC = () => {
     if (ts.success) setSlots(ts.data);
     if (tt.success) {
       setEntries(tt.data.entries);
-      setInfo({ generatedAt: tt.data.generatedAt, requested: tt.data.lessonsRequested, placed: tt.data.lessonsPlaced });
+      setInfo({ generatedAt: tt.data.generatedAt, publishedAt: tt.data.publishedAt, requested: tt.data.lessonsRequested, placed: tt.data.lessonsPlaced });
     } else {
       setError(tt.error);
     }
@@ -93,6 +94,16 @@ const TimetablePage: React.FC = () => {
     setError(null);
     setReport(result.data.unplaced);
     setSteps(result.data.steps);
+    await load();
+  };
+
+  /** Show the timetable in the teacher, student and parent apps, or take it back. */
+  const publish = async (published: boolean) => {
+    if (!schoolId) return;
+    if (!published && !window.confirm(t("Take the timetable back from the apps? Teachers, students and parents will no longer see it."))) return;
+    const result = await window.api.publishTimetable(schoolId, published);
+    if (!result.success) return setError(result.error);
+    setError(null);
     await load();
   };
 
@@ -172,6 +183,41 @@ const TimetablePage: React.FC = () => {
           )}
         </div>
       </div>
+
+      {entries.length > 0 && (
+        <div
+          role="status"
+          className={`flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border print:hidden ${
+            info.publishedAt ? "bg-emerald-50 border-emerald-200" : "bg-amber-50 border-amber-200"
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <Smartphone className={`w-5 h-5 ${info.publishedAt ? "text-emerald-600" : "text-amber-600"}`} />
+            <div>
+              <p className={`font-semibold ${info.publishedAt ? "text-emerald-900" : "text-amber-900"}`}>
+                {info.publishedAt
+                  ? t("Published to the apps {when}", { when: new Date(info.publishedAt).toLocaleString(locale()) })
+                  : t("Not published: the teacher, student and parent apps don't show this timetable")}
+              </p>
+              <p className={`text-sm ${info.publishedAt ? "text-emerald-800" : "text-amber-800"}`}>
+                {info.publishedAt
+                  ? t("Teachers take attendance from it; students and parents see their week.")
+                  : t("Check it, then publish it. Generating a new timetable takes it back from the apps until you publish again.")}
+              </p>
+            </div>
+          </div>
+          {canManage &&
+            (info.publishedAt ? (
+              <Button variant="outline" icon={EyeOff} onClick={() => publish(false)}>
+                {t("Unpublish")}
+              </Button>
+            ) : (
+              <Button icon={Send} onClick={() => publish(true)}>
+                {t("Publish to the apps")}
+              </Button>
+            ))}
+        </div>
+      )}
 
       {error && (
         <div role="alert" className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm print:hidden">

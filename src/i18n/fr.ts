@@ -675,6 +675,13 @@ const dictionary: Dictionary = {
   "{n} app accounts": "{n} comptes de l'application",
   "Teacher app account of {name}": "Compte de l'application enseignant de {name}",
   "Teacher app account": "Compte de l'application enseignant",
+  "Take the timetable back from the apps? Teachers, students and parents will no longer see it.": "Retirer l'emploi du temps des applications ? Les enseignants, élèves et parents ne le verront plus.",
+  "Published to the apps {when}": "Publié dans les applications le {when}",
+  "Not published: the teacher, student and parent apps don't show this timetable": "Non publié : les applications enseignant, élève et parents n'affichent pas cet emploi du temps",
+  "Teachers take attendance from it; students and parents see their week.": "Les enseignants font l'appel à partir de lui ; élèves et parents voient leur semaine.",
+  "Check it, then publish it. Generating a new timetable takes it back from the apps until you publish again.": "Vérifiez-le, puis publiez-le. Générer un nouvel emploi du temps le retire des applications jusqu'à la prochaine publication.",
+  "Unpublish": "Retirer des applications",
+  "Publish to the apps": "Publier dans les applications",
 };
 
 export default dictionary;

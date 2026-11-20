@@ -198,6 +198,8 @@ export const seedDemo = async (db: Db) => {
   ]);
   await week(alNoor.id, [0, 1, 2, 3, 4], PERIODS_6);
   await generateAndSaveTimetable(db, alNoor.id);
+  // published: the demo's teacher, student and parent accounts are Al Noor's
+  await db.school.update({ where: { id: alNoor.id }, data: { timetablePublishedAt: new Date() } });
 
   // ── Riverside Academy: planted problems ───────────────────────────────────
   const riverside = await school('Riverside Academy', {

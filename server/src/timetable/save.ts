@@ -18,6 +18,8 @@ export const generateAndSaveTimetable = async (db: Db, schoolId: number) => {
   const generatedAt = new Date();
   await db.$transaction(async (tx) => {
     await tx.timetable.deleteMany({ where: { schoolId } });
+    // a new timetable reaches the apps only once an admin publishes it
+    await tx.school.update({ where: { id: schoolId }, data: { timetablePublishedAt: null } });
     await tx.timetable.createMany({
       data: result.placements.map((p) => ({
         schoolId,

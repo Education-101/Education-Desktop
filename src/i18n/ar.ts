@@ -675,6 +675,13 @@ const dictionary: Dictionary = {
   "{n} app accounts": "{n} حسابات في التطبيق",
   "Teacher app account of {name}": "حساب {name} في تطبيق الأساتذة",
   "Teacher app account": "حساب تطبيق الأساتذة",
+  "Take the timetable back from the apps? Teachers, students and parents will no longer see it.": "سحب جدول الحصص من التطبيقات؟ لن يراه الأساتذة والتلاميذ والأولياء بعد الآن.",
+  "Published to the apps {when}": "منشور في التطبيقات منذ {when}",
+  "Not published: the teacher, student and parent apps don't show this timetable": "غير منشور: لا تعرض تطبيقات الأساتذة والتلاميذ والأولياء هذا الجدول",
+  "Teachers take attendance from it; students and parents see their week.": "يسجّل الأساتذة الحضور انطلاقًا منه، ويرى التلاميذ والأولياء أسبوعهم.",
+  "Check it, then publish it. Generating a new timetable takes it back from the apps until you publish again.": "راجعه ثم انشره. إنشاء جدول جديد يسحبه من التطبيقات حتى تنشره من جديد.",
+  "Unpublish": "سحب من التطبيقات",
+  "Publish to the apps": "النشر في التطبيقات",
 };
 
 export default dictionary;

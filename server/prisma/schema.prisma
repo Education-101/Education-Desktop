@@ -26,6 +26,9 @@ model School {
   phone                           String?
   email                           String?
   isActive                        Boolean  @default(true)
+  /// when the timetable was made visible in the mobile apps; null = not
+  /// published (generating or clearing a timetable unpublishes it)
+  timetablePublishedAt            DateTime?
   // TODO: superseded by Classroom.labs; kept until the School page is reworked
   totalNormalClassesNumber        Int      @default(0)
   totalSportClassesNumber         Int      @default(0)

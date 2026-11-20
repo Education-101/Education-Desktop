@@ -13,4 +13,7 @@ export const timetableApi = {
   generateTimetable: (schoolId: number, options: GenerateOptions = {}) =>
     http.post(`/schools/${schoolId}/timetable/generate`, options),
   clearTimetable: (schoolId: number) => http.delete(`/schools/${schoolId}/timetable`),
+  /** Shows the saved timetable in the teacher, student and parent apps, or takes it back. */
+  publishTimetable: (schoolId: number, published: boolean) =>
+    http.post(`/schools/${schoolId}/timetable/publish`, { published }),
 };
