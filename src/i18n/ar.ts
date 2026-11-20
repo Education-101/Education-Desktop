@@ -717,6 +717,7 @@ const dictionary: Dictionary = {
   "The password is shown only once. They choose their own at the first sign-in.": "تظهر كلمة المرور مرة واحدة فقط. سيختار الشخص كلمته الخاصة عند أول دخول.",
   "{who}: email": "{who}: البريد الإلكتروني",
   "Name, parent, phone or email…": "الاسم أو الولي أو الهاتف أو البريد…",
+  "App accounts of {name}": "حسابات {name} في التطبيق",
 };
 
 export default dictionary;

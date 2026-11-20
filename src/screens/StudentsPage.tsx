@@ -4,6 +4,7 @@ import { Contact, Pencil, Plus, Search, Smartphone, Trash2 } from 'lucide-react'
 import Button from '../components/Button';
 import Pagination from '../components/Pagination';
 import StudentForm from '../components/StudentForm';
+import StudentAccountsPanel from '../components/StudentAccountsPanel';
 import { emptyStudent, studentBody, studentDraft, StudentDraft } from '../utils/studentDraft';
 import { EmailAddress, PhoneNumber } from '../components/ClassStudentsPanel';
 import { useAppSelector } from '../redux/hooks';
@@ -28,6 +29,8 @@ const StudentsPage: React.FC = () => {
   const [classFilter, setClassFilter] = useState<'' | 'none' | number>('');
   const [editing, setEditing] = useState<{ id: number | null; draft: StudentDraft } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // the student whose app accounts are open under their row
+  const [accountsOf, setAccountsOf] = useState<number | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setQuery(search.trim()), 300);
@@ -158,7 +161,8 @@ const StudentsPage: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-gray-100">
               {students.map((s) => (
-                <tr key={s.id} className="hover:bg-gray-50">
+                <React.Fragment key={s.id}>
+                <tr className="hover:bg-gray-50">
                   <td className="px-4 py-2.5">
                     <button onClick={() => navigate(`/students/${s.id}`)} className="font-medium text-gray-900 hover:text-indigo-700 hover:underline text-start">
                       {s.name}
@@ -198,12 +202,21 @@ const StudentsPage: React.FC = () => {
                     <span className={s.exclusions ? 'font-semibold text-orange-700' : 'text-gray-400'}>{s.exclusions}</span>
                   </td>
                   <td className="px-4 py-2.5 text-center">
-                    <span
+                    <button
+                      onClick={() => setAccountsOf(accountsOf === s.id ? null : s.id)}
+                      aria-expanded={accountsOf === s.id}
+                      aria-label={t('App accounts of {name}', { name: s.name })}
                       title={tn(accounts(s), '{n} app account', '{n} app accounts')}
-                      className={`inline-flex items-center gap-1 ${accounts(s) ? 'text-emerald-700' : 'text-gray-300'}`}
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg transition-colors ${
+                        accountsOf === s.id
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : accounts(s)
+                            ? 'text-emerald-700 hover:bg-emerald-50'
+                            : 'text-emerald-600 hover:bg-emerald-50'
+                      }`}
                     >
                       <Smartphone className="w-4 h-4" /> {accounts(s)}
-                    </span>
+                    </button>
                   </td>
                   <td className="px-4 py-2.5">
                     {canManage && (
@@ -218,6 +231,14 @@ const StudentsPage: React.FC = () => {
                     )}
                   </td>
                 </tr>
+                {accountsOf === s.id && (
+                  <tr className="bg-emerald-50/40">
+                    <td colSpan={8} className="px-4 py-3">
+                      <StudentAccountsPanel student={s} canManage={canManage} onChanged={load} />
+                    </td>
+                  </tr>
+                )}
+                </React.Fragment>
               ))}
             </tbody>
           </table>
