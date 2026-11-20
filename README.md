@@ -344,3 +344,20 @@ A new absence or late arrival, and a student sent out, notify the student's pare
 student (`lib/notify.ts`); the exclusion also shows as new in **Student feedback**. Saving the
 same marks again notifies no one twice. The demo gives every Al Noor class a short class list.
 
+## Account emails
+
+Students and parents have an email next to their phone (Students → a student → Edit). When an
+admin creates an app account or gives a new password, the sign-in name and one-time password are
+emailed to the person (teacher, student or parent) in the admin's language; the sign-in name
+defaults to the email, else the phone number. The desktop app says where the email went.
+
+To really send, set a mail server for the server (for example in `server/.env`):
+
+    SMTP_HOST=smtp.gmail.com
+    SMTP_PORT=587
+    SMTP_USER=school@example.com
+    SMTP_PASS=an-app-password
+    MAIL_FROM="Al Noor School <school@example.com>"
+
+Without one, each email is saved as an .html file in `server/.outbox` (set `MAIL_OUTBOX` to
+change the folder) and the desktop app says so, so the details can also be given by hand.

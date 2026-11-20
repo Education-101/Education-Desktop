@@ -522,6 +522,7 @@ model Student {
   classId   Int?     // null = not in a class yet
   name      String   // full name
   phone     String?
+  email     String?  // where account details are sent
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -544,6 +545,7 @@ model StudentGuardian {
   relation  GuardianRelation
   name      String
   phone     String?
+  email     String?  // where account details are sent
   /// the parent's mobile account (one account for all their children)
   userId    Int?
 

@@ -5,7 +5,7 @@ import Button from '../components/Button';
 import Pagination from '../components/Pagination';
 import StudentForm from '../components/StudentForm';
 import { emptyStudent, studentBody, studentDraft, StudentDraft } from '../utils/studentDraft';
-import { PhoneNumber } from '../components/ClassStudentsPanel';
+import { EmailAddress, PhoneNumber } from '../components/ClassStudentsPanel';
 import { useAppSelector } from '../redux/hooks';
 import { useCanManage } from '../hooks/useCanManage';
 import { Student } from '../types/studentTypes';
@@ -97,7 +97,7 @@ const StudentsPage: React.FC = () => {
           <input
             aria-label={t('Search')}
             className={`${input} w-full ps-9`}
-            placeholder={t('Name, parent or phone…')}
+            placeholder={t('Name, parent, phone or email…')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -166,6 +166,7 @@ const StudentsPage: React.FC = () => {
                     <div>
                       <PhoneNumber value={s.phone} />
                     </div>
+                    <EmailAddress value={s.email} />
                   </td>
                   <td className="px-4 py-2.5">
                     {s.class ? (
@@ -182,6 +183,7 @@ const StudentsPage: React.FC = () => {
                           <>
                             <p className="text-gray-800">{g.name}</p>
                             <PhoneNumber value={g.phone} />
+                            <EmailAddress value={g.email} />
                           </>
                         ) : (
                           <span className="text-gray-300">—</span>

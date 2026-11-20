@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Pencil, Phone, Plus, Trash2 } from 'lucide-react';
+import { Mail, Pencil, Phone, Plus, Trash2 } from 'lucide-react';
 import Button from './Button';
 import StudentForm from './StudentForm';
 import { emptyStudent, studentBody, studentDraft, StudentDraft } from '../utils/studentDraft';
@@ -14,6 +14,15 @@ export const PhoneNumber: React.FC<{ value: string | null }> = ({ value }) =>
   value ? (
     <span dir="ltr" className="inline-flex items-center gap-1 text-xs text-gray-600 whitespace-nowrap">
       <Phone className="w-3 h-3" />
+      {value}
+    </span>
+  ) : null;
+
+/** An email address, kept left-to-right in Arabic. */
+export const EmailAddress: React.FC<{ value: string | null }> = ({ value }) =>
+  value ? (
+    <span dir="ltr" className="flex items-center gap-1 text-xs text-gray-600 whitespace-nowrap">
+      <Mail className="w-3 h-3" />
       {value}
     </span>
   ) : null;
@@ -115,6 +124,7 @@ const ClassStudentsPanel: React.FC<{ cls: SchoolClass; onChanged: () => void }> 
                     <div>
                       <PhoneNumber value={s.phone} />
                     </div>
+                    <EmailAddress value={s.email} />
                   </td>
                   {RELATIONS.map((r) => {
                     const g = s.guardians.find((x) => x.relation === r);
@@ -124,6 +134,7 @@ const ClassStudentsPanel: React.FC<{ cls: SchoolClass; onChanged: () => void }> 
                           <>
                             <p className="text-gray-800">{g.name}</p>
                             <PhoneNumber value={g.phone} />
+                            <EmailAddress value={g.email} />
                           </>
                         ) : (
                           <span className="text-gray-300">—</span>

@@ -4,3 +4,4 @@ generated
 .env.*
 !.env.example
 .demo-db
+.outbox

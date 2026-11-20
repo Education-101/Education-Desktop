@@ -6,10 +6,12 @@ export type StudentData = {
   /** full name */
   name: string;
   phone?: string | null;
+  /** where the app account details are emailed */
+  email?: string | null;
   /** the student's class (same school); null = not in a class yet */
   classId?: number | null;
   /** replaces the whole list: father, mother, other responsible people */
-  guardians: { relation: GuardianRelation; name: string; phone?: string | null }[];
+  guardians: { relation: GuardianRelation; name: string; phone?: string | null; email?: string | null }[];
 };
 
 export type StudentQuery = {

@@ -8,7 +8,7 @@ import { t } from '../i18n';
 const input = 'border border-gray-300 rounded-lg px-3 py-2 text-sm w-full';
 
 /**
- * A student's name and phone, their father, mother and other responsible
+ * A student's name, phone and email, their father, mother and other responsible
  * person, and (with `classes`) their class.
  */
 const StudentForm: React.FC<{
@@ -32,7 +32,7 @@ const StudentForm: React.FC<{
       className="bg-white border border-gray-200 rounded-lg p-4 space-y-3"
     >
       <h4 className="font-semibold text-gray-900">{title}</h4>
-      <div className={`grid gap-3 ${classes ? 'grid-cols-3' : 'grid-cols-2'}`}>
+      <div className={`grid gap-3 ${classes ? 'grid-cols-4' : 'grid-cols-3'}`}>
         <label className="text-sm">
           <span className="block font-semibold text-gray-700 mb-1">{t('Full name')} *</span>
           <input name="studentName" className={input} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} required />
@@ -40,6 +40,10 @@ const StudentForm: React.FC<{
         <label className="text-sm">
           <span className="block font-semibold text-gray-700 mb-1">{t('Phone')}</span>
           <input name="studentPhone" type="tel" dir="ltr" className={input} value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} />
+        </label>
+        <label className="text-sm">
+          <span className="block font-semibold text-gray-700 mb-1">{t('Email')}</span>
+          <input name="studentEmail" type="email" dir="ltr" className={input} value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} />
         </label>
         {classes && (
           <label className="text-sm">
@@ -61,8 +65,8 @@ const StudentForm: React.FC<{
         )}
       </div>
       {RELATIONS.map((relation) => (
-        <fieldset key={relation} className="grid grid-cols-2 gap-3">
-          <legend className="text-sm font-semibold text-gray-700 mb-1 col-span-2">{t(RELATION_LABEL[relation])}</legend>
+        <fieldset key={relation} className="grid grid-cols-3 gap-3">
+          <legend className="text-sm font-semibold text-gray-700 mb-1 col-span-3">{t(RELATION_LABEL[relation])}</legend>
           <input
             name={`${relation.toLowerCase()}Name`}
             aria-label={t('{who}: full name', { who: t(RELATION_LABEL[relation]) })}
@@ -80,6 +84,16 @@ const StudentForm: React.FC<{
             className={input}
             value={draft.guardians[relation].phone}
             onChange={(e) => setGuardian(relation, { phone: e.target.value })}
+          />
+          <input
+            name={`${relation.toLowerCase()}Email`}
+            aria-label={t('{who}: email', { who: t(RELATION_LABEL[relation]) })}
+            placeholder={t('Email')}
+            type="email"
+            dir="ltr"
+            className={input}
+            value={draft.guardians[relation].email}
+            onChange={(e) => setGuardian(relation, { email: e.target.value })}
           />
         </fieldset>
       ))}

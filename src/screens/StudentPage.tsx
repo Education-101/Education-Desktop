@@ -5,7 +5,7 @@ import Button from '../components/Button';
 import MobileAccountBox from '../components/MobileAccountBox';
 import StudentForm from '../components/StudentForm';
 import { studentBody, studentDraft, StudentDraft } from '../utils/studentDraft';
-import { PhoneNumber } from '../components/ClassStudentsPanel';
+import { EmailAddress, PhoneNumber } from '../components/ClassStudentsPanel';
 import { useAppSelector } from '../redux/hooks';
 import { useCanManage } from '../hooks/useCanManage';
 import { RELATION_LABEL, StudentDetail } from '../types/studentTypes';
@@ -144,6 +144,7 @@ const StudentPage: React.FC = () => {
             <p className="text-xs font-semibold text-gray-500 uppercase">{t('Student')}</p>
             <p className="font-medium text-gray-900">{student.name}</p>
             <PhoneNumber value={student.phone} />
+            <EmailAddress value={student.email} />
             <div className="pt-2">
               <MobileAccountBox
                 account={student.account}
@@ -160,6 +161,7 @@ const StudentPage: React.FC = () => {
               <p className="text-xs font-semibold text-gray-500 uppercase">{t(RELATION_LABEL[g.relation])}</p>
               <p className="font-medium text-gray-900">{g.name}</p>
               <PhoneNumber value={g.phone} />
+              <EmailAddress value={g.email} />
               <div className="pt-2">
                 <MobileAccountBox
                   account={g.account}

@@ -7,6 +7,8 @@ import { accountSelect, accountView, createOrResetAccount, Login, suggestLogin }
 import { conflict, notFound } from '../lib/errors';
 import { resolvers } from '../lib/resolvers';
 import { idParams, optionalText, paginate } from '../lib/validation';
+import { langOf } from '../lib/i18n';
+import { accountMail, sendMail, type AccountApp, type Delivery } from '../lib/mailer';
 
 const Phone = optionalText.pipe(
   z
@@ -16,10 +18,14 @@ const Phone = optionalText.pipe(
     .nullable(),
 );
 
+/** Where account details are sent; '' and null clear it. */
+const Email = optionalText.pipe(z.string().toLowerCase().max(200).pipe(z.email('Invalid email')).nullable());
+
 const Relation = z.enum(['FATHER', 'MOTHER', 'OTHER']);
 const StudentBody = z.object({
   name: z.string().trim().min(1, 'Full name is required').max(100),
   phone: Phone,
+  email: Email,
   /** the student's class (same school); null = not in a class yet */
   classId: z.number().int().positive().nullable().optional(),
   /** replaces the student's whole list: father, mother, others */
@@ -29,6 +35,7 @@ const StudentBody = z.object({
         relation: Relation,
         name: z.string().trim().min(1, 'Guardian: full name is required').max(100),
         phone: Phone,
+        email: Email,
       }),
     )
     .max(6)
@@ -115,7 +122,8 @@ export const schoolStudentRoutes =
               OR: [
                 { name: contains },
                 { phone: contains },
-                { guardians: { some: { OR: [{ name: contains }, { phone: contains }] } } },
+                { email: contains },
+                { guardians: { some: { OR: [{ name: contains }, { phone: contains }, { email: contains }] } } },
               ],
             }
           : {}),
@@ -154,11 +162,11 @@ export const classStudentRoutes =
 
     app.post('/classes/:classId/students', access({ school: r.class('classId') }), async (request, reply) => {
       const { classId } = Params.parse(request.params);
-      const { name, phone, guardians } = StudentBody.parse(request.body);
+      const { name, phone, email, guardians } = StudentBody.parse(request.body);
       const cls = await db.class.findUnique({ where: { id: classId }, select: { schoolId: true } });
       if (!cls) throw notFound('Class');
       const student = await db.student.create({
-        data: { name, phone, classId, schoolId: cls.schoolId, guardians: { create: guardians } },
+        data: { name, phone, email, classId, schoolId: cls.schoolId, guardians: { create: guardians } },
         include,
       });
       return reply.status(201).send({ success: true, data: view(student) });
@@ -166,6 +174,35 @@ export const classStudentRoutes =
   };
 
 const AccountBody = z.object({ login: Login.optional() });
+
+/**
+ * After an account is created or given a new password: email the sign-in name
+ * and password to the person, when the school has their email. Says where it
+ * went (or why not); the desktop app shows that next to the password.
+ */
+const emailAccount = async (
+  db: Db,
+  request: { headers: Record<string, string | string[] | undefined> },
+  result: { account: { login: string }; password: string | null },
+  to: { email: string | null; name: string; schoolId: number; app: AccountApp },
+): Promise<Delivery | null> => {
+  if (!result.password || !to.email) return null;
+  const school = await db.school.findUnique({ where: { id: to.schoolId }, select: { name: true } });
+  return sendMail(
+    accountMail(langOf(request.headers['accept-language']), {
+      to: to.email,
+      name: to.name,
+      school: school?.name ?? '',
+      app: to.app,
+      login: result.account.login,
+      password: result.password,
+    }),
+  );
+};
+
+/** The sign-in name when the admin gives none: the email, else the phone number, else the name. */
+const defaultLogin = (email: string | null, phone: string | null, name: string, id: number) =>
+  email?.toLowerCase() || suggestLogin(phone, name, id);
 
 /** /students/:id, its accounts, and the guardians' accounts */
 export const studentItemRoutes =
@@ -238,9 +275,10 @@ export const studentItemRoutes =
         name: student.name,
         role: 'STUDENT',
         owner: { studentId: id },
-        login: login ?? suggestLogin(student.phone, student.name, id),
+        login: login ?? defaultLogin(student.email, student.phone, student.name, id),
       });
-      return { success: true, data: result };
+      const email = await emailAccount(db, request, result, { email: student.email, name: student.name, schoolId: student.schoolId, app: 'student' });
+      return { success: true, data: { ...result, email } };
     });
 
     app.delete('/students/:id/account', access({ school: r.student() }), async (request) => {
@@ -258,9 +296,15 @@ export const studentItemRoutes =
         name: guardian.name,
         role: 'PARENT',
         owner: { guardianId: id },
-        login: login ?? suggestLogin(guardian.phone, guardian.name, id),
+        login: login ?? defaultLogin(guardian.email, guardian.phone, guardian.name, id),
       });
-      return { success: true, data: result };
+      const email = await emailAccount(db, request, result, {
+        email: guardian.email,
+        name: guardian.name,
+        schoolId: guardian.student.schoolId,
+        app: 'parent',
+      });
+      return { success: true, data: { ...result, email } };
     });
 
     /** Unlinks this child; the parent's account goes once no child is left. */
@@ -282,9 +326,10 @@ export const studentItemRoutes =
         name: teacher.name,
         role: 'TEACHER',
         owner: { teacherId: id },
-        login: login ?? (teacher.email?.toLowerCase() || suggestLogin(teacher.phone, teacher.name, id)),
+        login: login ?? defaultLogin(teacher.email, teacher.phone, teacher.name, id),
       });
-      return { success: true, data: result };
+      const email = await emailAccount(db, request, result, { email: teacher.email, name: teacher.name, schoolId: teacher.schoolId, app: 'teacher' });
+      return { success: true, data: { ...result, email } };
     });
 
     app.get('/teachers/:id/account', access({ school: r.teacher() }), async (request) => {

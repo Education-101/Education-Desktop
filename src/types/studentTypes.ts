@@ -17,6 +17,7 @@ export interface Guardian {
   relation: Relation;
   name: string;
   phone: string | null;
+  email: string | null;
   account: MobileAccount | null;
 }
 
@@ -27,6 +28,7 @@ export interface Student {
   class: { id: number; name: string } | null;
   name: string;
   phone: string | null;
+  email: string | null;
   guardians: Guardian[];
   account: MobileAccount | null;
   absences: number;
@@ -98,4 +100,6 @@ export interface AccountResult {
   password: string | null;
   /** a parent's sign-in name that already existed: this child was added to it */
   linked: boolean;
+  /** the email with the sign-in details: where it went, or why not (null = no email on file) */
+  email: { sent: true; to: string; via: 'smtp' | 'outbox'; file?: string } | { sent: false; to: string; error: string } | null;
 }

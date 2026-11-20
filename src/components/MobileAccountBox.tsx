@@ -104,7 +104,7 @@ const MobileAccountBox: React.FC<{
             aria-label={t('Sign-in name')}
             dir="ltr"
             className="border border-gray-300 rounded-md px-2 py-1 text-xs w-44"
-            placeholder={loginHint ?? t('Phone number (default)')}
+            placeholder={loginHint ?? t('Email or phone number (default)')}
             value={login}
             onChange={(e) => setLogin(e.target.value)}
           />
@@ -135,7 +135,20 @@ const MobileAccountBox: React.FC<{
                   <Copy className="w-3 h-3" /> {copied ? t('Copied') : t('Copy')}
                 </button>
               </p>
-              <p className="text-emerald-800">{t('Give these to the person now: the password is shown only once. They choose their own at the first sign-in.')}</p>
+              {shown.email?.sent ? (
+                <p className="text-emerald-800 font-medium">
+                  {shown.email.via === 'smtp'
+                    ? t('Sent by email to {to}.', { to: shown.email.to })
+                    : t('Saved in the outbox for {to}: no mail server is set up yet, so give the details by hand too.', { to: shown.email.to })}{' '}
+                  {t('The password is shown only once. They choose their own at the first sign-in.')}
+                </p>
+              ) : shown.email ? (
+                <p className="text-red-700">
+                  {t('The email to {to} could not be sent ({error}). Give these details by hand.', { to: shown.email.to, error: shown.email.error })}
+                </p>
+              ) : (
+                <p className="text-emerald-800">{t('Give these to the person now: the password is shown only once. They choose their own at the first sign-in.')}</p>
+              )}
             </>
           )}
         </div>

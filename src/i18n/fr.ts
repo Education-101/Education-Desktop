@@ -710,6 +710,13 @@ const dictionary: Dictionary = {
   "Semester 2 starts": "Début du semestre 2",
   "Last day of school": "Dernier jour de classe",
   "Week A: the week of {date}": "Semaine A : la semaine du {date}",
+  "Email or phone number (default)": "E-mail ou numéro de téléphone (par défaut)",
+  "Saved in the outbox for {to}: no mail server is set up yet, so give the details by hand too.": "Enregistré dans la boîte d'envoi pour {to} : aucun serveur de messagerie n'est encore configuré, remettez donc aussi les informations en main propre.",
+  "Sent by email to {to}.": "Envoyé par e-mail à {to}.",
+  "The email to {to} could not be sent ({error}). Give these details by hand.": "L'e-mail à {to} n'a pas pu être envoyé ({error}). Remettez ces informations en main propre.",
+  "The password is shown only once. They choose their own at the first sign-in.": "Le mot de passe n'est affiché qu'une fois. La personne choisira le sien à la première connexion.",
+  "{who}: email": "{who} : e-mail",
+  "Name, parent, phone or email…": "Nom, parent, téléphone ou e-mail…",
 };
 
 export default dictionary;
