@@ -148,6 +148,7 @@ const StudentPage: React.FC = () => {
             <div className="pt-2">
               <MobileAccountBox
                 account={student.account}
+                email={student.email}
                 where={t('student space')}
                 canManage={canManage}
                 onCreate={(login) => window.api.createStudentAccount(student.id, { login })}
@@ -165,6 +166,7 @@ const StudentPage: React.FC = () => {
               <div className="pt-2">
                 <MobileAccountBox
                   account={g.account}
+                  email={g.email}
                   where={t('parent space')}
                   canManage={canManage}
                   onCreate={(login) => window.api.createGuardianAccount(g.id, { login })}

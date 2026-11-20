@@ -272,7 +272,7 @@ const TeachersPage: React.FC = () => {
                     <tr className="bg-emerald-50/40">
                       <td colSpan={5} className="px-6 py-3">
                         <p className="text-xs font-semibold text-slate-600 mb-1">{t("Teacher app account")}</p>
-                        <TeacherAccountPanel teacherId={teacher.id} canManage={canManage} />
+                        <TeacherAccountPanel teacherId={teacher.id} email={teacher.email} canManage={canManage} />
                       </td>
                     </tr>
                   )}

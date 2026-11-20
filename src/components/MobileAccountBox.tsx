@@ -15,12 +15,14 @@ const MobileAccountBox: React.FC<{
   where: string;
   /** what the sign-in name is when left empty */
   loginHint?: string;
+  /** the person's email: written in as the sign-in name when creating the account */
+  email?: string | null;
   canManage: boolean;
   /** create, or a new password */
   onCreate: (login?: string) => Promise<Reply>;
   onRemove: () => Promise<{ success: boolean; error?: string }>;
   onChanged: () => void;
-}> = ({ account, where, loginHint, canManage, onCreate, onRemove, onChanged }) => {
+}> = ({ account, where, loginHint, email, canManage, onCreate, onRemove, onChanged }) => {
   const [shown, setShown] = useState<AccountResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [login, setLogin] = useState('');
@@ -85,7 +87,12 @@ const MobileAccountBox: React.FC<{
               </button>
             </>
           ) : (
-            <button onClick={() => setAsking(true)} className="px-2 py-1 rounded-md bg-emerald-50 text-emerald-800 hover:bg-emerald-100 flex items-center gap-1">
+            <button
+              onClick={() => {
+                setLogin(email ?? '');
+                setAsking(true);
+              }}
+              className="px-2 py-1 rounded-md bg-emerald-50 text-emerald-800 hover:bg-emerald-100 flex items-center gap-1">
               <UserPlus className="w-3.5 h-3.5" /> {t('Create account')}
             </button>
           )}

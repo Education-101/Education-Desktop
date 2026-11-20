@@ -4,7 +4,7 @@ import { MobileAccount } from '../types/studentTypes';
 import { t } from '../i18n';
 
 /** A teacher's account for the teacher app (attendance, sending a student out, equipment reports). */
-const TeacherAccountPanel: React.FC<{ teacherId: number; canManage: boolean }> = ({ teacherId, canManage }) => {
+const TeacherAccountPanel: React.FC<{ teacherId: number; email?: string | null; canManage: boolean }> = ({ teacherId, email, canManage }) => {
   const [account, setAccount] = useState<MobileAccount | null | undefined>(undefined);
   const load = useCallback(async () => {
     const result = await window.api.getTeacherAccount(teacherId);
@@ -17,6 +17,7 @@ const TeacherAccountPanel: React.FC<{ teacherId: number; canManage: boolean }> =
   return (
     <MobileAccountBox
       account={account}
+      email={email}
       where={t('teacher app')}
       loginHint={t('Email (default)')}
       canManage={canManage}

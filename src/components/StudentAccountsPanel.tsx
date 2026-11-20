@@ -15,6 +15,7 @@ const StudentAccountsPanel: React.FC<{ student: Student; canManage: boolean; onC
       </p>
       <MobileAccountBox
         account={student.account}
+        email={student.email}
         where={t('student space')}
         loginHint={t('Email or phone number (default)')}
         canManage={canManage}
@@ -30,6 +31,7 @@ const StudentAccountsPanel: React.FC<{ student: Student; canManage: boolean; onC
         </p>
         <MobileAccountBox
           account={g.account}
+          email={g.email}
           where={t('parent space')}
           loginHint={t('Email or phone number (default)')}
           canManage={canManage}
