@@ -1,16 +1,10 @@
-import { app, BrowserWindow, Menu } from 'electron';
-import { createRequire } from 'node:module';
+import { app, BrowserWindow, ipcMain, Menu } from 'electron';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { setUpTeacher } from './ipc/ipc-teacher';
-import { setupIpcTeacherSubjectsHandlers } from './ipc/ipc-teacherSubject';
-import { setupIpcLevelSubjectsHandlers } from './ipc/ipc-levelSubject';
-import { setupIpcTeacherAvailabilityHandlers } from './ipc/ipc-teacherAvailability';
-import { setupTeacherClassHandlers } from './ipc/ipc-teacherClass';
-import { setUpSubject } from './ipc/ipc-subject';
-import { setUpLevel } from './ipc/ipc-level';
-import { setUpSchool } from './ipc/ipc-School';
-const require = createRequire(import.meta.url);
+import 'dotenv/config';
+import { registerApiProxy } from './apiProxy';
+import { keychainTokenStore } from './tokenStore';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // The built directory structure
@@ -46,14 +40,7 @@ function createWindow() {
     minWidth: 1000, // minimum width
     minHeight: 600, // minimum height
   });
-  // menu
-  const menu = Menu.buildFromTemplate(menuTemplate);
-  Menu.setApplicationMenu(menu);
-
-  // Test active push message to Renderer-process.
-  win.webContents.on('did-finish-load', () => {
-    win?.webContents.send('main-process-message', new Date().toLocaleString());
-  });
+  buildMenu();
 
   if (VITE_DEV_SERVER_URL) {
     win.loadURL(VITE_DEV_SERVER_URL);
@@ -63,15 +50,30 @@ function createWindow() {
   }
 }
 app.whenReady().then(() => {
-  // ✅ register all handlers FIRST before creating the window
-  setUpSchool();
-  setUpTeacher();
-  setUpSubject();
-  setUpLevel();
-  setupIpcTeacherSubjectsHandlers();
-  setupIpcLevelSubjectsHandlers();
-  setupIpcTeacherAvailabilityHandlers();
-  setupTeacherClassHandlers();
+  // register IPC handlers before creating the window
+  registerApiProxy({
+    tokens: keychainTokenStore(),
+    // the server rejected the saved login: send every window to sign-in
+    onSignedOut: () =>
+      BrowserWindow.getAllWindows().forEach((w) => w.webContents.send('auth:expired')),
+  });
+
+  // after a confirm()/alert() popup on Windows, text fields stop taking keys
+  // until the window is focused again
+  ipcMain.handle('window:refocus', (event) => {
+    const w = BrowserWindow.fromWebContents(event.sender);
+    w?.blur();
+    w?.focus();
+    event.sender.focus();
+  });
+
+  // the page tells us its language (on start and when it changes) so the menu matches
+  ipcMain.on('language:current', (_event, lang: unknown) => {
+    if (isLanguage(lang) && lang !== language) {
+      language = lang;
+      buildMenu();
+    }
+  });
 
   // THEN create the window
   createWindow();
@@ -93,36 +95,54 @@ app.on('activate', () => {
     createWindow();
   }
 });
-const menuTemplate: Electron.MenuItemConstructorOptions[] = [
-  {
-    label: 'File',
-    submenu: [
-      {
-        label: 'Reload',
-        accelerator: 'CmdOrCtrl+R',
-        click: (_, win) => win?.reload(),
-      },
-      {
-        label: 'Close',
-        accelerator: 'CmdOrCtrl+Q',
-        click: () => app.quit(),
-      },
-    ],
-  },
-  {
-    label: 'View',
-    submenu: [{ role: 'togglefullscreen' }, { role: 'toggleDevTools' }],
-  },
-  {
-    label: 'Help',
-    submenu: [
-      {
-        label: 'About',
-        click: () => {
-          console.log('About clicked');
-        },
-      },
-    ],
-  },
+type Language = 'en' | 'fr' | 'ar';
+const LANGUAGES: { code: Language; label: string }[] = [
+  { code: 'en', label: 'English' },
+  { code: 'fr', label: 'Français' },
+  { code: 'ar', label: 'العربية' },
 ];
-app.whenReady().then(createWindow);
+const isLanguage = (value: unknown): value is Language => LANGUAGES.some((l) => l.code === value);
+let language: Language = 'en';
+
+/** The menu bar's own words, in the page's language. */
+const MENU_TEXT: Record<Language, Record<'file' | 'reload' | 'close' | 'view' | 'fullScreen' | 'devTools' | 'help' | 'about' | 'language', string>> = {
+  en: { file: 'File', reload: 'Reload', close: 'Close', view: 'View', fullScreen: 'Toggle Full Screen', devTools: 'Developer Tools', help: 'Help', about: 'About', language: 'Language' },
+  fr: { file: 'Fichier', reload: 'Recharger', close: 'Fermer', view: 'Affichage', fullScreen: 'Plein écran', devTools: 'Outils de développement', help: 'Aide', about: 'À propos', language: 'Langue' },
+  ar: { file: 'ملف', reload: 'إعادة التحميل', close: 'إغلاق', view: 'عرض', fullScreen: 'ملء الشاشة', devTools: 'أدوات المطور', help: 'مساعدة', about: 'حول', language: 'اللغة' },
+};
+
+/** File, View, Help and Language; the ticked language is the one the app shows. */
+const buildMenu = () => {
+  const text = MENU_TEXT[language];
+  const template: Electron.MenuItemConstructorOptions[] = [
+    {
+      label: text.file,
+      submenu: [
+        { label: text.reload, accelerator: 'CmdOrCtrl+R', click: (_, win) => win?.reload() },
+        { label: text.close, accelerator: 'CmdOrCtrl+Q', click: () => app.quit() },
+      ],
+    },
+    {
+      label: text.view,
+      submenu: [
+        { role: 'togglefullscreen', label: text.fullScreen },
+        { role: 'toggleDevTools', label: text.devTools },
+      ],
+    },
+    { label: text.help, submenu: [{ label: text.about, click: () => console.log('About clicked') }] },
+    {
+      label: text.language,
+      submenu: LANGUAGES.map(({ code, label }) => ({
+        label,
+        type: 'radio' as const,
+        checked: code === language,
+        click: () => {
+          language = code;
+          buildMenu();
+          BrowserWindow.getAllWindows().forEach((w) => w.webContents.send('language:set', code));
+        },
+      })),
+    },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+};

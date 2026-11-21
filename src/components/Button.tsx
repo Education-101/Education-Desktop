@@ -1,5 +1,6 @@
 import React from "react";
 import { LucideIcon } from "lucide-react";
+import { t } from '../i18n';
 
 interface ButtonProps {
   type?: "button" | "submit" | "reset";
@@ -67,7 +68,7 @@ const Button: React.FC<ButtonProps> = ({
       {loading ? (
         <>
           <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-          <span>Loading...</span>
+          <span>{t('Loading...')}</span>
         </>
       ) : (
         <>

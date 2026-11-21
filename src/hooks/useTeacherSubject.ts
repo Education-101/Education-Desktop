@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
+import { t } from '../i18n';
 
 export interface Subject {
   id: number;
@@ -35,10 +36,10 @@ export const useTeacherSubject = (teacherId?: number) => {
 
         // Validate data
         if (!data.teacherId || !data.subjectId) {
-          setError("Teacher ID and Subject ID are required");
+          setError(t("Teacher ID and Subject ID are required"));
           return {
             success: false,
-            error: "Teacher ID and Subject ID are required",
+            error: t("Teacher ID and Subject ID are required"),
           };
         }
 
@@ -90,10 +91,10 @@ export const useTeacherSubject = (teacherId?: number) => {
 
         // Validate data
         if (!teacherId || !subjectId) {
-          setError("Teacher ID and Subject ID are required");
+          setError(t("Teacher ID and Subject ID are required"));
           return {
             success: false,
-            error: "Teacher ID and Subject ID are required",
+            error: t("Teacher ID and Subject ID are required"),
           };
         }
 
@@ -137,8 +138,8 @@ export const useTeacherSubject = (teacherId?: number) => {
       setError(null);
 
       if (!id) {
-        setError("Teacher ID is required");
-        return { success: false, error: "Teacher ID is required" };
+        setError(t("Teacher ID is required"));
+        return { success: false, error: t("Teacher ID is required") };
       }
 
       const result = await window.api.getTeacherSubjects(id);
@@ -206,7 +207,7 @@ export const useTeacherSubject = (teacherId?: number) => {
         );
 
         if (subjectsToRemove.length === 0) {
-          return { success: true, message: "No subjects to remove" };
+          return { success: true, message: t("No subjects to remove") };
         }
 
         // Unassign all subjects

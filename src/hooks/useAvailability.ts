@@ -1,4 +1,11 @@
 import { useState, useCallback, useEffect } from "react";
+import {
+  doTimesOverlap,
+  isTimeInRange,
+  isValidTimeFormat,
+  isValidTimeRange,
+} from "../utils/helper";
+import { t } from '../i18n';
 
 export interface Availability {
   id: number;
@@ -42,20 +49,20 @@ export const useAvailability = (teacherId?: number) => {
           !isValidTimeFormat(data.startTime) ||
           !isValidTimeFormat(data.endTime)
         ) {
-          setError("Invalid time format. Use HH:MM");
-          return { success: false, error: "Invalid time format" };
+          setError(t("Invalid time format. Use HH:MM"));
+          return { success: false, error: t("Invalid time format") };
         }
 
         // Validate times
         if (!isValidTimeRange(data.startTime, data.endTime)) {
-          setError("Start time must be before end time");
-          return { success: false, error: "Invalid time range" };
+          setError(t("Start time must be before end time"));
+          return { success: false, error: t("Invalid time range") };
         }
 
         // Validate day of week
         if (data.dayOfWeek < 0 || data.dayOfWeek > 4) {
-          setError("Invalid day of week (0-4)");
-          return { success: false, error: "Invalid day of week" };
+          setError(t("Invalid day of week (0-4)"));
+          return { success: false, error: t("Invalid day of week") };
         }
 
         const result = await window.api.addAvailability(data);
@@ -186,22 +193,22 @@ export const useAvailability = (teacherId?: number) => {
           !isValidTimeFormat(data.startTime) ||
           !isValidTimeFormat(data.endTime)
         ) {
-          setError("Invalid time format. Use HH:MM");
-          return { success: false, error: "Invalid time format" };
+          setError(t("Invalid time format. Use HH:MM"));
+          return { success: false, error: t("Invalid time format") };
         }
 
         // Validate times
         if (!isValidTimeRange(data.startTime, data.endTime)) {
-          setError("Start time must be before end time");
-          return { success: false, error: "Invalid time range" };
+          setError(t("Start time must be before end time"));
+          return { success: false, error: t("Invalid time range") };
         }
 
         // Delete old availability
         const deleteResult = await window.api.deleteAvailability(id);
 
         if (!deleteResult.success) {
-          setError("Failed to delete old availability");
-          return { success: false, error: "Failed to delete old availability" };
+          setError(t("Failed to delete old availability"));
+          return { success: false, error: t("Failed to delete old availability") };
         }
 
         // Create new availability
@@ -283,7 +290,7 @@ export const useAvailability = (teacherId?: number) => {
    * Get day name from day of week number
    */
   const getDayName = (dayOfWeek: number): string => {
-    return DAYS_OF_WEEK[dayOfWeek] || "Unknown";
+    return DAYS_OF_WEEK[dayOfWeek] ? t(DAYS_OF_WEEK[dayOfWeek]) : t("Unknown");
   };
 
   /**

@@ -14,7 +14,6 @@ export interface Classroom {
   building?: string;
   floor?: number;
   capacity: number;
-  hasProjector: boolean;
   labs: LabType[];
   createdAt: string;
   updatedAt: string;

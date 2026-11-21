@@ -15,6 +15,8 @@ import SuccessMessage from "../components/SuccessMessage";
 import FormInput from "../components/FormInput";
 import InfoBox from "../components/InfoBox";
 import Button from "../components/Button";
+import { errorMessage } from '../utils/errors';
+import { ValidationError } from 'yup';
 
 interface FormData {
   name: string;
@@ -61,9 +63,9 @@ const EditTeacherForm: React.FC = () => {
       await teacherSchema.validate(formData, { abortEarly: false });
       setErrors({});
       return true;
-    } catch (err: any) {
+    } catch (err) {
       const validationErrors: FormErrors = {};
-      err.inner?.forEach((error: any) => {
+      (err instanceof ValidationError ? err.inner : []).forEach((error) => {
         if (error.path) {
           validationErrors[error.path as keyof FormErrors] = error.message;
         }
@@ -101,8 +103,8 @@ const EditTeacherForm: React.FC = () => {
     try {
       await teacherSchema.validateAt(name, formData);
       setErrors((prev) => ({ ...prev, [name]: undefined }));
-    } catch (err: any) {
-      setErrors((prev) => ({ ...prev, [name]: err.message }));
+    } catch (err) {
+      setErrors((prev) => ({ ...prev, [name]: errorMessage(err) }));
     }
   };
 
@@ -124,7 +126,7 @@ const EditTeacherForm: React.FC = () => {
         onClick={() => navigate("/teachers")}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
       >
-        <ChevronRight className="w-4 h-4 rotate-180" />
+        <ChevronRight className="w-4 h-4 rotate-180 rtl:rotate-0" />
         <span className="font-medium">Back to Teachers</span>
       </button>
 

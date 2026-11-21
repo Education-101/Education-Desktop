@@ -14,11 +14,17 @@ export interface Teacher {
   subjects?: TeacherSubject[];
   availability?: TeacherAvailability[];
 }
+export interface TeacherSummary {
+  active: number;
+  inactive: number;
+}
 //
 export interface GetTeachersResult {
   success: boolean;
   data: Teacher[];
   error?: string;
+  /** Counts over all matching teachers, not just this page */
+  summary?: TeacherSummary;
   pagination: {
     totalItems: number;
     totalPages: number;

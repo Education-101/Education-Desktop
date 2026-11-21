@@ -8,6 +8,7 @@ import InfoBox from '../components/InfoBox';
 import Button from '../components/Button';
 import { useSchoolForm } from '../hooks/useSchool';
 import { useAppSelector } from '../redux/hooks';
+import { t } from '../i18n';
 
 const AddSchoolForm: React.FC = () => {
   const navigate = useNavigate();
@@ -22,16 +23,33 @@ const AddSchoolForm: React.FC = () => {
     handleBlur,
     handleSubmit,
     totalClasses,
+    roomSummary,
   } = useSchoolForm({ initialData: pickedSchool });
   const isEditing = !!pickedSchool;
 
-  const classFields: { name: keyof typeof formData; label: string }[] = [
-    { name: 'totalNormalClassesNumber', label: 'Normal Classes' },
-    { name: 'totalSportClassesNumber', label: 'Sport Classes' },
-    { name: 'totalScienceClassesNumber', label: 'Science Classes' },
-    { name: 'totalPhysicClassesNumber', label: 'Physic Classes' },
-    { name: 'totalInformatiqueClassesNumber', label: 'Informatique Classes' },
-    { name: 'totalTechniqueClassesNumber', label: 'Technique Classes' },
+  const detailFields: {
+    name: 'name' | 'code' | 'address' | 'phone' | 'email';
+    label: string;
+    type?: 'text' | 'email' | 'tel';
+    required?: boolean;
+  }[] = [
+    { name: 'name', label: 'School Name', required: true },
+    { name: 'code', label: 'Code' },
+    { name: 'address', label: 'Address' },
+    { name: 'phone', label: 'Phone', type: 'tel' },
+    { name: 'email', label: 'Email', type: 'email' },
+  ];
+
+  const classFields: {
+    name: Exclude<keyof typeof formData, (typeof detailFields)[number]['name']>;
+    label: string;
+  }[] = [
+    { name: 'totalNormalClassesNumber', label: 'Classrooms' },
+    { name: 'totalSportClassesNumber', label: 'Sports halls' },
+    { name: 'totalScienceClassesNumber', label: 'Science labs (SVT)' },
+    { name: 'totalPhysicClassesNumber', label: 'Physics labs' },
+    { name: 'totalInformatiqueClassesNumber', label: 'Computer labs (informatique)' },
+    { name: 'totalTechniqueClassesNumber', label: 'Technology labs' },
   ];
 
   return (
@@ -40,15 +58,15 @@ const AddSchoolForm: React.FC = () => {
         onClick={() => navigate('/school')}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
       >
-        <ChevronRight className="w-4 h-4 rotate-180" />
-        <span className="font-medium">Back</span>
+        <ChevronRight className="w-4 h-4 rotate-180 rtl:rotate-0" />
+        <span className="font-medium">{t("Back")}</span>
       </button>
 
       <div className="bg-white rounded-2xl shadow-lg border border-gray-200">
         <PageHeader
           icon={SchoolIcon}
-          title={isEditing ? 'Edit School' : 'Add New School'}
-          subtitle="Configure the number of classes per type"
+          title={isEditing ? t('Edit School') : t('Add New School')}
+          subtitle={t("School details and how many rooms of each kind it has")}
           gradient="from-violet-600 to-purple-600"
         />
 
@@ -56,16 +74,33 @@ const AddSchoolForm: React.FC = () => {
           show={showSuccess}
           message={
             pickedSchool
-              ? 'School updated successfully!'
-              : 'School created successfully!'
+              ? t('School updated successfully!')
+              : t('School created successfully!')
           }
         />
 
         <div className="p-8 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {detailFields.map(({ name, label, type, required }) => (
+              <FormInput
+                key={name}
+                label={t(label)}
+                name={name}
+                type={type}
+                value={formData[name]}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                error={errors[name]}
+                required={required}
+                optional={!required}
+              />
+            ))}
+          </div>
+
           {/* Live total badge */}
           <div className="flex items-center justify-between bg-violet-50 border border-violet-200 rounded-xl px-5 py-3">
             <span className="text-sm font-medium text-violet-700">
-              Total Classes
+              {t("Total rooms")}
             </span>
             <span className="text-2xl font-bold text-violet-700">
               {totalClasses}
@@ -76,7 +111,7 @@ const AddSchoolForm: React.FC = () => {
             {classFields.map(({ name, label }) => (
               <FormInput
                 key={name}
-                label={label}
+                label={t(label)}
                 name={name}
                 type="number"
                 value={String(formData[name])}
@@ -88,10 +123,20 @@ const AddSchoolForm: React.FC = () => {
             ))}
           </div>
 
+          {showSuccess && roomSummary && (
+
+            <p role="status" className="text-sm text-violet-800 bg-violet-50 border border-violet-200 rounded-lg px-4 py-2">
+
+              {t("Rooms:")} {roomSummary}
+
+            </p>
+
+          )}
+
           <InfoBox
             variant="green"
-            title="Note"
-            message="These numbers define the capacity of your school. You can update them at any time."
+            title={t("Note")}
+            message={t("Saving creates the rooms to match these numbers (Salle 1, Labo Informatique 1…). Lowering a number asks before removing rooms. The timetable puts lab subjects only in their labs.")}
           />
 
           <div className="flex gap-4 mt-8 pt-6 border-t border-gray-200">
@@ -103,7 +148,7 @@ const AddSchoolForm: React.FC = () => {
               fullWidth
               icon={Save}
             >
-              {isSubmitting ? 'Saving...' : 'Save School'}
+              {isSubmitting ? t('Saving...') : t('Save School')}
             </Button>
             <Button
               variant="outline"
@@ -111,7 +156,7 @@ const AddSchoolForm: React.FC = () => {
               disabled={isSubmitting}
               icon={X}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
           </div>
         </div>

@@ -10,14 +10,22 @@ import {
   AlertCircle,
   Loader2,
   ChevronDown,
+  Star,
 } from 'lucide-react';
 import { Level } from '../types/levelTypes';
 import { Subject } from '../types/subjectTypes';
+import { CurriculumItem, ExamLengths, WEEK_LABELS, WeekType } from '../types/levelSubjectType';
+import { errorMessage } from '../utils/errors';
+import { t, tn } from '../i18n';
+
+type Plan = Omit<CurriculumItem, 'subjectId'>;
+const DEFAULT_PLAN: Plan = { hoursPerWeek: 2, week: 'EVERY', isMain: false, examMinutes: null };
+const minutesInput = (v: string) => (v === '' ? null : Math.max(15, Math.min(480, Number(v) || 15)));
 
 interface AssignSubjectsToLevelProps {
   level: Level;
   availableSubjects: Subject[];
-  onSave: (levelId: number, subjectIds: number[]) => Promise<void>;
+  onSave: (levelId: number, items: CurriculumItem[], exams: ExamLengths) => Promise<void>;
   onCancel: () => void;
   isLoading?: boolean;
 }
@@ -30,10 +38,11 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
   isLoading = false,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedSubjects, setSelectedSubjects] = useState<Set<number>>(
-    new Set(),
-  );
+  // subjectId → its hours and week in this level
+  const [selectedSubjects, setSelectedSubjects] = useState<Map<number, Plan>>(new Map());
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [exams, setExams] = useState<ExamLengths>({ mainExamMinutes: 120, secondaryExamMinutes: 60 });
   const [showSuccess, setShowSuccess] = useState(false);
   
   // Lazy loading states
@@ -43,8 +52,17 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
   // Initialize selected subjects from level data
   useEffect(() => {
     if (level?.levelSubjects) {
-      const subjectIds = level.levelSubjects.map((ls: any) => ls.subject.id);
-      setSelectedSubjects(new Set(subjectIds));
+      setSelectedSubjects(
+        new Map(
+          level.levelSubjects.map((ls) => [
+            ls.subject.id,
+            { hoursPerWeek: ls.hoursPerWeek, week: ls.week ?? 'EVERY', isMain: ls.isMain ?? false, examMinutes: ls.examMinutes ?? null },
+          ]),
+        ),
+      );
+    }
+    if (level) {
+      setExams({ mainExamMinutes: level.mainExamMinutes ?? 120, secondaryExamMinutes: level.secondaryExamMinutes ?? 60 });
     }
   }, [level]);
 
@@ -73,38 +91,46 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
   // Toggle subject selection
   const toggleSubject = (subjectId: number) => {
     setSelectedSubjects((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(subjectId)) {
-        newSet.delete(subjectId);
-      } else {
-        newSet.add(subjectId);
-      }
-      return newSet;
+      const next = new Map(prev);
+      if (next.has(subjectId)) next.delete(subjectId);
+      else next.set(subjectId, DEFAULT_PLAN);
+      return next;
     });
   };
+
+  const setPlan = (subjectId: number, change: Partial<Plan>) =>
+    setSelectedSubjects((prev) => new Map(prev).set(subjectId, { ...(prev.get(subjectId) ?? DEFAULT_PLAN), ...change }));
+
+  // periods a class of this level uses per week: A and B subjects share theirs
+  const plans = [...selectedSubjects.values()];
+  const hoursIn = (week: WeekType) => plans.filter((p) => p.week === week).reduce((n, p) => n + p.hoursPerWeek, 0);
+  const weekA = hoursIn('A');
+  const weekB = hoursIn('B');
+  const periodsPerWeek = hoursIn('EVERY') + Math.max(weekA, weekB);
 
   // Handle save
   const handleSave = async () => {
     if (!level?.id) return;
 
     setIsSaving(true);
+    setSaveError(null);
     try {
-      const subjectIds = Array.from(selectedSubjects);
-      await onSave(level.id, subjectIds);
+      const items = [...selectedSubjects].map(([subjectId, plan]) => ({ subjectId, ...plan }));
+      await onSave(level.id, items, exams);
 
       setShowSuccess(true);
       setTimeout(() => {
         onCancel();
       }, 1500);
     } catch (error) {
-      console.error('Failed to assign subjects:', error);
+      setSaveError(errorMessage(error, 'Saving the subjects failed'));
     } finally {
       setIsSaving(false);
     }
   };
 
   // Get branch style
-  const getBranchStyle = (branch?: string) => {
+  const getBranchStyle = (branch?: string | null) => {
     const styles = {
       informatique: 'from-blue-500 to-blue-600',
       science: 'from-green-500 to-green-600',
@@ -119,8 +145,8 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
     );
   };
 
-  const formatBranch = (branch?: string) => {
-    if (!branch) return 'General';
+  const formatBranch = (branch?: string | null) => {
+    if (!branch) return t('General');
     return branch.charAt(0).toUpperCase() + branch.slice(1);
   };
 
@@ -134,10 +160,10 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
           </div>
           <div className="space-y-2">
             <h3 className="text-lg font-semibold text-slate-900">
-              Loading data...
+              {t('Loading data...')}
             </h3>
             <p className="text-sm text-slate-600">
-              Please wait while we fetch the information
+              {t('Please wait while we fetch the information')}
             </p>
           </div>
         </div>
@@ -155,8 +181,8 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
               onClick={onCancel}
               className="flex items-center gap-2 text-slate-600 hover:text-slate-900 transition-colors"
             >
-              <ChevronLeft className="w-5 h-5" />
-              <span className="font-medium">Back to Levels</span>
+              <ChevronLeft className="w-5 h-5 rtl:rotate-180" />
+              <span className="font-medium">{t('Back to Levels')}</span>
             </button>
             <div className="flex items-center gap-3 w-full sm:w-auto">
               <span className="text-sm text-slate-500">
@@ -171,13 +197,13 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
                 {isSaving ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Saving...
+                    {t('Saving...')}
                   </>
                 ) : (
                   <>
                     <Save className="w-4 h-4" />
-                    <span className="hidden sm:inline">Save Changes</span>
-                    <span className="sm:hidden">Save</span>
+                    <span className="hidden sm:inline">{t('Save Changes')}</span>
+                    <span className="sm:hidden">{t('Save')}</span>
                   </>
                 )}
               </button>
@@ -195,27 +221,32 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
             </div>
             <div className="min-w-0">
               <h1 className="text-lg sm:text-2xl font-bold text-slate-900 truncate">
-                Assign Subjects to Level {level?.levelNumber}
+                {t('Assign Subjects to Level {n}', { n: level?.levelNumber ?? '' })}
               </h1>
               <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Branch: {formatBranch(level?.branch)} • Capacity:{' '}
-                {level?.minStudents || 0} - {level?.maxStudents || 0} students
+                {t('Branch: {branch} • Capacity: {min} - {max} students', { branch: formatBranch(level?.branch), min: level?.minStudents || 0, max: level?.maxStudents || 0 })}
               </p>
             </div>
           </div>
         </div>
 
+        {saveError && (
+          <div role="alert" className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
+            {saveError}
+          </div>
+        )}
+
         {/* Success Message */}
         {showSuccess && (
-          <div className="bg-green-50 border-l-4 border-green-500 rounded-lg p-4 shadow-sm animate-in slide-in-from-top-2">
+          <div className="bg-green-50 border-s-4 border-green-500 rounded-lg p-4 shadow-sm animate-in slide-in-from-top-2">
             <div className="flex items-center gap-3">
               <Check className="w-5 h-5 text-green-600 flex-shrink-0" />
               <div>
                 <h3 className="text-sm font-semibold text-green-900">
-                  Subjects Assigned Successfully!
+                  {t('Subjects Assigned Successfully!')}
                 </h3>
                 <p className="text-sm text-green-700 mt-1">
-                  Redirecting back to levels list...
+                  {t('Redirecting back to levels list...')}
                 </p>
               </div>
             </div>
@@ -229,18 +260,18 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
               {/* Search Bar */}
               <div className="p-4 border-b border-slate-200 bg-slate-50">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                  <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                   <input
                     type="text"
-                    placeholder="Search subjects by name or code..."
+                    placeholder={t('Search subjects by name or code...')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                    className="w-full ps-10 pe-4 py-2.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                   />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -253,18 +284,16 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
                 <div className="mb-4">
                   <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
                     <BookOpen className="w-5 h-5 text-slate-600" />
-                    Available Subjects
+                    {t('Available Subjects')}
                   </h2>
                   <p className="text-sm text-slate-500 mt-1">
                     {searchQuery ? (
                       <>
-                        Showing {visibleSubjects.length} of{' '}
-                        {filteredSubjects.length} matching subjects
+                        {t('Showing {shown} of {total} matching subjects', { shown: visibleSubjects.length, total: filteredSubjects.length })}
                       </>
                     ) : (
                       <>
-                        Showing {visibleSubjects.length} of{' '}
-                        {availableSubjects.length} total subjects
+                        {t('Showing {shown} of {total} subjects', { shown: visibleSubjects.length, total: availableSubjects.length })}
                       </>
                     )}
                   </p>
@@ -279,7 +308,7 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
                           <button
                             key={subject.id}
                             onClick={() => toggleSubject(subject.id)}
-                            className={`group relative p-4 rounded-lg border-2 transition-all text-left ${
+                            className={`group relative p-4 rounded-lg border-2 transition-all text-start ${
                               isSelected
                                 ? 'border-blue-500 bg-blue-50 shadow-md'
                                 : 'border-slate-200 bg-white hover:border-blue-300 hover:shadow-sm'
@@ -292,7 +321,7 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
                           >
                             {/* Selection Indicator */}
                             <div
-                              className={`absolute top-3 right-3 w-6 h-6 rounded-full flex items-center justify-center transition-all ${
+                              className={`absolute top-3 end-3 w-6 h-6 rounded-full flex items-center justify-center transition-all ${
                                 isSelected
                                   ? 'bg-blue-600 scale-100'
                                   : 'bg-slate-200 scale-0 group-hover:scale-100'
@@ -306,7 +335,7 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
                             </div>
 
                             {/* Subject Info */}
-                            <div className="flex items-start gap-3 pr-8">
+                            <div className="flex items-start gap-3 pe-8">
                               <div
                                 className={`w-12 h-12 rounded-lg bg-gradient-to-br ${getBranchStyle(
                                   level?.branch,
@@ -325,7 +354,7 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
                                   {subject.name}
                                 </h3>
                                 <p className="text-xs text-slate-500">
-                                  Code: {subject.code}
+                                  {t('Code')}: {subject.code}
                                 </p>
                               </div>
                             </div>
@@ -352,15 +381,15 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
                     <BookOpen className="w-12 h-12 text-slate-300 mx-auto mb-3" />
                     <p className="text-slate-500 font-medium">
                       {searchQuery
-                        ? 'No subjects match your search'
-                        : 'No subjects available'}
+                        ? t('No subjects match your search')
+                        : t('No subjects available')}
                     </p>
                     {searchQuery && (
                       <button
                         onClick={() => setSearchQuery('')}
                         className="mt-3 text-sm text-blue-600 hover:text-blue-700 font-medium"
                       >
-                        Clear search
+                        {t('Clear search')}
                       </button>
                     )}
                   </div>
@@ -375,13 +404,53 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
               <div className="p-4 border-b border-slate-200 bg-gradient-to-r from-blue-50 to-indigo-50">
                 <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
                   <Check className="w-5 h-5 text-blue-600" />
-                  Selected Subjects
+                  {t('Selected Subjects')}
                 </h2>
                 <p className="text-sm text-slate-600 mt-1">
-                  {selectedSubjects.size} subject
-                  {selectedSubjects.size !== 1 ? 's' : ''} assigned to this
-                  level
+                  {tn(selectedSubjects.size, '{n} subject assigned to this level', '{n} subjects assigned to this level')} ·{' '}
+                  {t('{n} periods a week', { n: periodsPerWeek })}
                 </p>
+                <div className="grid grid-cols-2 gap-2 mt-3">
+                  <label className="text-xs text-slate-600">
+                    <span className="block font-semibold mb-1">{t('Main subject exam (min)')}</span>
+                    <input
+                      type="number"
+                      name="mainExamMinutes"
+                      min={15}
+                      max={480}
+                      step={15}
+                      value={exams.mainExamMinutes}
+                      onChange={(e) => setExams({ ...exams, mainExamMinutes: minutesInput(e.target.value) ?? 120 })}
+                      className="w-full px-2 py-1 border border-slate-300 rounded-md text-sm bg-white"
+                    />
+                  </label>
+                  <label className="text-xs text-slate-600">
+                    <span className="block font-semibold mb-1">{t('Other subject exam (min)')}</span>
+                    <input
+                      type="number"
+                      name="secondaryExamMinutes"
+                      min={15}
+                      max={480}
+                      step={15}
+                      value={exams.secondaryExamMinutes}
+                      onChange={(e) => setExams({ ...exams, secondaryExamMinutes: minutesInput(e.target.value) ?? 60 })}
+                      className="w-full px-2 py-1 border border-slate-300 rounded-md text-sm bg-white"
+                    />
+                  </label>
+                </div>
+                <p className="text-xs text-slate-500 mt-2">
+                  <Star className="inline w-3 h-3 text-amber-500 fill-amber-500" />{' '}
+                  {t('marks a main subject (e.g. Maths and Physics in bac Math): its exams come first and last longer.')}
+                </p>
+                <p className="text-xs text-slate-500 mt-2">
+                  {t("Set each subject's hours. Week A and Week B subjects alternate in the same periods: e.g. Islamic (A) one week, Art (B) the next.")}
+                </p>
+                {(weekA > 0 || weekB > 0) && weekA !== weekB && (
+                  <p role="status" className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2 mt-2">
+                    {t('Week A has {a} h and week B {b} h:', { a: weekA, b: weekB })}{' '}
+                    {tn(Math.abs(weekA - weekB), '{n} period stays free in week {week}.', '{n} periods stay free in week {week}.', { week: weekA < weekB ? 'A' : 'B' })}
+                  </p>
+                )}
               </div>
 
               <div className="p-4 max-h-[500px] overflow-y-auto">
@@ -389,16 +458,19 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
                   <div className="space-y-2">
                     {availableSubjects
                       .filter((subject) => selectedSubjects.has(subject.id))
-                      .map((subject, index) => (
+                      .map((subject, index) => {
+                        const plan = selectedSubjects.get(subject.id) ?? DEFAULT_PLAN;
+                        return (
                         <div
                           key={subject.id}
-                          className="group flex items-center justify-between p-3 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
+                          className="group p-3 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
                           style={{
                             animation: `fadeIn 0.2s ease-in-out ${
                               index * 0.05
                             }s backwards`,
                           }}
                         >
+                          <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3 flex-1 min-w-0">
                             <div
                               className={`w-10 h-10 rounded-lg bg-gradient-to-br ${getBranchStyle(
@@ -419,21 +491,72 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
                           <button
                             onClick={() => toggleSubject(subject.id)}
                             className="p-1.5 text-red-600 hover:bg-red-100 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
-                            aria-label={`Remove ${subject.name}`}
+                            aria-label={t('Remove {name}', { name: subject.name })}
                           >
                             <X className="w-4 h-4" />
                           </button>
+                          </div>
+                          <div className="flex items-center gap-2 mt-2 ps-[52px]">
+                            <button
+                              type="button"
+                              aria-label={t('{name} is a main subject', { name: subject.name })}
+                              aria-pressed={plan.isMain}
+                              title={plan.isMain ? t('Main subject') : t('Mark as a main subject')}
+                              onClick={() => setPlan(subject.id, { isMain: !plan.isMain })}
+                              className={`p-1 rounded-md border ${plan.isMain ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-300'}`}
+                            >
+                              <Star className={`w-4 h-4 ${plan.isMain ? 'text-amber-500 fill-amber-500' : 'text-slate-400'}`} />
+                            </button>
+                            <label className="flex items-center gap-1 text-xs text-slate-600">
+                              <input
+                                type="number"
+                                min={1}
+                                max={40}
+                                aria-label={t('Hours of {name}', { name: subject.name })}
+                                value={plan.hoursPerWeek}
+                                onChange={(e) => setPlan(subject.id, { hoursPerWeek: Math.max(1, Math.min(40, Number(e.target.value) || 1)) })}
+                                className="w-14 px-2 py-1 border border-slate-300 rounded-md text-sm bg-white"
+                              />
+                              {t('h')}
+                            </label>
+                            <select
+                              aria-label={t('Week of {name}', { name: subject.name })}
+                              value={plan.week}
+                              onChange={(e) => setPlan(subject.id, { week: e.target.value as WeekType })}
+                              className="flex-1 px-2 py-1 border border-slate-300 rounded-md text-sm bg-white"
+                            >
+                              {(Object.keys(WEEK_LABELS) as WeekType[]).map((w) => (
+                                <option key={w} value={w}>{t(WEEK_LABELS[w])}</option>
+                              ))}
+                            </select>
+                          </div>
+                          <label className="flex items-center gap-1 mt-1.5 ps-[52px] text-xs text-slate-600">
+                            {t('Exam')}
+                            <input
+                              type="number"
+                              min={15}
+                              max={480}
+                              step={15}
+                              aria-label={t('Exam minutes of {name}', { name: subject.name })}
+                              placeholder={String(plan.isMain ? exams.mainExamMinutes : exams.secondaryExamMinutes)}
+                              value={plan.examMinutes ?? ''}
+                              onChange={(e) => setPlan(subject.id, { examMinutes: minutesInput(e.target.value) })}
+                              className="w-16 px-2 py-0.5 border border-slate-300 rounded-md text-xs bg-white"
+                            />
+                            {t('min')} {plan.examMinutes === null && <span className="text-slate-400">{t('(level default)')}</span>}
+                          </label>
                         </div>
-                      ))}
+                        );
+                      })}
                   </div>
                 ) : (
                   <div className="text-center py-12">
                     <AlertCircle className="w-12 h-12 text-slate-300 mx-auto mb-3" />
                     <p className="text-sm text-slate-500 font-medium">
-                      No subjects selected yet
+                      {t('No subjects selected yet')}
                     </p>
                     <p className="text-xs text-slate-400 mt-1">
-                      Click on subjects from the left to add them
+                      {t('Click on subjects from the left to add them')}
                     </p>
                   </div>
                 )}
@@ -447,13 +570,13 @@ const AssignSubjectsToLevel: React.FC<AssignSubjectsToLevelProps> = ({
                       <p className="text-2xl font-bold text-blue-600">
                         {selectedSubjects.size}
                       </p>
-                      <p className="text-xs text-slate-600 mt-1">Selected</p>
+                      <p className="text-xs text-slate-600 mt-1">{t('Selected')}</p>
                     </div>
                     <div className="text-center p-3 bg-white rounded-lg border border-slate-200">
                       <p className="text-2xl font-bold text-green-600">
                         {availableSubjects.length - selectedSubjects.size}
                       </p>
-                      <p className="text-xs text-slate-600 mt-1">Available</p>
+                      <p className="text-xs text-slate-600 mt-1">{t('Available')}</p>
                     </div>
                   </div>
                 </div>

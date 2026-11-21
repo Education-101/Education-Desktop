@@ -1,4 +1,5 @@
 import React from "react";
+import { t } from '../i18n';
 
 interface FormSelectProps {
   label: string;
@@ -51,7 +52,7 @@ const FormSelect: React.FC<FormSelectProps> = ({
           </option>
         ))}
       </select>
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-2 text-sm text-red-600">{t(error)}</p>}
     </div>
   );
 };

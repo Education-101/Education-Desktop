@@ -1,5 +1,7 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { School, SchoolFormData } from '../types/schoolTypes';
+import { errorMessage } from '../utils/errors';
+import { t } from '../i18n';
 
 /* ── FETCH ──────────────────────────────────────────────────────────────── */
 export const fetchSchool = createAsyncThunk<School[]>(
@@ -8,10 +10,10 @@ export const fetchSchool = createAsyncThunk<School[]>(
     try {
       const result = await window.api.getSchool();
       if (!result.success)
-        return rejectWithValue(result.error || 'Failed to fetch schools');
+        return rejectWithValue(result.error || t('Failed to fetch schools'));
       return result.data as School[];
-    } catch (err: any) {
-      return rejectWithValue(err.message || 'Fetch schools failed');
+    } catch (err) {
+      return rejectWithValue(errorMessage(err, 'Fetch schools failed'));
     }
   },
 );
@@ -23,10 +25,10 @@ export const createSchool = createAsyncThunk<School, SchoolFormData>(
     try {
       const result = await window.api.createSchool(data);
       if (!result.success)
-        return rejectWithValue(result.error || 'Create school failed');
+        return rejectWithValue(result.error || t('Create school failed'));
       return result.data as School;
-    } catch (err: any) {
-      return rejectWithValue(err.message || 'Create school failed');
+    } catch (err) {
+      return rejectWithValue(errorMessage(err, 'Create school failed'));
     }
   },
 );
@@ -39,10 +41,10 @@ export const updateSchool = createAsyncThunk<
   try {
     const result = await window.api.updateSchool(id, data);
     if (!result.success)
-      return rejectWithValue(result.error || 'Update school failed');
+      return rejectWithValue(result.error || t('Update school failed'));
     return result.data as School;
-  } catch (err: any) {
-    return rejectWithValue(err.message || 'Update school failed');
+  } catch (err) {
+    return rejectWithValue(errorMessage(err, 'Update school failed'));
   }
 });
 
@@ -53,10 +55,10 @@ export const deleteSchool = createAsyncThunk<boolean, number>(
     try {
       const result = await window.api.deleteSchool(id);
       if (!result.success)
-        return rejectWithValue(result.error || 'Delete school failed');
+        return rejectWithValue(result.error || t('Delete school failed'));
       return true;
-    } catch (err: any) {
-      return rejectWithValue(err.message || 'Delete school failed');
+    } catch (err) {
+      return rejectWithValue(errorMessage(err, 'Delete school failed'));
     }
   },
 );

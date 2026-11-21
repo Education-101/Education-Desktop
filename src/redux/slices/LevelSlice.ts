@@ -1,9 +1,12 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { Level } from '../../types/levelTypes';
+import { Level, LevelSummary } from '../../types/levelTypes';
+import type { LevelSubject } from '../../types/levelSubjectType';
 import { assignLevelSubjects, createLevel, deleteLevel, fetchLevels, updateLevel } from '../../api/level';
+import { t } from '../../i18n';
 
 
 interface LevelState {
+  summary: LevelSummary;
   levels: Level[];
   pagination: {
     currentPage: number;
@@ -14,7 +17,7 @@ interface LevelState {
   loading: boolean;
   error: string | null;
   pickedLevel: Level | null;
-  subjectsAssignedToLevel:any
+  subjectsAssignedToLevel: LevelSubject[] | null;
 }
 
 const initialState: LevelState = {
@@ -23,6 +26,7 @@ const initialState: LevelState = {
   loading: false,
   error: null,
   pickedLevel: null,
+  summary: { totalStudents: 0, subjectsAssigned: 0, classFillPercent: 0 },
   subjectsAssignedToLevel:null
 };
 
@@ -48,10 +52,11 @@ const LevelSlice = createSlice({
         state.loading = false;
         state.levels = action.payload.data || [];
         state.pagination = action.payload.pagination || initialState.pagination;
+        state.summary = action.payload.summary ?? initialState.summary;
       })
       .addCase(fetchLevels.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || 'Fetch failed';
+        state.error = (action.payload as string | undefined) || action.error.message || t('Fetch failed');
       })
       /** assign Subjects to level **/
       .addCase(assignLevelSubjects.pending, (state) => {
@@ -64,7 +69,7 @@ const LevelSlice = createSlice({
       })
       .addCase(assignLevelSubjects.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || 'assign subjects to level failed';
+        state.error = (action.payload as string | undefined) || action.error.message || 'assign subjects to level failed';
       })
 
       /** create Level **/
@@ -77,7 +82,7 @@ const LevelSlice = createSlice({
       })
       .addCase(createLevel.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || 'Create failed';
+        state.error = (action.payload as string | undefined) || action.error.message || t('Create failed');
       })
 
       /** update Level **/
@@ -90,7 +95,7 @@ const LevelSlice = createSlice({
       })
       .addCase(updateLevel.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || 'Update failed';
+        state.error = (action.payload as string | undefined) || action.error.message || t('Update failed');
       })
 
       /** delete Level **/
@@ -115,7 +120,7 @@ const LevelSlice = createSlice({
       })
       .addCase(deleteLevel.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || 'Delete failed';
+        state.error = (action.payload as string | undefined) || action.error.message || t('Delete failed');
       });
   },
 });

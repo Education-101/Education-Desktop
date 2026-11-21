@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { levelSchema } from '../utils/validationSchema';
-import { branchType, Level, LevelFormData } from '../types/levelTypes';
+import { Level, LevelFormData } from '../types/levelTypes';
+import { CurriculumItem, ExamLengths } from '../types/levelSubjectType';
 import { FormErrors } from '../types/types';
 import {
   assignLevelSubjects,
@@ -11,6 +12,9 @@ import {
 } from '../api/level';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { pickLevel } from '../redux/slices/LevelSlice';
+import { errorMessage } from '../utils/errors';
+import { ValidationError } from 'yup';
+import { t } from '../i18n';
 interface UseLevelFormProps {
   initialData?: Level |null; // For edit mode
   pageSize?: number;
@@ -22,42 +26,53 @@ export const useLevelForm = ({
   search = '',
 }: UseLevelFormProps) => {
   const dispatch = useAppDispatch();
+  const currentSchoolId = useAppSelector((state) => state.school.currentSchoolId);
   const {
     levels,
     loading,
     pagination: reduxPagination,
     error: apiError,
   } = useAppSelector((state) => state.levels);
-const [formData, setFormData] = useState<LevelFormData>(() => {
-  if (initialData) {
-    // Map Level to LevelFormData, providing defaults for missing optional fields
+  const [formData, setFormData] = useState<LevelFormData>(() => {
+    if (initialData) {
+      // keep empty values empty — never invent a section or student numbers
+      return {
+        levelNumber: initialData.levelNumber,
+        branch: initialData.branch ?? '',
+        minStudents: initialData.minStudents ?? null,
+        maxStudents: initialData.maxStudents ?? null,
+        totalStudents: initialData.totalStudents ?? null,
+      };
+    }
+    // default form for create mode
     return {
-      levelNumber: initialData.levelNumber,
-      branch: initialData.branch ?? branchType.INFORMATIQUE, // provide default if undefined
-      minStudents: initialData.minStudents ?? 10,
-      maxStudents: initialData.maxStudents ?? 30,
-      totalStudents: initialData.totalStudents ?? 0,
+      levelNumber: 1,
+      branch: '',
+      minStudents: 15,
+      maxStudents: 30,
+      totalStudents: null,
     };
-  }
-  // default form for create mode
-  return {
-    levelNumber: 1,
-    branch: branchType.INFORMATIQUE,
-    minStudents: 10,
-    maxStudents: 30,
-    totalStudents: 0,
-  };
-});
+  });
 
   const [errors, setErrors] = useState<FormErrors<LevelFormData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  // build the level's classes from its total students after saving
+  const [buildClasses, setBuildClasses] = useState(true);
+  const [buildSummary, setBuildSummary] = useState<string | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
 
+  // ref so refreshList() reloads the page the user is on now, not the one
+  // that was current when the callback was created
+  const currentPageRef = useRef(reduxPagination.currentPage);
+  currentPageRef.current = reduxPagination.currentPage;
+
   const refreshList = useCallback(
-    (page = reduxPagination.currentPage) => {
+    (page = currentPageRef.current) => {
+      if (!currentSchoolId) return; // nothing to list until a school exists
       dispatch(fetchLevels({ page, pageSize, search }));
     },
-    [dispatch, pageSize, search],
+    [dispatch, pageSize, search, currentSchoolId],
   );
     const pickLevlState = async (level: Level) => {
       dispatch(pickLevel(level));
@@ -68,9 +83,9 @@ const [formData, setFormData] = useState<LevelFormData>(() => {
       await levelSchema.validate(formData, { abortEarly: false });
       setErrors({});
       return true;
-    } catch (err: any) {
+    } catch (err) {
       const validationErrors: FormErrors<LevelFormData> = {};
-      err.inner?.forEach((error: any) => {
+      (err instanceof ValidationError ? err.inner : []).forEach((error) => {
         if (error.path)
           validationErrors[error.path as keyof FormErrors<LevelFormData>] =
             error.message;
@@ -93,7 +108,7 @@ const [formData, setFormData] = useState<LevelFormData>(() => {
         name === 'maxStudents' ||
         name === 'totalStudents'
           ? value === ''
-            ? undefined // clear field when empty
+            ? null // cleared field = not set
             : Number(value) // convert numeric fields
           : value, // leave strings as-is
     }));
@@ -107,30 +122,55 @@ const [formData, setFormData] = useState<LevelFormData>(() => {
     try {
       await levelSchema.validateAt(name, formData);
       setErrors((prev) => ({ ...prev, [name]: undefined }));
-    } catch (err: any) {
-      setErrors((prev) => ({ ...prev, [name]: err.message }));
+    } catch (err) {
+      setErrors((prev) => ({ ...prev, [name]: errorMessage(err) }));
     }
   };
 
   // Handle form submit
   const handleSubmit = async (e?: React.FormEvent) => {
-    console.log('working ....', initialData?.id);
     e?.preventDefault();
+    setSubmitError(null);
+    setBuildSummary(null);
     const isValid = await validateForm();
-    console.log(isValid, 'isValid');
-    if (!isValid) return; // Stop if there are errors
+    if (!isValid) {
+      setSubmitError(t('Please correct the highlighted fields.'));
+      return;
+    }
     setIsSubmitting(true);
     try {
       const action = initialData?.id
         ? updateLevel({ id: initialData.id, ...formData })
         : createLevel(formData);
 
-      await dispatch(action).unwrap();
+      const saved = await dispatch(action).unwrap();
+      const levelId = initialData?.id ?? (saved as Level).id;
+
+      // create / rebalance the level's classes from its student numbers
+      if (buildClasses && formData.totalStudents && formData.maxStudents) {
+        const built = await window.api.buildLevelClasses(levelId);
+        if (built.success) {
+          const { create, classes, warnings } = built.data as {
+            create: string[];
+            classes: { studentCount: number }[];
+            warnings: string[];
+          };
+          setBuildSummary(
+            [
+              create.length ? t('Created classes {names}.', { names: create.join(', ') }) : t('No new classes needed.'),
+              `${classes.length} classes of ${classes.map((c) => c.studentCount).join(', ')} students.`,
+              ...warnings,
+            ].join(' '),
+          );
+        } else {
+          setSubmitError(t('Level saved, but its classes were not built: {error}', { error: built.error }));
+        }
+      }
 
       setShowSuccess(true);
       refreshList();
-    } catch (err: any) {
-      console.error('API Submit failed', err);
+    } catch (err) {
+      setSubmitError(errorMessage(err));
     } finally {
       setIsSubmitting(false);
     }
@@ -138,27 +178,21 @@ const [formData, setFormData] = useState<LevelFormData>(() => {
 
   // handle delete
   const handleDelete = async (id: number) => {
-    if (!window.confirm('Delete this level?')) return;
+    if (!window.confirm(t('Delete this level?'))) return;
     await dispatch(deleteLevel(id)).unwrap();
   };
-const handleAssignSubjectsToLevel = async (
-  levelId: number,
-  selectedSubjects: number[]
-) => {
-  dispatch(
-    assignLevelSubjects({
-      levelId,
-      subjects: selectedSubjects,
-    })
-  );
-
-
-
+  /** Save a level's subjects (hours, week, main) and exam lengths; throws the server's message. */
+  const handleAssignSubjectsToLevel = async (levelId: number, items: CurriculumItem[], exams: ExamLengths) => {
+    await dispatch(assignLevelSubjects({ levelId, items, ...exams })).unwrap();
   };
   return {
     formData,
     errors,
     isSubmitting,
+    submitError,
+    buildClasses,
+    setBuildClasses,
+    buildSummary,
     showSuccess,
     levels,
     loading,

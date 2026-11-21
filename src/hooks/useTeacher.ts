@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { Teacher, TeacherFormData } from '../types/teacherType';
 import { FormErrors } from '../types/types';
 import { teacherSchema } from '../utils/validationSchema';
@@ -10,6 +10,9 @@ import {
   updateTeacher,
 } from "../api/teacher";
 import { pickTeacher } from '../redux/slices/TeacherSlice';
+import { errorMessage } from '../utils/errors';
+import { ValidationError } from 'yup';
+import { t } from '../i18n';
 interface UseTeacherFormProps {
   initialData?: Teacher |null; // For edit mode
   pageSize?: number;
@@ -21,6 +24,7 @@ export const useTeacherForm = ({
   search = "",
 }: UseTeacherFormProps) => {
   const dispatch = useAppDispatch();
+  const currentSchoolId = useAppSelector((state) => state.school.currentSchoolId);
 
   // Fix: Ensure selector matches your slice name (usually 'teacher' not 'teachers')
   const {
@@ -41,6 +45,7 @@ export const useTeacherForm = ({
   );
   const [errors, setErrors] = useState<FormErrors<TeacherFormData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
   const [showAssignModal, setShowAssignModal] = useState(false); // Added missing state
   const [savedTeacherId, setSavedTeacherId] = useState<number | null>(null);
@@ -48,11 +53,17 @@ export const useTeacherForm = ({
     initialData?.name || "",
   );
 
+  // ref so refreshList() reloads the page the user is on now, not the one
+  // that was current when the callback was created
+  const currentPageRef = useRef(reduxPagination.currentPage);
+  currentPageRef.current = reduxPagination.currentPage;
+
   const refreshList = useCallback(
-    (page = reduxPagination.currentPage) => {
+    (page = currentPageRef.current) => {
+      if (!currentSchoolId) return; // nothing to list until a school exists
       dispatch(fetchTeachers({ page, pageSize, search }));
     },
-    [dispatch, pageSize, search],
+    [dispatch, pageSize, search, currentSchoolId],
   );
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -75,9 +86,9 @@ export const useTeacherForm = ({
       await teacherSchema.validate(formData, { abortEarly: false });
       setErrors({});
       return true;
-    } catch (err: any) {
+    } catch (err) {
       const validationErrors: FormErrors<TeacherFormData> = {};
-      err.inner?.forEach((error: any) => {
+      (err instanceof ValidationError ? err.inner : []).forEach((error) => {
         if (error.path) {
           validationErrors[error.path as keyof FormErrors<TeacherFormData>] =
             error.message;
@@ -93,15 +104,19 @@ export const useTeacherForm = ({
     try {
       await teacherSchema.validateAt(name, formData);
       setErrors((prev) => ({ ...prev, [name]: undefined }));
-    } catch (err: any) {
-      setErrors((prev) => ({ ...prev, [name]: err.message }));
+    } catch (err) {
+      setErrors((prev) => ({ ...prev, [name]: errorMessage(err) }));
     }
   };
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
+    setSubmitError(null);
     const isValid = await validateForm();
-    if (!isValid) return; // Stop if there are errors
+    if (!isValid) {
+      setSubmitError(t('Please correct the highlighted fields.'));
+      return;
+    }
     setIsSubmitting(true);
     try {
       const action = initialData?.id
@@ -116,15 +131,15 @@ export const useTeacherForm = ({
       }
       setShowSuccess(true);
       refreshList();
-    } catch (err: any) {
-      console.error("API Submit failed", err);
+    } catch (err) {
+      setSubmitError(errorMessage(err));
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm("Delete this teacher?")) return;
+    if (!window.confirm(t("Delete this teacher?"))) return;
     await dispatch(deleteTeacher(id)).unwrap();
   };
   const pickTeacherState = async (teacher: Teacher) => {
@@ -134,6 +149,7 @@ export const useTeacherForm = ({
     formData,
     errors,
     isSubmitting,
+    submitError,
     showSuccess,
     showAssignModal, // Now returned
     setShowAssignModal, // Now returned

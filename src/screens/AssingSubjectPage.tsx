@@ -8,6 +8,9 @@ import { fetchSubjects } from '../api/subject'; // Add this import
 import AssignSubjectsToLevel from '../components/AssignSubjectToLevel';
 import { useLevelForm } from '../hooks/useLevel';
 import LoadingScreen from '../components/LoadingScreen';
+import { errorMessage } from '../utils/errors';
+import { CurriculumItem, ExamLengths } from '../types/levelSubjectType';
+import { t } from '../i18n';
 
 const AssignSubjectsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -29,19 +32,8 @@ const AssignSubjectsPage: React.FC = () => {
       setError(null);
 
       try {
-        // 1. Get level data
-        if (pickedLevel && pickedLevel.id === Number(id)) {
-          setLevel(pickedLevel);
-        } else {
-          const foundLevel = levels.find((l) => l.id === Number(id));
-          if (foundLevel) {
-            setLevel(foundLevel);
-          } else {
-            throw new Error('Level not found');
-          }
-        }
-
-        // 2. Fetch ALL subjects (without pagination limit)
+        // The level itself is resolved by the effect below.
+        // Fetch ALL subjects (without pagination limit)
         // Using a large pageSize to get all subjects
         await dispatch(
           fetchSubjects({
@@ -51,9 +43,9 @@ const AssignSubjectsPage: React.FC = () => {
           }),
         ).unwrap();
 
-      } catch (err: any) {
+      } catch (err) {
         console.error('Failed to load data:', err);
-        setError(err.message || 'Failed to load data');
+        setError(errorMessage(err, 'Failed to load data'));
       } finally {
         setLoading(false);
       }
@@ -62,7 +54,7 @@ const AssignSubjectsPage: React.FC = () => {
     if (id) {
       loadData();
     }
-  }, [id, dispatch]); // Removed pickedLevel and levels from dependencies to avoid infinite loops
+  }, [id, dispatch]);
 
   // Update level when pickedLevel or levels change
   useEffect(() => {
@@ -72,18 +64,16 @@ const AssignSubjectsPage: React.FC = () => {
       const foundLevel = levels.find((l) => l.id === Number(id));
       if (foundLevel) {
         setLevel(foundLevel);
+      } else if (levels.length > 0) {
+        setError(t('Level not found'));
       }
     }
   }, [pickedLevel, levels, id]);
 
   // Handle save assignments
-  const handleSaveAssignments = async (
-    levelId: number,
-    subjectIds: number[],
-  ) => {
+  const handleSaveAssignments = async (levelId: number, items: CurriculumItem[], exams: ExamLengths) => {
     try {
-      console.log('Assigning subjects:', { levelId, subjectIds });
-      await handleAssignSubjectsToLevel(levelId, subjectIds);
+      await handleAssignSubjectsToLevel(levelId, items, exams);
 
       // Refresh levels to get updated data
       await dispatch(
@@ -91,7 +81,7 @@ const AssignSubjectsPage: React.FC = () => {
       ).unwrap();
 
       return Promise.resolve();
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to assign subjects:', err);
       throw err;
     }
@@ -107,8 +97,8 @@ const AssignSubjectsPage: React.FC = () => {
     return (
       <LoadingScreen
         Icon={BookOpen}
-        title="Loading level data..."
-        message="Please wait while we fetch the information"
+        title={t("Loading level data...")}
+        message={t("Please wait while we fetch the information")}
       />
     );
   }
@@ -124,17 +114,17 @@ const AssignSubjectsPage: React.FC = () => {
             </div>
             <div>
               <h3 className="text-lg font-semibold text-slate-900 mb-2">
-                Failed to Load Data
+                {t("Failed to load data")}
               </h3>
               <p className="text-sm text-slate-600">
-                {error || 'Level not found. Please try again.'}
+                {error || t('Level not found. Please try again.')}
               </p>
             </div>
             <button
               onClick={handleCancel}
               className="px-6 py-2.5 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors shadow-md hover:shadow-lg"
             >
-              Back to Levels
+              {t("Back to Levels")}
             </button>
           </div>
         </div>

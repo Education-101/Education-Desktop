@@ -11,38 +11,81 @@ import {
   BookOpen,
   LucideIcon,
   SchoolIcon,
+  LogOut,
+  UserCog,
+  AlertTriangle,
+  DoorOpen,
+  Clock,
+  ClipboardList,
+  Contact,
+  MessageSquareWarning,
+  Wrench,
 } from "lucide-react";
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
+import { logout } from '../api/auth';
+import { t } from '../i18n';
+import { useInbox } from '../hooks/useInbox';
 
 interface MenuItem {
   id: string;
   path: string;
   icon: LucideIcon;
   label: string;
+  /** a count to show next to the label (new items) */
+  badge?: number;
+  /** red for problems; orange (default) for new items */
+  badgeTone?: 'red' | 'orange';
+  /** starts a group of the menu, with this heading above it */
+  section?: string;
 }
 
 const Sidebar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((s) => s.auth.user);
+  const isSuperAdmin = user?.role === 'SUPER_ADMIN';
+  const inbox = useInbox();
+  // first letter of the first two words, ignoring "(Owner)"-style decorations
+  const initials =
+    (user?.name ?? '')
+      .split(/\s+/)
+      .map((part) => part.match(/\p{L}/u)?.[0] ?? '')
+      .join('')
+      .slice(0, 2)
+      .toUpperCase() || '?';
 
+  // in the order the school works through them; the two class-life inboxes after Exams
   const menuItems: MenuItem[] = [
-    { id: 'dashboard', path: '/', icon: LayoutDashboard, label: 'Dashboard' },
-    { id: 'teachers', path: '/teachers', icon: Users, label: 'Teachers' },
-    { id: 'subjects', path: '/subjects', icon: BookMarked, label: 'Subjects' },
-    { id: 'levels', path: '/levels', icon: School, label: 'Levels' },
+    { id: 'dashboard', path: '/', icon: LayoutDashboard, label: t('Dashboard') },
     {
-      id: 'classeroom',
-      path: '/classeroom',
-      icon: GraduationCap,
-      label: 'Classes Room',
+      id: 'issues',
+      path: '/issues',
+      icon: AlertTriangle,
+      label: t('Issues'),
+      badge: inbox.issues,
+      badgeTone: inbox.errors ? 'red' : 'orange',
     },
-    { id: 'timetable', path: '/timetable', icon: Calendar, label: 'Timetable' },
-    { id: 'settings', path: '/settings', icon: Settings, label: 'Settings' },
-    { id: 'school', path: '/school', icon: SchoolIcon, label: 'School' },
-    { id: 'Test', path: '/Test', icon: Settings, label: 'Test' },
+    { id: 'subjects', path: '/subjects', icon: BookMarked, label: t('Subjects'), section: t('School setup') },
+    { id: 'levels', path: '/levels', icon: School, label: t('Levels') },
+    { id: 'teachers', path: '/teachers', icon: Users, label: t('Teachers') },
+    { id: 'students', path: '/students', icon: Contact, label: t('Students') },
+    { id: 'classrooms', path: '/classrooms', icon: DoorOpen, label: t('Classrooms') },
+    { id: 'classes', path: '/classes', icon: GraduationCap, label: t('Student groups') },
+    { id: 'schedule', path: '/schedule', icon: Clock, label: t('Weekly schedule') },
+    { id: 'timetable', path: '/timetable', icon: Calendar, label: t('Timetable'), section: t('Planning') },
+    { id: 'exams', path: '/exams', icon: ClipboardList, label: t('Exams') },
+    { id: 'feedback', path: '/feedback', icon: MessageSquareWarning, label: t('Student feedback'), badge: inbox.newExclusions, section: t('Class life') },
+    { id: 'reports', path: '/equipment-reports', icon: Wrench, label: t('Equipment reports'), badge: inbox.openReports },
+    ...(isSuperAdmin
+      ? [{ id: 'users', path: '/users', icon: UserCog, label: t('Users'), section: t('Administration') }]
+      : []),
+    { id: 'school', path: '/school', icon: SchoolIcon, label: t('School'), ...(isSuperAdmin ? {} : { section: t('Administration') }) },
+    { id: 'settings', path: '/settings', icon: Settings, label: t('Settings') },
   ];
 
   return (
-    <aside className="w-64 bg-gradient-to-b from-gray-900 to-gray-800 text-white flex flex-col shadow-2xl h-screen">
+    <aside className="print:hidden w-64 bg-gradient-to-b from-gray-900 to-gray-800 text-white flex flex-col shadow-2xl h-screen">
       {/* Logo Section */}
       <div className="p-6 border-b border-gray-700">
         <div className="flex items-center gap-3">
@@ -57,23 +100,37 @@ const Sidebar: React.FC = () => {
       </div>
 
       {/* Navigation Menu */}
-      <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+      <nav className="sidebar-scroll flex-1 px-3 py-3 space-y-0.5 overflow-y-auto">
         {menuItems.map((item) => {
           const Icon = item.icon;
-          const isActive = location.pathname === item.path;
+          const isActive = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(`${item.path}/`));
           return (
+            <React.Fragment key={item.id}>
+            {item.section && (
+              <p className="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500">{item.section}</p>
+            )}
             <button
-              key={item.id}
               onClick={() => navigate(item.path)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[15px] transition-all ${
                 isActive
                   ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg border border-[#FFD700]'
                   : 'text-gray-300 hover:bg-gray-700/50 hover:text-white'
               }`}
             >
               <Icon className="w-5 h-5" />
-              <span className="font-medium">{item.label}</span>
+              <span className="font-medium text-start leading-tight">{item.label}</span>
+              {item.badge ? (
+                <span
+                  aria-label={item.id === 'issues' ? t('{n} problems', { n: item.badge }) : t('{n} new', { n: item.badge })}
+                  className={`ms-auto shrink-0 min-w-5 px-1 py-px rounded-full text-white text-[11px] font-bold text-center ${
+                    item.badgeTone === 'red' ? 'bg-red-500' : 'bg-orange-500'
+                  }`}
+                >
+                  {item.badge}
+                </span>
+              ) : null}
             </button>
+            </React.Fragment>
           );
         })}
       </nav>
@@ -82,14 +139,22 @@ const Sidebar: React.FC = () => {
       <div className="p-4 border-t border-gray-700">
         <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-gray-700/50">
           <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold">
-            AD
+            {initials}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate">Admin User</p>
+            <p className="text-sm font-medium truncate">{user?.name}</p>
             <p className="text-xs text-gray-400 truncate">
-              admin@edumanage.com
+              {isSuperAdmin ? t('Super admin') : t('Admin')} · {user?.email}
             </p>
           </div>
+          <button
+            aria-label={t('Sign out')}
+            title={t('Sign out')}
+            onClick={() => dispatch(logout())}
+            className="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-600/50"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
         </div>
       </div>
     </aside>

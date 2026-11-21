@@ -1,0 +1,677 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+// ============ School ============
+// Every top-level entity (Teacher, Subject, Level, Class, Classroom, TimeSlot,
+// Timetable) belongs to exactly one School. Join tables (TeacherSubject,
+// LevelSubject, TeacherClass, availabilities) are scoped through their parents.
+// onDelete: Restrict — a school must be emptied before it can be deleted.
+
+model School {
+  id                              Int      @id @default(autoincrement())
+  name                            String
+  code                            String?  @unique
+  address                         String?
+  phone                           String?
+  email                           String?
+  isActive                        Boolean  @default(true)
+  /// when the timetable was made visible in the mobile apps; null = not
+  /// published (generating or clearing a timetable unpublishes it)
+  timetablePublishedAt            DateTime?
+  /// the lessons the last Generate could not place, and why
+  timetableUnplaced               Json?
+  /// the school year, YYYY-MM-DD: its first school week is week A, then the
+  /// weeks alternate B, A, B…; semester 2 starts on semester2Start
+  yearStart                       String?
+  semester2Start                  String?
+  yearEnd                         String?
+  // TODO: superseded by Classroom.labs; kept until the School page is reworked
+  totalNormalClassesNumber        Int      @default(0)
+  totalSportClassesNumber         Int      @default(0)
+  totalScienceClassesNumber       Int      @default(0)
+  totalPhysicClassesNumber        Int      @default(0)
+  totalInformatiqueClassesNumber  Int      @default(0)
+  totalTechniqueClassesNumber     Int      @default(0)
+  createdAt                       DateTime @default(now())
+  updatedAt                       DateTime @updatedAt @default(now())
+
+  teachers      Teacher[]
+  subjects      Subject[]
+  levels        Level[]
+  classes       Class[]
+  classrooms    Classroom[]
+  timeSlots     TimeSlot[]
+  timetables    Timetable[]
+  examSessions  ExamSession[]
+  students      Student[]
+  userAccess    UserSchool[]
+  mobileUsers   User[]
+  attendance    Attendance[]
+  exclusions    Exclusion[]
+  equipmentReports EquipmentReport[]
+}
+
+// ============ USERS & ACCESS ============
+// SUPER_ADMIN: every school, users, creating/deleting schools.
+// ADMIN: only the schools listed in UserSchool, at the given access level.
+// TEACHER / STUDENT / PARENT: mobile app accounts of one school, created by its
+// admins; they never reach the admin routes (they have no UserSchool rows).
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  TEACHER
+  STUDENT
+  PARENT
+}
+
+enum SchoolAccess {
+  VIEW    // read only
+  MANAGE  // read and change the school's data
+}
+
+model User {
+  id            Int       @id @default(autoincrement())
+  /// the sign-in name, stored lowercase: an email for admins; an email, a
+  /// phone number or a username for mobile accounts
+  email         String    @unique
+  name          String
+  passwordHash  String    // scrypt, see server/src/lib/password.ts
+  role          Role      @default(ADMIN)
+  isActive      Boolean   @default(true)
+  /// set when an admin gives out a password; the apps ask for a new one
+  mustChangePassword Boolean @default(false)
+  lastLoginAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  /// mobile accounts: their school and who they are
+  schoolId      Int?
+  teacherId     Int?      @unique
+  studentId     Int?      @unique
+
+  school        School?   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  teacher       Teacher?  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  student       Student?  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  /// a parent account: one guardian record per child
+  guardianOf    StudentGuardian[]
+  schools       UserSchool[]
+  sessions      Session[]
+  notifications Notification[]
+  pushTokens    PushToken[]
+}
+
+model UserSchool {
+  userId    Int
+  schoolId  Int
+  access    SchoolAccess @default(MANAGE)
+  createdAt DateTime     @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school    School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@id([userId, schoolId])
+  @@index([schoolId])
+}
+
+// Opaque login tokens; only a SHA-256 of the token is stored.
+model Session {
+  id          Int       @id @default(autoincrement())
+  tokenHash   String    @unique
+  userId      Int
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ============ Teacher ============
+
+model Teacher {
+  id            Int                  @id @default(autoincrement())
+  schoolId      Int
+  name          String
+  email         String?
+  phone         String?
+  status        String?
+  maxHoursPerWeek Int     @default(20)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt             @default(now())
+
+  school        School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  subjects      TeacherSubject[]
+  availability  TeacherAvailability[]
+  timetables    Timetable[]
+  examSupervisions ExamSupervisor[]
+  classes       TeacherClass[]
+  account       User?
+  attendance    Attendance[]
+  exclusions    Exclusion[]
+  equipmentReports EquipmentReport[]
+  @@index([schoolId])
+  @@index([name, phone,email])
+}
+// ============ TeacherSubject ============
+
+model TeacherSubject {
+  id            Int       @id @default(autoincrement())
+  teacherId     Int
+  subjectId     Int
+  createdAt     DateTime  @default(now())
+
+  teacher       Teacher   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  subject       Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, subjectId])
+}
+// ============ TeacherAvailability ============
+
+model TeacherAvailability {
+  id        Int       @id @default(autoincrement())
+  teacherId Int
+  dayOfWeek Int       // 0=Monday, 5=Saturday
+  startTime String    // HH:MM
+  endTime   String    // HH:MM
+  createdAt DateTime  @default(now())
+
+  teacher   Teacher   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, dayOfWeek, startTime, endTime])
+  @@index([teacherId, dayOfWeek])
+}
+
+// ============ SUBJECTS ============
+
+model Subject {
+  id            Int       @id @default(autoincrement())
+  schoolId      Int
+  name          String
+  code          String?
+  /// Lessons only in rooms that have this equipment (e.g. "PCs"); null = any classroom
+  requiredEquipment String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  school        School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  teachers      TeacherSubject[]
+  timetables    Timetable[]
+  examPapers    ExamPaper[]
+  teacherClasses TeacherClass[]
+  levelSubjects LevelSubject[]
+  attendance    Attendance[]
+  exclusions    Exclusion[]
+
+  @@unique([schoolId, name])
+  @@unique([schoolId, code])
+}
+
+// ============ LEVELS & CURRICULUM ============
+
+model Level {
+  id            Int       @id @default(autoincrement())
+  schoolId      Int
+  levelNumber   Int
+  branch        String?
+  minStudents   Int?      // Minimum students in a class at this level
+  maxStudents   Int?      // Maximum students in a class at this level
+  totalStudents Int?      // Total students in all classes of this level
+  /// exam length in minutes: main (basic) subjects, other subjects
+  mainExamMinutes      Int  @default(120)
+  secondaryExamMinutes Int  @default(60)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  school        School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  classes       Class[]
+  levelSubjects LevelSubject[]
+  examPapers    ExamPaper[]
+
+  @@unique([schoolId, levelNumber, branch])
+  @@index([schoolId, levelNumber])
+}
+// ============ LevelSubject  ============
+
+enum WeekType {
+  EVERY
+  A
+  B
+}
+
+model LevelSubject {
+  id            Int       @id @default(autoincrement())
+  levelId       Int
+  subjectId     Int
+  hoursPerWeek  Int       @default(2)
+  /// EVERY = each week; A / B = only in week A or week B. An A subject and a
+  /// B subject share the same periods (Islamic one week, Art the next).
+  week          WeekType  @default(EVERY)
+  /// a main (basic) subject of this level, e.g. Maths and Physics in bac Math
+  isMain        Boolean   @default(false)
+  /// exam length for this subject; null = the level's main / secondary length
+  examMinutes   Int?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  level         Level     @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  subject       Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([levelId, subjectId])
+  @@index([levelId])
+}
+
+// ============ CLASSES ============
+
+model Class {
+  id            Int       @id @default(autoincrement())
+  schoolId      Int       // must equal level.schoolId; denormalized for fast school-wide queries
+  name          String
+  levelId       Int
+  studentCount  Int
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  school        School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  level         Level     @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  timetables    Timetable[]
+  examPapers    ExamPaper[]
+  students      Student[]
+  teachers      TeacherClass[]
+  attendance    Attendance[]
+  exclusions    Exclusion[]
+
+  @@unique([name, levelId])
+  @@index([schoolId])
+  @@index([levelId])
+}
+
+// ============ CLASSROOMS ============
+enum LabType {
+  PHYSIC
+  SCIENCE
+  INFORMATIQUE
+  SPORT
+  TECHNIQUE
+}
+model Classroom {
+  id            Int       @id @default(autoincrement())
+  schoolId      Int
+  name          String
+  code          String?   // short tag shown in timetables, e.g. S12, INF1
+  building      String?
+  floor         Int?
+  capacity      Int       // Maximum students
+  hasProjector  Boolean   @default(true) // superseded by equipment
+  labs          LabType[] // room kind for counts (empty = classroom); matching uses equipment
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  school        School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  timetables    Timetable[]
+  examPapers    ExamPaper[]
+  availability  ClassroomAvailability[]
+  equipment     RoomEquipment[]
+  equipmentReports EquipmentReport[]
+
+  @@unique([schoolId, name])
+  @@unique([schoolId, code])
+  @@index([schoolId, capacity])
+}
+// ============ RoomEquipment ============
+// What a room has: "PCs" ×30, "Projector / smart board", "Lab benches (SVT)", any custom item.
+
+model RoomEquipment {
+  id          Int       @id @default(autoincrement())
+  classroomId Int
+  name        String
+  quantity    Int       @default(1)
+
+  classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+
+  @@unique([classroomId, name])
+}
+
+// ============ ClassroomAvailability ============
+
+model ClassroomAvailability {
+  id          Int       @id @default(autoincrement())
+  classroomId Int
+  dayOfWeek   Int       // 0=Monday, 5=Saturday
+  startTime   String    // HH:MM
+  endTime     String    // HH:MM
+  isAvailable Boolean   @default(true)
+  reason      String?   // Maintenance, Cleaning, etc.
+  createdAt   DateTime  @default(now())
+
+  classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+
+  @@unique([classroomId, dayOfWeek, startTime, endTime])
+  @@index([classroomId, dayOfWeek])
+}
+
+// ============ TIME SLOTS ============
+
+model TimeSlot {
+  id              Int       @id @default(autoincrement())
+  schoolId        Int
+  startTime       String    // HH:MM
+  endTime         String    // HH:MM
+  dayOfWeek       Int       // 0=Monday, 5=Saturday
+  durationMinutes Int
+  slotNumber      Int       // 1st slot, 2nd slot, etc. for ordering
+  createdAt       DateTime  @default(now())
+
+  school          School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  timetables      Timetable[]
+
+  @@unique([schoolId, dayOfWeek, startTime, endTime])
+  @@index([schoolId, dayOfWeek, slotNumber])
+}
+
+// ============ TEACHER CLASS ASSIGNMENT ============
+
+model TeacherClass {
+  id              Int       @id @default(autoincrement())
+  teacherId       Int
+  classId         Int
+  subjectId       Int
+  maxHoursPerWeek Int?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  teacher         Teacher   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  class           Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject         Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, classId, subjectId])
+  @@index([classId])
+  @@index([subjectId])
+}
+
+// ============ TIMETABLE ============
+
+model Timetable {
+  id            Int       @id @default(autoincrement())
+  schoolId      Int
+  classId       Int
+  subjectId     Int
+  teacherId     Int
+  classroomId   Int?      // null when the school records no classrooms
+  dayOfWeek     Int       // 0=Monday, 5=Saturday
+  timeSlotId    Int
+  week          WeekType  @default(EVERY) // A / B lessons alternate in the same period
+  roomNumber    String?   // Alternative: specific room number
+  generatedAt   DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  school        School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  class         Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject       Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  teacher       Teacher   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  classroom     Classroom? @relation(fields: [classroomId], references: [id], onDelete: SetNull)
+  timeSlot      TimeSlot  @relation(fields: [timeSlotId], references: [id], onDelete: Cascade)
+
+  // Ensure no overlaps
+  @@unique([classId, dayOfWeek, timeSlotId, week]) // No class double booking
+  @@unique([teacherId, dayOfWeek, timeSlotId, week]) // No teacher double booking
+  @@unique([classroomId, dayOfWeek, timeSlotId, week]) // No room double booking
+  
+  @@index([schoolId])
+  @@index([classId])
+  @@index([teacherId])
+  @@index([classroomId])
+  @@index([dayOfWeek])
+}
+
+// ============ Exams ============
+
+/// One exam period, e.g. "Semester 1 exams": the dates, the days of the week
+/// with exams and the daily sittings.
+model ExamSession {
+  id                 Int       @id @default(autoincrement())
+  schoolId           Int
+  name               String
+  startDate          String    // YYYY-MM-DD
+  endDate            String    // YYYY-MM-DD
+  days               Int[]     @default([0, 1, 2, 3, 4, 5]) // 0 = Monday
+  supervisorsPerRoom Int       @default(1)
+  generatedAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  school   School         @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  sittings ExamSitting[]
+  papers   ExamPaper[]
+
+  @@unique([schoolId, name])
+  @@index([schoolId])
+}
+
+/// A daily exam time window, e.g. 08:00–10:00.
+model ExamSitting {
+  id        Int    @id @default(autoincrement())
+  sessionId Int
+  startTime String // HH:MM
+  endTime   String
+
+  session ExamSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}
+
+/// One class sitting one subject's exam: when, where, who watches.
+/// All classes of a level sit the same subject at the same time.
+model ExamPaper {
+  id          Int     @id @default(autoincrement())
+  sessionId   Int
+  levelId     Int
+  classId     Int
+  subjectId   Int
+  date        String  // YYYY-MM-DD
+  startTime   String  // HH:MM
+  endTime     String
+  classroomId Int?
+
+  session     ExamSession      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  level       Level            @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  class       Class            @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject     Subject          @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  classroom   Classroom?       @relation(fields: [classroomId], references: [id], onDelete: SetNull)
+  supervisors ExamSupervisor[]
+
+  @@unique([sessionId, classId, subjectId])
+  @@index([sessionId])
+}
+
+model ExamSupervisor {
+  paperId   Int
+  teacherId Int
+
+  paper   ExamPaper @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  teacher Teacher   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@id([paperId, teacherId])
+  @@index([teacherId])
+}
+
+// ============ Students ============
+
+enum GuardianRelation {
+  FATHER
+  MOTHER
+  OTHER
+}
+
+/// A student of the school (in a class, or not placed yet), with the people
+/// to contact about them.
+model Student {
+  id        Int      @id @default(autoincrement())
+  schoolId  Int
+  classId   Int?     // null = not in a class yet
+  name      String   // full name
+  phone     String?
+  email     String?  // where account details are sent
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school    School            @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  // a class with students can't be deleted (their contacts would be lost)
+  class     Class?            @relation(fields: [classId], references: [id], onDelete: Restrict)
+  guardians StudentGuardian[]
+  account   User?
+  attendance Attendance[]
+  exclusions Exclusion[]
+
+  @@index([schoolId])
+  @@index([classId])
+}
+
+/// A parent or other responsible person for a student.
+model StudentGuardian {
+  id        Int              @id @default(autoincrement())
+  studentId Int
+  relation  GuardianRelation
+  name      String
+  phone     String?
+  email     String?  // where account details are sent
+  /// the parent's mobile account (one account for all their children)
+  userId    Int?
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([studentId])
+  @@index([userId])
+}
+
+// ============ Attendance & class life ============
+// Lessons are copied (date, times, subject, teacher, class) rather than linked
+// to a Timetable row: regenerating the timetable must not change the history.
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+}
+
+/// A student's attendance in one lesson.
+model Attendance {
+  id        Int              @id @default(autoincrement())
+  schoolId  Int
+  studentId Int
+  classId   Int?
+  subjectId Int?
+  teacherId Int?
+  date      String           // YYYY-MM-DD
+  startTime String           // HH:MM
+  endTime   String
+  status    AttendanceStatus
+  note      String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  school  School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  student Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  class   Class?   @relation(fields: [classId], references: [id], onDelete: SetNull)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  teacher Teacher? @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+
+  @@unique([studentId, date, startTime])
+  @@index([schoolId, date])
+}
+
+/// A student sent out of a lesson by the teacher, with the reason.
+model Exclusion {
+  id        Int       @id @default(autoincrement())
+  schoolId  Int
+  studentId Int
+  classId   Int?
+  subjectId Int?
+  teacherId Int?
+  date      String    // YYYY-MM-DD
+  startTime String    // HH:MM
+  endTime   String
+  reason    String
+  note      String?
+  /// when an admin first saw it (null = new)
+  seenAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  school  School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  student Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  class   Class?   @relation(fields: [classId], references: [id], onDelete: SetNull)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  teacher Teacher? @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, createdAt])
+  @@index([studentId])
+}
+
+enum ReportStatus {
+  OPEN
+  IN_PROGRESS
+  FIXED
+}
+
+/// Something broken in a room, reported by a teacher.
+model EquipmentReport {
+  id          Int          @id @default(autoincrement())
+  schoolId    Int
+  classroomId Int
+  teacherId   Int?
+  equipment   String       // a RoomEquipment name, or "Other"
+  description String
+  photo       String?      // data URL (image/jpeg or image/png)
+  status      ReportStatus @default(OPEN)
+  reply       String?      // the admin's answer
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  school    School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  classroom Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  teacher   Teacher?  @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, status])
+}
+
+/// Shown in the mobile apps and sent as a push notification.
+model Notification {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  kind      String    // ABSENCE, LATE, EXCLUSION, REPORT
+  title     String
+  body      String
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+/// An Expo push token of one phone signed in to a mobile account.
+model PushToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  token     String   @unique
+  /// the app's language, for the push texts
+  lang      String   @default("en")
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}

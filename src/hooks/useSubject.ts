@@ -1,10 +1,13 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { subjectSchema } from '../utils/validationSchema';
 import { Subject, SubjectFormData } from '../types/subjectTypes';
 import { FormErrors } from '../types/types';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { createSubject, deleteSubject, fetchSubjects, updateSubject } from '../api/subject';
 import { pickSubject } from '../redux/slices/SubjectSlice';
+import { errorMessage } from '../utils/errors';
+import { ValidationError } from 'yup';
+import { t } from '../i18n';
 
 interface UseSubjectFormProps {
   initialData?: Subject |null; // For edit mode
@@ -18,6 +21,7 @@ export const useSubjectForm = ({
   search='',
 }: UseSubjectFormProps) => {
   const dispatch = useAppDispatch();
+  const currentSchoolId = useAppSelector((state) => state.school.currentSchoolId);
 
   const {
     subjects,
@@ -31,26 +35,35 @@ export const useSubjectForm = ({
       // Map Level to LevelFormData, providing defaults for missing optional fields
       return {
         name: initialData.name,
-        code: initialData.code ,
+        code: initialData.code ?? '',
+        requiredEquipment: initialData.requiredEquipment ?? '',
       };
     }
     // default form for create mode
     return {
       code: '',
-      name: ""
+      name: "",
+      requiredEquipment: '',
     };
   });
 
   
   const [errors, setErrors] = useState<FormErrors<SubjectFormData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
 
+  // ref so refreshList() reloads the page the user is on now, not the one
+  // that was current when the callback was created
+  const currentPageRef = useRef(reduxPagination.currentPage);
+  currentPageRef.current = reduxPagination.currentPage;
+
   const refreshList = useCallback(
-    (page = reduxPagination.currentPage) => {
+    (page = currentPageRef.current) => {
+      if (!currentSchoolId) return; // nothing to list until a school exists
       dispatch(fetchSubjects({ page, pageSize, search }));
     },
-    [dispatch, pageSize, search],
+    [dispatch, pageSize, search, currentSchoolId],
   );
 
   // Validate the entire form
@@ -59,9 +72,9 @@ export const useSubjectForm = ({
       await subjectSchema.validate(formData, { abortEarly: false });
       setErrors({});
       return true;
-    } catch (err: any) {
+    } catch (err) {
       const validationErrors: FormErrors<SubjectFormData> = {};
-      err.inner?.forEach((error: any) => {
+      (err instanceof ValidationError ? err.inner : []).forEach((error) => {
         if (error.path) {
           validationErrors[error.path as keyof FormErrors<SubjectFormData>] =
             error.message;
@@ -73,7 +86,7 @@ export const useSubjectForm = ({
   };
 
   // Handle input change
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name as keyof SubjectFormData])
@@ -86,8 +99,8 @@ export const useSubjectForm = ({
     try {
       await subjectSchema.validateAt(name, formData);
       setErrors((prev) => ({ ...prev, [name]: undefined }));
-    } catch (err: any) {
-      setErrors((prev) => ({ ...prev, [name]: err.message }));
+    } catch (err) {
+      setErrors((prev) => ({ ...prev, [name]: errorMessage(err) }));
     }
   };
 
@@ -95,9 +108,13 @@ export const useSubjectForm = ({
   const handleSubmit = async (e?: React.FormEvent) => {
     // console.log('working ....', initialData?.id);
     e?.preventDefault();
+    setSubmitError(null);
     const isValid = await validateForm();
     // console.log(isValid, 'isValid');
-    if (!isValid) return; // Stop if there are errors
+    if (!isValid) {
+      setSubmitError(t('Please correct the highlighted fields.'));
+      return;
+    }
     setIsSubmitting(true);
     try {
       const action = initialData?.id
@@ -108,14 +125,14 @@ export const useSubjectForm = ({
 
       setShowSuccess(true);
       refreshList();
-    } catch (err: any) {
-      console.error('API Submit failed', err);
+    } catch (err) {
+      setSubmitError(errorMessage(err));
     } finally {
       setIsSubmitting(false);
     }
   };
   const handleDelete = async (id: number) => {
-    if (!window.confirm('Delete this subject?')) return;
+    if (!window.confirm(t('Delete this subject?'))) return;
     await dispatch(deleteSubject(id)).unwrap();
   };
   const pickSubjectState = async (subject: Subject) => {
@@ -126,6 +143,7 @@ export const useSubjectForm = ({
     formData,
     errors,
     isSubmitting,
+    submitError,
     showSuccess,
     subjects,
     loading,
