@@ -8,8 +8,9 @@ services:
     rootDir: server
     # dev dependencies too: the server runs TypeScript with tsx, and Prisma generates its client
     buildCommand: npm ci --include=dev && npx prisma generate
-    # brings the database up to date (adds new tables; nothing is deleted), then starts
-    startCommand: npx prisma migrate deploy && npm start
+    # starts the server only: the database is NOT changed on deploy. Bring it up to
+    # date on purpose, once, with  npx prisma migrate deploy  (see deploy/README.md)
+    startCommand: npm start
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
