@@ -4,9 +4,10 @@ import nodemailer from 'nodemailer';
 import type { Lang } from './i18n';
 
 /**
- * Sends email. With a mail server set in the environment it really sends:
+ * Sends email. With an email service set in the environment it really sends:
  *
- *   SMTP_HOST=smtp.gmail.com  SMTP_PORT=587  SMTP_USER=…  SMTP_PASS=…
+ *   BREVO_API_KEY=…   (Brevo's HTTPS API: works on hosts that block mail ports)
+ *   or SMTP_HOST=smtp.gmail.com  SMTP_PORT=587  SMTP_USER=…  SMTP_PASS=…
  *   MAIL_FROM="Lycée Lkbir <school@example.com>"   (SMTP_SECURE=true for port 465)
  *
  * Without one, each email is saved as an .html file in the outbox folder
@@ -16,7 +17,7 @@ import type { Lang } from './i18n';
 
 export type Mail = { to: string; subject: string; text: string; html: string };
 export type Delivery =
-  | { sent: true; to: string; via: 'smtp' | 'outbox'; file?: string }
+  | { sent: true; to: string; via: 'smtp' | 'api' | 'outbox'; file?: string }
   | { sent: false; to: string; error: string };
 
 /** Every email of this run, newest last (for tests and the demo). */
@@ -33,11 +34,36 @@ const smtp = () => {
   });
 };
 
+/** "Name <a@b.c>" or "a@b.c" → Brevo's sender */
+const sender = (from: string) => {
+  const m = from.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
+  return m ? { name: m[1].trim() || undefined, email: m[2].trim() } : { email: from.trim() };
+};
+
+/** Brevo's transactional email API (HTTPS, so no mail port is needed). */
+const sendWithBrevo = async (mail: Mail, apiKey: string): Promise<Delivery> => {
+  const from = process.env.MAIL_FROM ?? process.env.SMTP_USER;
+  if (!from) return { sent: false, to: mail.to, error: 'MAIL_FROM is not set' };
+  try {
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': apiKey, 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ sender: sender(from), to: [{ email: mail.to }], subject: mail.subject, htmlContent: mail.html, textContent: mail.text }),
+    });
+    if (!res.ok) return { sent: false, to: mail.to, error: `Brevo ${res.status}: ${(await res.text()).slice(0, 300)}` };
+    return { sent: true, to: mail.to, via: 'api' };
+  } catch (e) {
+    return { sent: false, to: mail.to, error: e instanceof Error ? e.message : String(e) };
+  }
+};
+
 const testing = () => process.env.NODE_ENV === 'test' || !!process.env.VITEST;
 const outboxDir = () => process.env.MAIL_OUTBOX ?? join(import.meta.dirname, '..', '..', '.outbox');
 
 export const sendMail = async (mail: Mail): Promise<Delivery> => {
   sentMail.push(mail);
+  const brevo = testing() ? undefined : process.env.BREVO_API_KEY;
+  if (brevo) return sendWithBrevo(mail, brevo);
   const transport = testing() ? null : smtp();
   if (transport) {
     try {

@@ -75,7 +75,7 @@ const MobileAccountBox: React.FC<{
 
   const spinner = <Loader2 className="w-3.5 h-3.5 animate-spin" />;
   const button = 'px-2 py-1 rounded-md flex items-center gap-1 disabled:opacity-60 disabled:cursor-wait';
-  const emailedTo = shown?.email?.sent && shown.email.via === 'smtp' ? shown.email.to : null;
+  const emailedTo = shown?.email?.sent && shown.email.via !== 'outbox' ? shown.email.to : null;
 
   return (
     <div className="text-xs space-y-1.5" aria-busy={busy !== null}>

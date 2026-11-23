@@ -1,0 +1,29 @@
+# Render blueprint: the Education server (server/) as a free web service.
+# Render → New → Blueprint → this repository. Fill in the secret values when asked.
+services:
+  - type: web
+    name: edumanage-api
+    runtime: node
+    plan: free
+    rootDir: server
+    # dev dependencies too: the server runs TypeScript with tsx, and Prisma generates its client
+    buildCommand: npm ci --include=dev && npx prisma generate
+    # brings the database up to date (adds new tables; nothing is deleted), then starts
+    startCommand: npx prisma migrate deploy && npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: 0.0.0.0
+      - key: DB_POOL_MAX
+        value: "5"
+      # Prisma Postgres connection string (the same as server/.env)
+      - key: DATABASE_URL
+        sync: false
+      # Brevo API key (Render's free plan blocks mail ports, so email goes over Brevo's HTTPS API)
+      - key: BREVO_API_KEY
+        sync: false
+      # the sender, verified in Brevo, e.g.  EduManage <you@gmail.com>
+      - key: MAIL_FROM
+        sync: false
