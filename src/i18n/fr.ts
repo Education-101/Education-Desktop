@@ -727,6 +727,21 @@ const dictionary: Dictionary = {
   "Planning": "Planification",
   "Class life": "Vie de classe",
   "Administration": "Administration",
+  "Attendance register": "Registre d'appel",
+  "Every student of a class, week by week, from the first to the last day of the school year.": "Chaque élève d'une classe, semaine par semaine, du premier au dernier jour de l'année scolaire.",
+  "Whole school year": "Toute l'année scolaire",
+  "Semester 2": "Semestre 2",
+  "All present": "Toujours présent",
+  "No attendance taken": "Appel non fait",
+  "No students in this class yet.": "Aucun élève dans cette classe pour l'instant.",
+  "Attendance": "Assiduité",
+  "This week": "Cette semaine",
+  "W{n}": "S{n}",
+  "moved class": "a changé de classe",
+  "week of {date}": "semaine du {date}",
+  "Whole class": "Toute la classe",
+  "Present at every lesson that week.": "Présent à toutes les séances cette semaine-là.",
+  "Totals for the period": "Totaux sur la période",
 };
 
 export default dictionary;

@@ -197,6 +197,29 @@ describe('class life for the admins', () => {
     expect(s.absences).toBe(1);
   });
 
+  it('keeps a register by class and school week', async () => {
+    const reg = await ok('GET', `/schools/${school}/attendance/register?classId=${classA}`);
+    expect(reg.class.name).toBe('1A');
+    expect(reg.from).toBe('2026-11-16'); // no school dates set: from the first mark
+    expect(reg.weeks[0]).toMatchObject({ monday: '2026-11-16' });
+    const row = reg.rows.find((r: { student: { id: number } }) => r.student.id === amine);
+    expect(row.weeks[0]).toEqual({ present: 1, absent: 1, late: 1, sentOut: 1 });
+    expect(row.total).toEqual({ present: 1, absent: 1, late: 1, sentOut: 1 });
+    expect(row.student.inClass).toBe(true);
+
+    // with the school year set, the weeks run from its first to its last day, A then B
+    await ok('PUT', `/schools/${school}`, { yearStart: '2026-09-15', yearEnd: '2027-06-30' });
+    const year = await ok('GET', `/schools/${school}/attendance/register?classId=${classA}`);
+    expect(year.weeks[0]).toMatchObject({ monday: '2026-09-14', week: 'A', semester: 1 });
+    expect(year.weeks[1].week).toBe('B');
+    expect(year.weeks[year.weeks.length - 1].monday).toBe('2027-06-28');
+    const amineYear = year.rows.find((r: { student: { id: number } }) => r.student.id === amine);
+    expect(amineYear.weeks[year.weeks.findIndex((w: { monday: string }) => w.monday === '2026-11-16')]).toEqual({ present: 1, absent: 1, late: 1, sentOut: 1 });
+    expect(amineYear.weeks[0]).toBeNull();
+
+    expect((await call('GET', `/schools/${otherSchool}/attendance/register?classId=${classA}`)).status).toBe(404);
+  });
+
   it('lists absences with filters, and lets an admin correct one', async () => {
     const all = await ok('GET', `/schools/${school}/attendance`);
     expect(all).toHaveLength(2);

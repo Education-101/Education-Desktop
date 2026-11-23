@@ -20,6 +20,7 @@ import {
   Contact,
   MessageSquareWarning,
   Wrench,
+  ClipboardCheck,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { logout } from '../api/auth';
@@ -75,7 +76,8 @@ const Sidebar: React.FC = () => {
     { id: 'schedule', path: '/schedule', icon: Clock, label: t('Weekly schedule') },
     { id: 'timetable', path: '/timetable', icon: Calendar, label: t('Timetable'), section: t('Planning') },
     { id: 'exams', path: '/exams', icon: ClipboardList, label: t('Exams') },
-    { id: 'feedback', path: '/feedback', icon: MessageSquareWarning, label: t('Student feedback'), badge: inbox.newExclusions, section: t('Class life') },
+    { id: 'attendance', path: '/attendance', icon: ClipboardCheck, label: t('Attendance register'), section: t('Class life') },
+    { id: 'feedback', path: '/feedback', icon: MessageSquareWarning, label: t('Student feedback'), badge: inbox.newExclusions },
     { id: 'reports', path: '/equipment-reports', icon: Wrench, label: t('Equipment reports'), badge: inbox.openReports },
     ...(isSuperAdmin
       ? [{ id: 'users', path: '/users', icon: UserCog, label: t('Users'), section: t('Administration') }]

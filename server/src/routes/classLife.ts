@@ -7,6 +7,7 @@ import { notFound } from '../lib/errors';
 import { notify } from '../lib/notify';
 import { resolvers } from '../lib/resolvers';
 import { idParams, optionalText, paginate } from '../lib/validation';
+import { mondayOf, semesterOf, today, weekOf } from '../lib/weeks';
 
 /**
  * What the admins see of class life: absences, students sent out of class,
@@ -76,6 +77,72 @@ export const classLifeCollectionRoutes =
         db.attendance.count({ where: filter }),
       ]);
       return { success: true, data: items, pagination: paginate(f.page, f.pageSize, total) };
+    });
+
+    /**
+     * A class's register for the school year: for every student and every
+     * school week, how many lessons they were present, absent or late, and how
+     * often sent out. The year runs from the school's first to last day (or,
+     * without them, from the first mark to today).
+     */
+    app.get('/attendance/register', school, async (request) => {
+      const { schoolId } = Params.parse(request.params);
+      const { classId } = z.object({ classId: z.coerce.number().int().positive() }).parse(request.query);
+      const [schoolRow, cls] = await Promise.all([
+        db.school.findUnique({ where: { id: schoolId }, select: { yearStart: true, semester2Start: true, yearEnd: true } }),
+        db.class.findFirst({ where: { id: classId, schoolId }, select: { id: true, name: true } }),
+      ]);
+      if (!schoolRow || !cls) throw notFound('Class');
+
+      const [marks, exclusions] = await Promise.all([
+        db.attendance.findMany({ where: { schoolId, classId }, select: { studentId: true, date: true, status: true } }),
+        db.exclusion.findMany({ where: { schoolId, classId }, select: { studentId: true, date: true } }),
+      ]);
+      // the class's students now, plus anyone marked in it before moving class
+      const ids = new Set([...marks, ...exclusions].map((m) => m.studentId));
+      const students = await db.student.findMany({
+        where: { schoolId, OR: [{ classId }, { id: { in: [...ids] } }] },
+        select: { id: true, name: true, classId: true },
+        orderBy: { name: 'asc' },
+      });
+
+      const dates = [...marks, ...exclusions].map((m) => m.date).sort();
+      const from = schoolRow.yearStart ?? dates[0] ?? today();
+      const to = schoolRow.yearEnd ?? (dates.length && dates[dates.length - 1] > today() ? dates[dates.length - 1] : today());
+      const weeks: { monday: string; week: 'A' | 'B'; semester: number | null }[] = [];
+      for (let d = mondayOf(from); d <= to; ) {
+        weeks.push({ monday: d, week: weekOf(d, schoolRow.yearStart), semester: semesterOf(d < from ? from : d, schoolRow) });
+        const next = new Date(`${d}T00:00:00Z`);
+        next.setUTCDate(next.getUTCDate() + 7);
+        d = next.toISOString().slice(0, 10);
+      }
+
+      type Count = { present: number; absent: number; late: number; sentOut: number };
+      const empty = (): Count => ({ present: 0, absent: 0, late: 0, sentOut: 0 });
+      const cells = new Map<string, Count>();
+      const cell = (studentId: number, date: string) => {
+        const key = `${studentId}|${mondayOf(date)}`;
+        if (!cells.has(key)) cells.set(key, empty());
+        return cells.get(key)!;
+      };
+      for (const m of marks) {
+        const c = cell(m.studentId, m.date);
+        if (m.status === 'PRESENT') c.present++;
+        else if (m.status === 'ABSENT') c.absent++;
+        else c.late++;
+      }
+      for (const e of exclusions) cell(e.studentId, e.date).sentOut++;
+
+      const rows = students.map((s) => {
+        const byWeek = weeks.map((w) => cells.get(`${s.id}|${w.monday}`) ?? null);
+        const total = byWeek.reduce<Count>(
+          (t, c) => (c ? { present: t.present + c.present, absent: t.absent + c.absent, late: t.late + c.late, sentOut: t.sentOut + c.sentOut } : t),
+          empty(),
+        );
+        return { student: { id: s.id, name: s.name, inClass: s.classId === classId }, weeks: byWeek, total };
+      });
+
+      return { success: true, data: { class: cls, from, to, today: today(), weeks, rows } };
     });
 
     app.get('/exclusions', school, async (request) => {

@@ -727,6 +727,21 @@ const dictionary: Dictionary = {
   "Planning": "التخطيط",
   "Class life": "الحياة المدرسية",
   "Administration": "الإدارة",
+  "Attendance register": "سجل الحضور",
+  "Every student of a class, week by week, from the first to the last day of the school year.": "كل تلاميذ القسم، أسبوعًا بأسبوع، من أول يوم إلى آخر يوم في السنة الدراسية.",
+  "Whole school year": "السنة الدراسية كاملة",
+  "Semester 2": "السداسي الثاني",
+  "All present": "حاضر دائمًا",
+  "No attendance taken": "لم يُسجَّل الحضور",
+  "No students in this class yet.": "لا يوجد تلاميذ في هذا القسم بعد.",
+  "Attendance": "نسبة الحضور",
+  "This week": "هذا الأسبوع",
+  "W{n}": "أ{n}",
+  "moved class": "غيّر القسم",
+  "week of {date}": "أسبوع {date}",
+  "Whole class": "القسم كاملًا",
+  "Present at every lesson that week.": "حاضر في كل الحصص ذلك الأسبوع.",
+  "Totals for the period": "المجموع خلال الفترة",
 };
 
 export default dictionary;
