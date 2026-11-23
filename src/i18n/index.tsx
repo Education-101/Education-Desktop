@@ -58,6 +58,9 @@ export const shortDate = (date: string | Date) =>
     month: 'short',
   });
 
+/** A date without the weekday, like "7 Dec", in the current language. */
+export const dayMonth = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
+
 const applyToDocument = (lang: Lang) => {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';

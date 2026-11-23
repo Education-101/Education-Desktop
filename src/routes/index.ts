@@ -37,6 +37,7 @@ export const SchedulePage = lazyLoad(() => import('../screens/SchedulePage'));
 export const StudentsPage = lazyLoad(() => import('../screens/StudentsPage'));
 export const StudentPage = lazyLoad(() => import('../screens/StudentPage'));
 export const FeedbackPage = lazyLoad(() => import('../screens/FeedbackPage'));
+export const AttendanceRegisterPage = lazyLoad(() => import('../screens/AttendanceRegisterPage'));
 export const EquipmentReportsPage = lazyLoad(() => import('../screens/EquipmentReportsPage'));
 export const NotFound = lazyLoad(() => import('../screens/NotFound'));
 
@@ -90,6 +91,7 @@ export const routes: AppRoute[] = [
       { path: 'classes', element: ClassesPage },
       { path: 'students', element: StudentsPage },
       { path: 'students/:id', element: StudentPage },
+      { path: 'attendance', element: AttendanceRegisterPage },
       { path: 'feedback', element: FeedbackPage },
       { path: 'equipment-reports', element: EquipmentReportsPage },
       { path: 'classrooms', element: ClassroomsPage },

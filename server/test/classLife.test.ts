@@ -197,6 +197,56 @@ describe('class life for the admins', () => {
     expect(s.absences).toBe(1);
   });
 
+  it('shows a class week day by day: each lesson and every student’s mark', async () => {
+    // Monday 08:00 Maths is in the timetable; Tuesday's and Wednesday's marks are not (generated again since)
+    const slot = await server.db.timeSlot.create({ data: { schoolId: school, dayOfWeek: 0, startTime: '08:00', endTime: '09:00', durationMinutes: 60, slotNumber: 1 } });
+    const later = await server.db.timeSlot.create({ data: { schoolId: school, dayOfWeek: 0, startTime: '10:00', endTime: '11:00', durationMinutes: 60, slotNumber: 2 } });
+    await server.db.timetable.createMany({
+      data: [
+        { schoolId: school, classId: classA, subjectId: subject, teacherId: teacher, classroomId: room, dayOfWeek: 0, timeSlotId: slot.id },
+        { schoolId: school, classId: classA, subjectId: subject, teacherId: teacher, dayOfWeek: 0, timeSlotId: later.id, week: 'B' },
+      ],
+    });
+    const wk = await ok('GET', `/schools/${school}/attendance/class-week?classId=${classA}&date=2026-11-18`);
+    expect(wk.monday).toBe('2026-11-16');
+    expect(wk.days.map((d: { date: string }) => d.date)).toEqual(['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21']);
+    const [mon, tue, wed, thu] = wk.days;
+    // week A or B decides whether the 10:00 B lesson is there
+    expect(mon.lessons.map((l: { startTime: string }) => l.startTime)).toEqual(wk.week === 'B' ? ['08:00', '10:00'] : ['08:00']);
+    expect(mon.lessons[0]).toMatchObject({ subject: { name: 'Maths' }, teacher: { name: 'Sonia Gharbi' }, classroom: { name: 'Lab 1' }, taken: true, absent: 1 });
+    const amineMon = mon.lessons[0].students.find((s: { id: number }) => s.id === amine);
+    expect(amineMon.mark.status).toBe('ABSENT');
+    expect(tue.lessons[0]).toMatchObject({ timetableId: null, startTime: '08:00', late: 1, subject: { name: 'Maths' } });
+    expect(wed.lessons[0]).toMatchObject({ present: 1, sentOut: 1 });
+    expect(wed.lessons[0].students.find((s: { id: number }) => s.id === amine).sentOut.reason).toBe('Kept talking after two warnings');
+    expect(thu.lessons).toEqual([]);
+    // a lesson not taken: everyone listed, no marks
+    if (wk.week === 'B') expect(mon.lessons[1]).toMatchObject({ taken: false, absent: 0 });
+  });
+
+  it('keeps a register by class and school week', async () => {
+    const reg = await ok('GET', `/schools/${school}/attendance/register?classId=${classA}`);
+    expect(reg.class.name).toBe('1A');
+    expect(reg.from).toBe('2026-11-16'); // no school dates set: from the first mark
+    expect(reg.weeks[0]).toMatchObject({ monday: '2026-11-16' });
+    const row = reg.rows.find((r: { student: { id: number } }) => r.student.id === amine);
+    expect(row.weeks[0]).toEqual({ present: 1, absent: 1, late: 1, sentOut: 1 });
+    expect(row.total).toEqual({ present: 1, absent: 1, late: 1, sentOut: 1 });
+    expect(row.student.inClass).toBe(true);
+
+    // with the school year set, the weeks run from its first to its last day, A then B
+    await ok('PUT', `/schools/${school}`, { yearStart: '2026-09-15', yearEnd: '2027-06-30' });
+    const year = await ok('GET', `/schools/${school}/attendance/register?classId=${classA}`);
+    expect(year.weeks[0]).toMatchObject({ monday: '2026-09-14', week: 'A', semester: 1 });
+    expect(year.weeks[1].week).toBe('B');
+    expect(year.weeks[year.weeks.length - 1].monday).toBe('2027-06-28');
+    const amineYear = year.rows.find((r: { student: { id: number } }) => r.student.id === amine);
+    expect(amineYear.weeks[year.weeks.findIndex((w: { monday: string }) => w.monday === '2026-11-16')]).toEqual({ present: 1, absent: 1, late: 1, sentOut: 1 });
+    expect(amineYear.weeks[0]).toBeNull();
+
+    expect((await call('GET', `/schools/${otherSchool}/attendance/register?classId=${classA}`)).status).toBe(404);
+  });
+
   it('lists absences with filters, and lets an admin correct one', async () => {
     const all = await ok('GET', `/schools/${school}/attendance`);
     expect(all).toHaveLength(2);
