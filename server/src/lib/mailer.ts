@@ -6,7 +6,9 @@ import type { Lang } from './i18n';
 /**
  * Sends email. With an email service set in the environment it really sends:
  *
- *   BREVO_API_KEY=…   (Brevo's HTTPS API: works on hosts that block mail ports)
+ *   GMAIL_SCRIPT_URL=…  GMAIL_SCRIPT_SECRET=…
+ *     your own Gmail through a small Google Apps Script (deploy/gmail-relay):
+ *     plain HTTPS, so it works on hosts that block mail ports (Render's free plan)
  *   or SMTP_HOST=smtp.gmail.com  SMTP_PORT=587  SMTP_USER=…  SMTP_PASS=…
  *   MAIL_FROM="Lycée Lkbir <school@example.com>"   (SMTP_SECURE=true for port 465)
  *
@@ -34,23 +36,30 @@ const smtp = () => {
   });
 };
 
-/** "Name <a@b.c>" or "a@b.c" → Brevo's sender */
-const sender = (from: string) => {
-  const m = from.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
-  return m ? { name: m[1].trim() || undefined, email: m[2].trim() } : { email: from.trim() };
-};
+/** The sender's name in MAIL_FROM ("Name <a@b.c>"), shown in the inbox. */
+const senderName = () => process.env.MAIL_FROM?.match(/^\s*"?([^"<]*?)"?\s*</)?.[1]?.trim() || undefined;
 
-/** Brevo's transactional email API (HTTPS, so no mail port is needed). */
-const sendWithBrevo = async (mail: Mail, apiKey: string): Promise<Delivery> => {
-  const from = process.env.MAIL_FROM ?? process.env.SMTP_USER;
-  if (!from) return { sent: false, to: mail.to, error: 'MAIL_FROM is not set' };
+/**
+ * Sends through the Gmail account that deployed the Apps Script relay: the
+ * script checks the shared secret and calls GmailApp.sendEmail.
+ */
+const sendWithGmailScript = async (mail: Mail, url: string, secret: string): Promise<Delivery> => {
   try {
-    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    // Apps Script answers a POST with a redirect to the result; fetch follows it
+    const res = await fetch(url, {
       method: 'POST',
-      headers: { 'api-key': apiKey, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ sender: sender(from), to: [{ email: mail.to }], subject: mail.subject, htmlContent: mail.html, textContent: mail.text }),
+      headers: { 'content-type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ secret, to: mail.to, subject: mail.subject, text: mail.text, html: mail.html, name: senderName() }),
+      redirect: 'follow',
     });
-    if (!res.ok) return { sent: false, to: mail.to, error: `Brevo ${res.status}: ${(await res.text()).slice(0, 300)}` };
+    const body = await res.text();
+    let answer: { ok?: boolean; error?: string } = {};
+    try {
+      answer = JSON.parse(body);
+    } catch {
+      return { sent: false, to: mail.to, error: `Gmail script: unexpected answer (${res.status})` };
+    }
+    if (!answer.ok) return { sent: false, to: mail.to, error: `Gmail script: ${answer.error ?? res.status}` };
     return { sent: true, to: mail.to, via: 'api' };
   } catch (e) {
     return { sent: false, to: mail.to, error: e instanceof Error ? e.message : String(e) };
@@ -62,8 +71,8 @@ const outboxDir = () => process.env.MAIL_OUTBOX ?? join(import.meta.dirname, '..
 
 export const sendMail = async (mail: Mail): Promise<Delivery> => {
   sentMail.push(mail);
-  const brevo = testing() ? undefined : process.env.BREVO_API_KEY;
-  if (brevo) return sendWithBrevo(mail, brevo);
+  const { GMAIL_SCRIPT_URL, GMAIL_SCRIPT_SECRET } = process.env;
+  if (!testing() && GMAIL_SCRIPT_URL && GMAIL_SCRIPT_SECRET) return sendWithGmailScript(mail, GMAIL_SCRIPT_URL, GMAIL_SCRIPT_SECRET);
   const transport = testing() ? null : smtp();
   if (transport) {
     try {

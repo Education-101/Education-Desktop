@@ -21,9 +21,12 @@ services:
       # Prisma Postgres connection string (the same as server/.env)
       - key: DATABASE_URL
         sync: false
-      # Brevo API key (Render's free plan blocks mail ports, so email goes over Brevo's HTTPS API)
-      - key: BREVO_API_KEY
+      # email from your Gmail through the Apps Script relay (deploy/gmail-relay/README.md):
+      # Render's free plan blocks mail ports, the script is reached over HTTPS
+      - key: GMAIL_SCRIPT_URL
         sync: false
-      # the sender, verified in Brevo, e.g.  EduManage <you@gmail.com>
+      - key: GMAIL_SCRIPT_SECRET
+        sync: false
+      # the name shown as the sender, e.g.  EduManage <you@gmail.com>
       - key: MAIL_FROM
         sync: false
