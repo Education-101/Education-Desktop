@@ -5,3 +5,4 @@ generated
 !.env.example
 .demo-db
 .outbox
+.online-test-accounts.txt
