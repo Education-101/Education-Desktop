@@ -207,7 +207,7 @@ const emailAccount = async (
  */
 const withoutEmailedPassword = <T extends { password: string | null }>(result: T, email: Delivery | null) => ({
   ...result,
-  password: email?.sent && email.via === 'smtp' ? null : result.password,
+  password: email?.sent && email.via !== 'outbox' ? null : result.password,
   email,
 });
 

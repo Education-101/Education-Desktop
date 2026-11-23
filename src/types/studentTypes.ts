@@ -101,5 +101,5 @@ export interface AccountResult {
   /** a parent's sign-in name that already existed: this child was added to it */
   linked: boolean;
   /** the email with the sign-in details: where it went, or why not (null = no email on file) */
-  email: { sent: true; to: string; via: 'smtp' | 'outbox'; file?: string } | { sent: false; to: string; error: string } | null;
+  email: { sent: true; to: string; via: 'smtp' | 'api' | 'outbox'; file?: string } | { sent: false; to: string; error: string } | null;
 }
