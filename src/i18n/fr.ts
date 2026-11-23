@@ -742,6 +742,23 @@ const dictionary: Dictionary = {
   "Whole class": "Toute la classe",
   "Present at every lesson that week.": "Présent à toutes les séances cette semaine-là.",
   "Totals for the period": "Totaux sur la période",
+  "Every lesson of a class, day by day, and who was present, from the first to the last day of the school year.": "Chaque séance d'une classe, jour par jour, et qui était présent, du premier au dernier jour de l'année scolaire.",
+  "Day by day": "Jour par jour",
+  "Whole year": "Toute l'année",
+  "Outside the school year": "Hors de l'année scolaire",
+  "Upcoming": "À venir",
+  "Attendance not taken": "Appel non fait",
+  "All present ({n})": "Tous présents ({n})",
+  "Previous week": "Semaine précédente",
+  "Next week": "Semaine suivante",
+  "Go to a date": "Aller à une date",
+  "The timetable is not published: teachers cannot take attendance yet.": "L'emploi du temps n'est pas publié : les enseignants ne peuvent pas encore faire l'appel.",
+  "Today": "Aujourd'hui",
+  "No lessons": "Pas de cours",
+  "{p} present": "{p} présent(s)",
+  "{n} absent": "{n} absent(s)",
+  "{n} late": "{n} en retard",
+  "The teacher has not taken attendance for this lesson.": "L'enseignant n'a pas fait l'appel pour cette séance.",
 };
 
 export default dictionary;

@@ -742,6 +742,23 @@ const dictionary: Dictionary = {
   "Whole class": "القسم كاملًا",
   "Present at every lesson that week.": "حاضر في كل الحصص ذلك الأسبوع.",
   "Totals for the period": "المجموع خلال الفترة",
+  "Every lesson of a class, day by day, and who was present, from the first to the last day of the school year.": "كل حصص القسم، يومًا بيوم، ومن كان حاضرًا، من أول يوم إلى آخر يوم في السنة الدراسية.",
+  "Day by day": "يومًا بيوم",
+  "Whole year": "السنة كاملة",
+  "Outside the school year": "خارج السنة الدراسية",
+  "Upcoming": "قادمة",
+  "Attendance not taken": "لم يُسجَّل الحضور",
+  "All present ({n})": "الجميع حاضر ({n})",
+  "Previous week": "الأسبوع السابق",
+  "Next week": "الأسبوع التالي",
+  "Go to a date": "الذهاب إلى تاريخ",
+  "The timetable is not published: teachers cannot take attendance yet.": "جدول الحصص غير منشور: لا يمكن للأساتذة تسجيل الحضور بعد.",
+  "Today": "اليوم",
+  "No lessons": "لا حصص",
+  "{p} present": "{p} حاضر",
+  "{n} absent": "{n} غائب",
+  "{n} late": "{n} متأخر",
+  "The teacher has not taken attendance for this lesson.": "لم يسجّل الأستاذ الحضور في هذه الحصة.",
 };
 
 export default dictionary;

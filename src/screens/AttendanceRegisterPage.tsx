@@ -1,10 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, ClipboardCheck, DoorOpen } from 'lucide-react';
-import { AttendanceRow, LessonTime } from '../components/AttendanceRow';
+import { CalendarDays, Check, DoorOpen, Table2 } from 'lucide-react';
+import ClassWeekView, { addDays } from '../components/ClassWeekView';
 import { useAppSelector } from '../redux/hooks';
 import { useCanManage } from '../hooks/useCanManage';
-import { AttendanceMark, Exclusion } from '../types/studentTypes';
 import { shortDate, t } from '../i18n';
 
 type Count = { present: number; absent: number; late: number; sentOut: number };
@@ -18,14 +17,9 @@ type Register = {
   rows: { student: { id: number; name: string; inClass: boolean }; weeks: (Count | null)[]; total: Count }[];
 };
 type Period = 'year' | '1' | '2';
+type Mode = 'days' | 'year';
 
 const input = 'border border-gray-300 rounded-lg px-3 py-2 text-sm';
-
-const addDays = (date: string, days: number) => {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-};
 
 /** Share of marked lessons the student attended (late counts as there). */
 const rate = (c: Count) => {
@@ -77,9 +71,9 @@ const WeekCell: React.FC<{ count: Count | null; future: boolean }> = ({ count, f
 };
 
 /**
- * A class's attendance for the whole school year: one row per student, one
- * column per school week (A/B), with each student's totals. Clicking a week
- * shows that student's lessons that week, and absences can be corrected there.
+ * A class's attendance register. Day by day: the class's lessons of a week
+ * with who was present (see ClassWeekView). Whole year: one row per student,
+ * one column per school week (A/B), with totals; a week opens day by day.
  */
 const AttendanceRegisterPage: React.FC = () => {
   const schoolId = useAppSelector((s) => s.school.currentSchoolId);
@@ -90,8 +84,9 @@ const AttendanceRegisterPage: React.FC = () => {
   const [period, setPeriod] = useState<Period>('year');
   const [register, setRegister] = useState<Register | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [open, setOpen] = useState<{ studentId: number; name: string; monday: string } | null>(null);
-  const [detail, setDetail] = useState<{ marks: AttendanceMark[]; exclusions: Exclusion[] } | null>(null);
+  const [mode, setMode] = useState<Mode>('days');
+  /** the week shown day by day (null = this week) */
+  const [monday, setMonday] = useState<string | null>(null);
 
   useEffect(() => {
     if (!schoolId) return;
@@ -103,30 +98,16 @@ const AttendanceRegisterPage: React.FC = () => {
   }, [schoolId]);
 
   const load = useCallback(async () => {
-    if (!schoolId || !classId) return setRegister(null);
+    if (!schoolId || !classId || mode !== 'year') return setRegister(null);
     const r = await window.api.getAttendanceRegister(schoolId, classId);
     if (!r.success) return setError(r.error);
     setError(null);
     setRegister(r.data);
-  }, [schoolId, classId]);
+  }, [schoolId, classId, mode]);
 
   useEffect(() => {
-    setOpen(null);
     load();
   }, [load]);
-
-  const loadDetail = useCallback(async () => {
-    if (!schoolId || !open || !classId) return setDetail(null);
-    const query = { classId, studentId: open.studentId, from: open.monday, to: addDays(open.monday, 6), pageSize: 500 };
-    const [marks, exclusions] = await Promise.all([window.api.getAttendance(schoolId, query), window.api.getExclusions(schoolId, query)]);
-    if (!marks.success) return setError(marks.error);
-    if (!exclusions.success) return setError(exclusions.error);
-    setDetail({ marks: marks.data, exclusions: exclusions.data });
-  }, [schoolId, classId, open]);
-
-  useEffect(() => {
-    loadDetail();
-  }, [loadDetail]);
 
   // the weeks of the chosen semester (or the whole year), and totals over them
   const view = useMemo(() => {
@@ -149,7 +130,28 @@ const AttendanceRegisterPage: React.FC = () => {
     <div className="space-y-6">
       <div>
         <h2 className="text-3xl font-bold text-gray-900">{t('Attendance register')}</h2>
-        <p className="text-gray-600 mt-1">{t('Every student of a class, week by week, from the first to the last day of the school year.')}</p>
+        <p className="text-gray-600 mt-1">{t('Every lesson of a class, day by day, and who was present, from the first to the last day of the school year.')}</p>
+      </div>
+
+      <div role="tablist" className="flex gap-2">
+        {(
+          [
+            ['days', t('Day by day'), CalendarDays],
+            ['year', t('Whole year'), Table2],
+          ] as const
+        ).map(([id, label, Icon]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={mode === id}
+            onClick={() => setMode(id)}
+            className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 ${
+              mode === id ? 'bg-indigo-600 text-white' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
+            }`}
+          >
+            <Icon className="w-4 h-4" /> {label}
+          </button>
+        ))}
       </div>
 
       <div className="flex flex-wrap items-end gap-3 bg-white rounded-xl border border-gray-200 p-4">
@@ -163,6 +165,7 @@ const AttendanceRegisterPage: React.FC = () => {
             ))}
           </select>
         </label>
+        {mode === 'year' && (
         <label className="text-sm">
           <span className="block font-semibold text-gray-700 mb-1">{t('Period')}</span>
           <select className={input} value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
@@ -171,12 +174,27 @@ const AttendanceRegisterPage: React.FC = () => {
             <option value="2">{t('Semester 2')}</option>
           </select>
         </label>
-        {register && (
+        )}
+        {mode === 'year' && register && (
           <p className="text-sm text-gray-600">
             {shortDate(register.from)} → {shortDate(register.to)}
           </p>
         )}
         <div className="ms-auto flex flex-wrap items-center gap-3 text-xs text-gray-600">
+          {mode === 'days' ? (
+            <>
+              <span className="flex items-center gap-1">
+                <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-semibold">{t('Name')}</span> {t('Absent')}
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">{t('Name')}</span> {t('Late')}
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="px-1.5 py-0.5 rounded bg-orange-500 text-white font-semibold">{t('Name')}</span> {t('Sent out')}
+              </span>
+            </>
+          ) : (
+            <>
           <span className="flex items-center gap-1">
             <Check className="w-4 h-4 text-emerald-600" /> {t('All present')}
           </span>
@@ -195,6 +213,8 @@ const AttendanceRegisterPage: React.FC = () => {
           <span className="flex items-center gap-1">
             <span className="text-gray-400 font-bold">·</span> {t('No attendance taken')}
           </span>
+            </>
+          )}
         </div>
       </div>
 
@@ -208,11 +228,15 @@ const AttendanceRegisterPage: React.FC = () => {
         <div className="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-600">{t('No classes yet.')}</div>
       )}
 
-      {view && view.rows.length === 0 && (
+      {mode === 'days' && schoolId && classId && (
+        <ClassWeekView schoolId={schoolId} classId={classId} monday={monday} onMonday={setMonday} canManage={canManage} />
+      )}
+
+      {mode === 'year' && view && view.rows.length === 0 && (
         <div className="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-600">{t('No students in this class yet.')}</div>
       )}
 
-      {view && view.rows.length > 0 && (
+      {mode === 'year' && view && view.rows.length > 0 && (
         <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
           <table className="text-sm border-separate border-spacing-0">
             <thead>
@@ -252,7 +276,6 @@ const AttendanceRegisterPage: React.FC = () => {
                     </td>
                     {r.cells.map((c, i) => {
                       const w = view.weeks[i];
-                      const selected = open?.studentId === r.student.id && open.monday === w.monday;
                       return (
                         <td
                           key={w.monday}
@@ -260,9 +283,12 @@ const AttendanceRegisterPage: React.FC = () => {
                         >
                           <button
                             disabled={!c}
-                            onClick={() => setOpen(selected ? null : { studentId: r.student.id, name: r.student.name, monday: w.monday })}
+                            onClick={() => {
+                              setMonday(w.monday);
+                              setMode('days');
+                            }}
                             aria-label={`${r.student.name}, ${t('week of {date}', { date: shortDate(w.monday) })}`}
-                            className={`w-full min-h-[40px] px-1 py-1.5 ${c ? 'hover:bg-indigo-100 cursor-pointer' : 'cursor-default'} ${selected ? 'ring-2 ring-inset ring-indigo-500 bg-indigo-100' : ''}`}
+                            className={`w-full min-h-[40px] px-1 py-1.5 ${c ? 'hover:bg-indigo-100 cursor-pointer' : 'cursor-default'}`}
                           >
                             <WeekCell count={c} future={w.monday > register!.today} />
                           </button>
@@ -292,59 +318,6 @@ const AttendanceRegisterPage: React.FC = () => {
         </div>
       )}
 
-      {open && (
-        <div className="bg-white rounded-xl border border-indigo-200 p-5 space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <ClipboardCheck className="w-5 h-5 text-indigo-600" />
-              {open.name} · {t('week of {date}', { date: shortDate(open.monday) })}
-            </h3>
-            <button onClick={() => setOpen(null)} className="text-sm text-gray-600 hover:text-gray-900">
-              {t('Close')}
-            </button>
-          </div>
-          {!detail ? null : detail.marks.length === 0 && detail.exclusions.length === 0 ? (
-            <p className="text-gray-600 text-sm">{t('Present at every lesson that week.')}</p>
-          ) : (
-            <>
-              {detail.marks.length > 0 && (
-                <table className="w-full text-sm">
-                  <thead className="bg-gray-50 text-gray-600">
-                    <tr>
-                      <th className="px-4 py-2 font-semibold text-start">{t('Lesson')}</th>
-                      <th className="px-4 py-2 font-semibold text-start">{t('Subject')}</th>
-                      <th className="px-4 py-2 font-semibold text-start">{t('Teacher')}</th>
-                      <th className="px-4 py-2 font-semibold text-start">{t('Status')}</th>
-                      <th className="px-4 py-2" />
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {detail.marks.map((m) => (
-                      <AttendanceRow
-                        key={m.id}
-                        mark={m}
-                        canManage={canManage}
-                        onSaved={() => {
-                          loadDetail();
-                          load();
-                        }}
-                      />
-                    ))}
-                  </tbody>
-                </table>
-              )}
-              {detail.exclusions.map((x) => (
-                <div key={x.id} className="rounded-lg bg-orange-50 border border-orange-200 p-3 text-sm">
-                  <p className="font-semibold text-orange-800 flex items-center gap-2">
-                    <DoorOpen className="w-4 h-4" /> {t('Sent out of class')} · <LessonTime of={x} /> · {x.subject?.name ?? '—'} · {x.teacher?.name ?? '—'}
-                  </p>
-                  <p className="text-gray-800 mt-1">{x.reason}</p>
-                </div>
-              ))}
-            </>
-          )}
-        </div>
-      )}
     </div>
   );
 };

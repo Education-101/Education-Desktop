@@ -80,6 +80,136 @@ export const classLifeCollectionRoutes =
     });
 
     /**
+     * One week of a class, day by day: each lesson of its timetable (the A or
+     * B week as it falls), with every student's mark and who was sent out.
+     * Lessons that were marked but are no longer in the timetable (it was
+     * generated again since) still show, from what was saved.
+     */
+    app.get('/attendance/class-week', school, async (request) => {
+      const { schoolId } = Params.parse(request.params);
+      const q = z.object({ classId: z.coerce.number().int().positive(), date: Day.optional() }).parse(request.query);
+      const [schoolRow, cls] = await Promise.all([
+        db.school.findUnique({ where: { id: schoolId }, select: { yearStart: true, semester2Start: true, yearEnd: true, timetablePublishedAt: true } }),
+        db.class.findFirst({ where: { id: q.classId, schoolId }, select: { id: true, name: true } }),
+      ]);
+      if (!schoolRow || !cls) throw notFound('Class');
+
+      const monday = mondayOf(q.date ?? today());
+      const dates = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(`${monday}T00:00:00Z`);
+        d.setUTCDate(d.getUTCDate() + i);
+        return d.toISOString().slice(0, 10);
+      });
+      const week = weekOf(monday, schoolRow.yearStart);
+      const person = { select: { id: true, name: true } } as const;
+
+      const [lessons, marks, exclusions] = await Promise.all([
+        db.timetable.findMany({
+          where: { schoolId, classId: cls.id, week: { in: ['EVERY', week] } },
+          select: {
+            id: true,
+            dayOfWeek: true,
+            timeSlot: { select: { startTime: true, endTime: true } },
+            subject: person,
+            teacher: person,
+            classroom: { select: { id: true, name: true, code: true } },
+          },
+        }),
+        db.attendance.findMany({
+          where: { schoolId, classId: cls.id, date: { gte: dates[0], lte: dates[6] } },
+          select: { id: true, studentId: true, date: true, startTime: true, endTime: true, status: true, note: true, subject: person, teacher: person },
+        }),
+        db.exclusion.findMany({
+          where: { schoolId, classId: cls.id, date: { gte: dates[0], lte: dates[6] } },
+          select: { id: true, studentId: true, date: true, startTime: true, endTime: true, reason: true, subject: person, teacher: person },
+        }),
+      ]);
+      const ids = new Set([...marks, ...exclusions].map((m) => m.studentId));
+      const students = await db.student.findMany({
+        where: { schoolId, OR: [{ classId: cls.id }, { id: { in: [...ids] } }] },
+        select: { id: true, name: true },
+        orderBy: { name: 'asc' },
+      });
+
+      const days = dates.map((date, weekday) => {
+        type Slot = {
+          timetableId: number | null;
+          startTime: string;
+          endTime: string;
+          subject: { id: number; name: string } | null;
+          teacher: { id: number; name: string } | null;
+          classroom: { id: number; name: string; code: string | null } | null;
+        };
+        const slots = new Map<string, Slot>();
+        for (const l of lessons.filter((l) => l.dayOfWeek === weekday)) {
+          slots.set(l.timeSlot.startTime, {
+            timetableId: l.id,
+            startTime: l.timeSlot.startTime,
+            endTime: l.timeSlot.endTime,
+            subject: l.subject,
+            teacher: l.teacher,
+            classroom: l.classroom,
+          });
+        }
+        const dayMarks = marks.filter((m) => m.date === date);
+        const dayExclusions = exclusions.filter((e) => e.date === date);
+        // marked, but not (or no longer) in the timetable at that time
+        for (const m of [...dayMarks, ...dayExclusions]) {
+          if (!slots.has(m.startTime)) {
+            slots.set(m.startTime, { timetableId: null, startTime: m.startTime, endTime: m.endTime, subject: m.subject, teacher: m.teacher, classroom: null });
+          }
+        }
+        const dayLessons = [...slots.values()]
+          .sort((a, b) => a.startTime.localeCompare(b.startTime))
+          .map((slot) => {
+            const lessonMarks = dayMarks.filter((m) => m.startTime === slot.startTime);
+            const lessonExclusions = dayExclusions.filter((e) => e.startTime === slot.startTime);
+            const count = (s: string) => lessonMarks.filter((m) => m.status === s).length;
+            return {
+              ...slot,
+              taken: lessonMarks.length > 0,
+              present: count('PRESENT'),
+              absent: count('ABSENT'),
+              late: count('LATE'),
+              sentOut: lessonExclusions.length,
+              students: students.map((s) => {
+                const m = lessonMarks.find((x) => x.studentId === s.id);
+                const e = lessonExclusions.find((x) => x.studentId === s.id);
+                return {
+                  id: s.id,
+                  name: s.name,
+                  mark: m ? { id: m.id, status: m.status, note: m.note } : null,
+                  sentOut: e ? { id: e.id, reason: e.reason } : null,
+                };
+              }),
+            };
+          });
+        return {
+          date,
+          weekday,
+          inYear: (!schoolRow.yearStart || date >= schoolRow.yearStart) && (!schoolRow.yearEnd || date <= schoolRow.yearEnd),
+          lessons: dayLessons,
+        };
+      });
+
+      return {
+        success: true,
+        data: {
+          class: cls,
+          monday,
+          week,
+          semester: semesterOf(monday < (schoolRow.yearStart ?? monday) ? schoolRow.yearStart! : monday, schoolRow),
+          today: today(),
+          published: schoolRow.timetablePublishedAt != null,
+          yearStart: schoolRow.yearStart,
+          yearEnd: schoolRow.yearEnd,
+          // Sunday only when something happened on it
+          days: days.filter((d) => d.weekday < 6 || d.lessons.length > 0),
+        },
+      };
+    });
+
+    /**
      * A class's register for the school year: for every student and every
      * school week, how many lessons they were present, absent or late, and how
      * often sent out. The year runs from the school's first to last day (or,

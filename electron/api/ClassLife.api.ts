@@ -25,6 +25,9 @@ export const classLifeApi = {
   updateAttendance: (id: number, data: { status: AttendanceStatus; note?: string | null }) => http.put(`/attendance/${id}`, data),
   /** a class's register: every student, every school week of the year */
   getAttendanceRegister: (schoolId: number, classId: number) => http.get(`/schools/${schoolId}/attendance/register`, { classId }),
+  /** one week of a class, day by day: each lesson with every student's mark (date = any day of the week, default today) */
+  getClassWeek: (schoolId: number, classId: number, date?: string) =>
+    http.get(`/schools/${schoolId}/attendance/class-week`, date ? { classId, date } : { classId }),
   getExclusions: (schoolId: number, query: ClassLifeQuery = {}) => http.get(`/schools/${schoolId}/exclusions`, query as Query),
   markExclusionsSeen: (schoolId: number) => http.post(`/schools/${schoolId}/exclusions/seen`),
   getEquipmentReports: (schoolId: number, query: { classroomId?: number; status?: ReportStatus } = {}) =>
