@@ -1,8 +1,14 @@
-import { ipcMain } from 'electron';
+import { app, ipcMain } from 'electron';
 import type { TokenStore } from './tokenStore';
 
-/** Where the Education server listens. Set API_URL in .env to change it. */
-export const API_URL = process.env.API_URL ?? 'http://127.0.0.1:4000';
+/** The online server, used by the installed app. */
+export const ONLINE_API_URL = 'https://education.ghannemhazem.com';
+
+/**
+ * Where the Education server listens: API_URL when set, else the online
+ * server in the installed app and the local one (npm run dev) while developing.
+ */
+export const API_URL = process.env.API_URL ?? (app.isPackaged ? ONLINE_API_URL : 'http://127.0.0.1:4000');
 
 export type ApiRequest = {
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
