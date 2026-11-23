@@ -1,9 +1,9 @@
 // @see - https://www.electron.build/configuration/configuration
 {
   "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
-  "appId": "YourAppID",
+  "appId": "com.edumanage.desktop",
   "asar": true,
-  "productName": "YourAppName",
+  "productName": "EduManage",
   "directories": {
     "output": "release/${version}"
   },
@@ -26,7 +26,9 @@
         ]
       }
     ],
-    "artifactName": "${productName}-Windows-${version}-Setup.${ext}"
+    "artifactName": "${productName}-Windows-${version}-Setup.${ext}",
+    // not code-signed: skip the signing toolkit (it needs admin rights to unpack on Windows)
+    "signAndEditExecutable": false
   },
   "nsis": {
     "oneClick": false,
